@@ -27,6 +27,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-08 decryptItem checks the content shape
+
+- Type: decision
+- Phase: phase 04
+- What: `decryptItem` also throws when the decrypted JSON is not an object with a numeric `schema`.
+- Why: Callers always get a valid `ItemContent`.
+- Cost of change: low
+
 ## 2026-12-08 Device answers carry the account id
 
 - Type: decision
