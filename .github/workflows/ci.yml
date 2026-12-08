@@ -46,11 +46,29 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Fetch the Electron binary once, so parallel workers do not race for it.
+      - run: pnpm --filter @tabbymail/desktop exec install-electron
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm build
+      # The installer of this system; the tests install the app from it.
+      - run: pnpm --filter @tabbymail/desktop dist
+      # Ubuntu 24.04 restricts unprivileged user namespaces, which Chromium's
+      # sandbox needs; the app keeps its sandbox (Electron issue 42510).
+      - name: Allow Chromium sandbox (AppArmor userns)
+        if: runner.os == 'Linux'
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: End-to-end tests
         if: runner.os == 'Linux'
         run: xvfb-run --auto-servernum pnpm test:e2e
       - name: End-to-end tests
         if: runner.os != 'Linux'
         run: pnpm test:e2e
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report-${{ matrix.os }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14

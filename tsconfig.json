@@ -8,6 +8,7 @@
     { "path": "packages/service" },
     { "path": "packages/web" },
     { "path": "packages/desktop" },
-    { "path": "packages/testkit" }
+    { "path": "packages/testkit" },
+    { "path": "e2e" }
   ]
 }
