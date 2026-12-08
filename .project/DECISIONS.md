@@ -118,13 +118,14 @@ in ARCHITECTURE.md or the plan.
 - Why: Asked for by the user at the manual check of phase 02.
 - Cost of change: low
 
-## 2026-12-08 Mail content follows the dark mode with a switch to the original
+## 2026-12-08 Light/dark switch for the mail content
 
 - Type: change
 - Phase: phase 02
-- What: The content of a mail follows the app's dark mode, adapted to dark, and a switch in the reading pane shows the original; the choice is the synced setting `mailContentTheme` (`adapted`, `original`).
-- Why: Asked for by the user at the manual check of phase 02, as eM Client does it.
+- What: The content of a mail follows the app's light or dark mode, adapted to dark in dark mode, and a dedicated light/dark switch in the reading pane, shown in both modes, overrides it for all mails; the choice is the synced setting `mailContentTheme` (`auto`, `light`, `dark`).
+- Why: Decided by the user at the second manual check of phase 02: a light/dark switch is clearer than "Show original".
 - Cost of change: low
+- Replaces: 2026-12-08 Mail content follows the dark mode with a switch to the original
 
 ## 2026-12-08 App window opens at 1024 x 700
 

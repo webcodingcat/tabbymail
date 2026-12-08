@@ -89,9 +89,11 @@ user).
 - Mail: three columns: folder pane on the left, message list in the
   middle, reading pane on the right (decided by the user). The content of
   a mail follows the app's light or dark mode, adapted to dark in the dark
-  mode; a switch in the reading pane shows the original instead. The
-  choice holds for all mails until changed and is kept as a setting
-  (decided by the user)
+  mode; a dedicated light/dark switch in the reading pane, shown in both
+  modes, shows the mail content light or dark regardless of the app's
+  mode. The choice holds for all mails until changed and is kept as a
+  setting; Settings offers "like the app", light and dark (decided by the
+  user)
 - Compose: recipients, subject, editor, attachments, signature, signing
   and encryption state
 - Search results

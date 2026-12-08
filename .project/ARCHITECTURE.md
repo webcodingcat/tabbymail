@@ -167,8 +167,8 @@ reader keeps fields it does not know and writes them back):
   tabbymail/setting-id/v1), key)`, written as a UUID. Keys of the first
   version: `language` (`de`, `en`), `theme` (`system`, `light`, `dark`),
   `remoteContent` (`ask`, `always`), `notifications` (`true`, `false`),
-  `mailContentTheme` (`adapted`, `original`: mail content follows the
-  app's dark mode adapted, or is shown as sent).
+  `mailContentTheme` (`auto`, `light`, `dark`: mail content follows the
+  app's light or dark mode, or is shown light or dark regardless of it).
   Entries with a key a program does not know are kept untouched.
 - `own-key`: `{ kind, addresses, ... }`. For `kind: "pgp"`:
   `{ secretKey, publicKey }`, both ASCII-armoured, the secret key without
@@ -474,10 +474,10 @@ The engine parses the message and hands the interface the HTML part with
 inline images resolved to data. The interface cleans it with DOMPurify and
 shows it in an `iframe` with the `sandbox` attribute (no scripts, no same
 origin) under a content security policy that allows no network. "Load
-remote content" for one mail relaxes only image loading. With the setting
-`mailContentTheme` `adapted` and the app in dark mode, the interface adapts
-the mail's colours to dark inside that frame; `original` shows it as
-sent.
+remote content" for one mail relaxes only image loading. When the setting
+`mailContentTheme` (`auto` with the app in dark mode, or `dark`) asks for
+dark, the interface adapts the mail's colours to dark inside that frame;
+light shows it as sent.
 
 ## Signed and encrypted mail
 
