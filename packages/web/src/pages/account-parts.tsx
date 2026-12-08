@@ -37,7 +37,12 @@ export function cleanCode(code: string): string {
 
 /** The general message for a failure no field explains. */
 export function failureText(t: T, error: unknown): string {
-  return codeOf(error) === "network_error"
-    ? t("entry.unreachable")
-    : t("entry.failed");
+  switch (codeOf(error)) {
+    case "network_error":
+      return t("entry.unreachable");
+    case "too_many_attempts":
+      return t("entry.signIn.tooManyAttempts");
+    default:
+      return t("entry.failed");
+  }
 }
