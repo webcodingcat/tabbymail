@@ -19,3 +19,4 @@ minimumReleaseAgeExclude:
   - "@typescript-eslint/visitor-keys@8.75.0"
   - eslint-config-prettier@10.2.0
   - typescript-eslint@8.75.0
+  - imapkit@6.3.0
