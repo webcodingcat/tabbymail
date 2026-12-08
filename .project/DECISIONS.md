@@ -27,6 +27,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-08 Administration page reloads after each change
+
+- Type: decision
+- Phase: phase 03
+- What: The account list is loaded again after each action and invitation; refused actions show as a notice above the list; invite errors got their own texts.
+- Why: Always shows the server's state; the drafts had no error texts.
+- Cost of change: low
+
 ## 2026-12-08 App identifier uses the domain webcodingcat.dev
 
 - Type: change
