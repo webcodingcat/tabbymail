@@ -1,0 +1,545 @@
+// Shared helpers of the service tests: an in-process server on its own
+// database, a test clock, a capturing SMTP server and accounts created
+// through the invitation routes with fixed test bytes.
+import { createHash } from "node:crypto";
+import { createServer, type AddressInfo } from "node:net";
+import { join } from "node:path";
+import type { FastifyInstance, LightMyRequestResponse } from "fastify";
+import type { Kysely } from "kysely";
+import { expect, onTestFinished } from "vitest";
+import type {
+  AcceptInvitationRequest,
+  KdfWire,
+  Language,
+} from "@tabbymail/core/api-types";
+import {
+  buildServer,
+  createInvitations,
+  createMailer,
+  migrate,
+  openDatabase,
+  type Clock,
+  type DatabaseSchema,
+  type Mailer,
+  type ServiceConfig,
+  type SmtpConfig,
+} from "../src/index.ts";
+import { waitFor } from "../../testkit/src/deadline.ts";
+
+export { tempDir, type TempDir } from "../../testkit/src/temp.ts";
+
+export const BASE_URL = "http://localhost:8080/";
+export const MAIL_FROM = "Tabbymail <tabbymail@example.org>";
+export const SESSION_COOKIE = "tabbymail_session";
+export const MINUTE = 60_000;
+export const DAY = 24 * 60 * MINUTE;
+
+const SECRET_KEY = new Uint8Array(32).fill(7);
+const DEFAULT_ADDRESS = "127.0.0.1";
+
+// ---------------------------------------------------------------- clock
+
+export interface TestClock extends Clock {
+  advance(ms: number): void;
+}
+
+export function testClock(start = Date.UTC(2026, 11, 8, 12, 0, 0)): TestClock {
+  let current = start;
+  return {
+    now: () => current,
+    advance: (ms) => {
+      current += ms;
+    },
+  };
+}
+
+// ---------------------------------------------------------- test bytes
+
+export function base64url(bytes: Uint8Array): string {
+  return Buffer.from(bytes).toString("base64url");
+}
+
+/** Deterministic bytes of the given length for a label. */
+export function testBytes(label: string, length: number): Uint8Array {
+  const out = new Uint8Array(length);
+  let filled = 0;
+  for (let round = 0; filled < length; round++) {
+    const block = createHash("sha256").update(`${label}/${round}`).digest();
+    out.set(block.subarray(0, length - filled), filled);
+    filled += block.length;
+  }
+  return out;
+}
+
+/** The authKey the test user `name` signs in with (Base64url). */
+export function authKeyFor(name: string): string {
+  return base64url(testBytes(`auth-key:${name}`, 32));
+}
+
+/** An authKey that is not the one of `name`. */
+export function wrongAuthKeyFor(name: string): string {
+  return base64url(testBytes(`wrong-auth-key:${name}`, 32));
+}
+
+export function kdfFor(name: string): KdfWire {
+  return {
+    algorithm: "argon2id",
+    memoryKiB: 65536,
+    passes: 3,
+    parallelism: 1,
+    salt: base64url(testBytes(`salt:${name}`, 32)),
+  };
+}
+
+/** The body a client sends to accept an invitation, with fixed test bytes. */
+export function acceptBody(
+  name: string,
+  language: Language = "en",
+): AcceptInvitationRequest {
+  // A wrapped key: version 0x01 | nonce (24) | ciphertext (32) and tag (16).
+  const wrapped = (label: string): string => {
+    const bytes = testBytes(`${label}:${name}`, 73);
+    bytes[0] = 0x01;
+    return base64url(bytes);
+  };
+  return {
+    kdf: kdfFor(name),
+    authKey: authKeyFor(name),
+    wrappedAccountKey: wrapped("wrapped-account-key"),
+    wrappedAccountKeyRecovery: wrapped("wrapped-account-key-recovery"),
+    recoveryProof: base64url(testBytes(`recovery-proof:${name}`, 32)),
+    offlinePublicKey: base64url(testBytes(`offline-public:${name}`, 32)),
+    sharingPublicKey: base64url(testBytes(`sharing-public:${name}`, 32)),
+    wrappedSharingPrivateKey: wrapped("wrapped-sharing-private-key"),
+    language,
+  };
+}
+
+/** The token at the end of an invitation link `<base>/invite/<token>`. */
+export function tokenOf(link: string): string {
+  const segments = new URL(link).pathname.split("/");
+  return segments[segments.length - 1] ?? "";
+}
+
+// ------------------------------------------------------------- errors
+
+/** Checks status and the error format `{ error: { code, message } }`. */
+export function expectError(
+  response: LightMyRequestResponse,
+  status: number,
+  code: string,
+): void {
+  expect(
+    { status: response.statusCode, body: response.json() },
+    response.body,
+  ).toEqual({
+    status,
+    body: { error: { code, message: expect.any(String) } },
+  });
+}
+
+// -------------------------------------------------------- capture SMTP
+
+export interface CapturedMail {
+  /** Envelope sender. */
+  from: string;
+  /** Envelope recipients. */
+  to: string[];
+  /** The user name the client authenticated with; undefined without AUTH. */
+  user: string | undefined;
+  subject: string;
+  /** Decoded plain text body. */
+  text: string;
+  /** Decoded HTML body, if the mail has one. */
+  html: string | undefined;
+  /** Header lines, names in lower case, encoded words decoded. */
+  headers: Map<string, string>;
+  raw: string;
+}
+
+export interface CaptureSmtp {
+  /** Settings for the mailer: 127.0.0.1, plain connection. */
+  config: SmtpConfig;
+  messages: CapturedMail[];
+  /** Waits until `count` mails have arrived (deadline 5 s by default). */
+  waitForMail(count?: number, ms?: number): Promise<CapturedMail[]>;
+  close(): Promise<void>;
+}
+
+/**
+ * A capturing SMTP server on 127.0.0.1 without TLS. AUTH is offered but
+ * optional; with `credentials` only those are accepted, and `config`
+ * carries them. Closed after the test.
+ */
+export async function captureSmtp(credentials?: {
+  user: string;
+  password: string;
+}): Promise<CaptureSmtp> {
+  // Loaded here so that tests without mail do not depend on the package.
+  const { SMTPServer } = await import("smtp-server");
+  const messages: CapturedMail[] = [];
+  const server = new SMTPServer({
+    secure: false,
+    disabledCommands: ["STARTTLS"],
+    authOptional: true,
+    allowInsecureAuth: true,
+    logger: false,
+    onAuth(auth, _session, callback) {
+      if (
+        credentials &&
+        auth.username === credentials.user &&
+        auth.password === credentials.password
+      ) {
+        callback(null, { user: auth.username });
+      } else {
+        callback(new Error("Invalid user name or password"));
+      }
+    },
+    onData(stream, session, callback) {
+      const chunks: Buffer[] = [];
+      stream.on("data", (chunk: Buffer) => chunks.push(chunk));
+      stream.on("end", () => {
+        const raw = Buffer.concat(chunks).toString("utf8");
+        const parsed = parseMail(raw);
+        const mailFrom = session.envelope.mailFrom;
+        messages.push({
+          from: mailFrom ? mailFrom.address : "",
+          to: session.envelope.rcptTo.map((r) => r.address),
+          user: typeof session.user === "string" ? session.user : undefined,
+          subject: parsed.headers.get("subject") ?? "",
+          text: parsed.text,
+          html: parsed.html,
+          headers: parsed.headers,
+          raw,
+        });
+        callback();
+      });
+    },
+  });
+  await new Promise<void>((resolve, reject) => {
+    server.server.once("error", reject);
+    server.listen(0, "127.0.0.1", () => resolve());
+  });
+  const port = (server.server.address() as AddressInfo).port;
+  let closed = false;
+  const close = async (): Promise<void> => {
+    if (closed) return;
+    closed = true;
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+  };
+  onTestFinished(close);
+  return {
+    config: {
+      host: "127.0.0.1",
+      port,
+      security: "none",
+      ...(credentials
+        ? { user: credentials.user, password: credentials.password }
+        : {}),
+    },
+    messages,
+    async waitForMail(count = 1, ms = 5_000) {
+      await waitFor(
+        async () => messages.length >= count,
+        ms,
+        `${count} mail(s) did not arrive`,
+      );
+      return messages;
+    },
+    close,
+  };
+}
+
+/** SMTP settings of a local port nothing listens on. */
+export async function unreachableSmtp(): Promise<SmtpConfig> {
+  const probe = createServer();
+  await new Promise<void>((resolve) => probe.listen(0, "127.0.0.1", resolve));
+  const port = (probe.address() as AddressInfo).port;
+  await new Promise<void>((resolve) => probe.close(() => resolve()));
+  return { host: "127.0.0.1", port, security: "none" };
+}
+
+function decodeWords(value: string): string {
+  return value
+    .replace(/(=\?[^?]+\?[BbQq]\?[^?]*\?=)\s+(?==\?)/g, "$1")
+    .replace(
+      /=\?([^?]+)\?([BbQq])\?([^?]*)\?=/g,
+      (_all, _charset: string, kind: string, text: string) =>
+        kind.toUpperCase() === "B"
+          ? Buffer.from(text, "base64").toString("utf8")
+          : decodeQuotedPrintable(text.replace(/_/g, " ")),
+    );
+}
+
+function decodeQuotedPrintable(text: string): string {
+  const joined = text.replace(/=\r?\n/g, "");
+  const bytes: number[] = [];
+  for (let i = 0; i < joined.length; i++) {
+    const char = joined[i];
+    const hex = joined.slice(i + 1, i + 3);
+    if (char === "=" && /^[0-9A-Fa-f]{2}$/.test(hex)) {
+      bytes.push(parseInt(hex, 16));
+      i += 2;
+    } else {
+      bytes.push(...Buffer.from(char ?? "", "utf8"));
+    }
+  }
+  return Buffer.from(bytes).toString("utf8");
+}
+
+interface ParsedPart {
+  headers: Map<string, string>;
+  text: string;
+  html: string | undefined;
+}
+
+function parseMail(raw: string): ParsedPart {
+  const split = raw.search(/\r?\n\r?\n/);
+  const head = split < 0 ? raw : raw.slice(0, split);
+  const body = split < 0 ? "" : raw.slice(split).replace(/^\r?\n\r?\n/, "");
+  const headers = new Map<string, string>();
+  for (const line of head.replace(/\r?\n[ \t]+/g, " ").split(/\r?\n/)) {
+    const colon = line.indexOf(":");
+    if (colon > 0) {
+      headers.set(
+        line.slice(0, colon).trim().toLowerCase(),
+        decodeWords(line.slice(colon + 1).trim()),
+      );
+    }
+  }
+  const type = (headers.get("content-type") ?? "text/plain").toLowerCase();
+  const boundary = /boundary="?([^";]+)"?/i.exec(
+    headers.get("content-type") ?? "",
+  )?.[1];
+  if (type.startsWith("multipart/") && boundary) {
+    let text = "";
+    let html: string | undefined;
+    const parts = body.split(`--${boundary}`).slice(1);
+    for (const part of parts) {
+      if (part.startsWith("--")) break;
+      const parsed = parseMail(part.replace(/^\r?\n/, ""));
+      text += parsed.text;
+      if (parsed.html !== undefined) html = (html ?? "") + parsed.html;
+    }
+    return { headers, text, html };
+  }
+  const encoding = (
+    headers.get("content-transfer-encoding") ?? "7bit"
+  ).toLowerCase();
+  const decoded =
+    encoding === "quoted-printable"
+      ? decodeQuotedPrintable(body)
+      : encoding === "base64"
+        ? Buffer.from(body.replace(/\s+/g, ""), "base64").toString("utf8")
+        : body;
+  return type.startsWith("text/html")
+    ? { headers, text: "", html: decoded }
+    : { headers, text: decoded, html: undefined };
+}
+
+// ------------------------------------------------------------- service
+
+export interface Session {
+  /** Value of the session cookie. */
+  cookie: string;
+  csrfToken: string;
+}
+
+export interface TestAccount {
+  id: string;
+  username: string;
+  contactAddress: string;
+  authKey: string;
+}
+
+export interface ApiRequest {
+  method: "GET" | "POST" | "PUT" | "DELETE";
+  /** Path below `/api/v1`, for example `/auth/login`. */
+  path: string;
+  body?: unknown;
+  /** Sends the session cookie and, unless `csrf` is false, the CSRF header. */
+  session?: Session;
+  csrf?: boolean;
+  remoteAddress?: string;
+  headers?: Record<string, string>;
+}
+
+export interface TestService {
+  server: FastifyInstance;
+  db: Kysely<DatabaseSchema>;
+  clock: TestClock;
+  config: ServiceConfig;
+  mailer: Mailer | null;
+  /** A request to the API under `/api/v1`. */
+  api(request: ApiRequest): Promise<LightMyRequestResponse>;
+  /** Creates an invitation directly in the service, as the commands do. */
+  invite(
+    username: string,
+    options?: {
+      admin?: boolean;
+      language?: Language;
+      contactAddress?: string;
+    },
+  ): Promise<{
+    accountId: string;
+    link: string;
+    token: string;
+    mailSent: boolean;
+  }>;
+  /** Invites `name` and accepts through `POST /invitations/:token/accept`. */
+  activeAccount(
+    name: string,
+    options?: { admin?: boolean; language?: Language; contactAddress?: string },
+  ): Promise<TestAccount>;
+  /** `POST /auth/login`, the raw answer. */
+  login(
+    username: string,
+    authKey: string,
+    remoteAddress?: string,
+  ): Promise<LightMyRequestResponse>;
+  /** Signs in an account of `activeAccount`; fails the test unless 200. */
+  signIn(name: string, remoteAddress?: string): Promise<Session>;
+  close(): Promise<void>;
+}
+
+export interface TestServiceOptions {
+  clock?: TestClock;
+  /** A real mailer for these settings; absent: no mail is sent. */
+  smtp?: SmtpConfig;
+  /** Overrides the mailer built from `smtp`. */
+  mailer?: Mailer | null;
+  trustedProxies?: string[];
+  /** Uses `<dataDir>/tabbymail.db` instead of an in-memory database. */
+  dataDir?: string;
+  baseUrl?: string;
+}
+
+/** Starts the server in-process; it is closed after the test. */
+export async function startTestService(
+  options: TestServiceOptions = {},
+): Promise<TestService> {
+  const clock = options.clock ?? testClock();
+  const db = openDatabase(
+    options.dataDir ? join(options.dataDir, "tabbymail.db") : ":memory:",
+  );
+  const open: { server?: Awaited<ReturnType<typeof buildServer>> } = {};
+  let closed = false;
+  const close = async (): Promise<void> => {
+    if (closed) return;
+    closed = true;
+    await open.server?.close();
+    await db.destroy();
+  };
+  onTestFinished(close);
+  await migrate(db);
+  const config: ServiceConfig = {
+    dataDir: options.dataDir ?? "/data",
+    baseUrl: new URL(options.baseUrl ?? BASE_URL),
+    listen: { host: "127.0.0.1", port: 0 },
+    trustedProxies: options.trustedProxies ?? [],
+    ...(options.smtp ? { smtp: options.smtp, mailFrom: MAIL_FROM } : {}),
+  };
+  const mailer =
+    options.mailer !== undefined
+      ? options.mailer
+      : options.smtp
+        ? createMailer(options.smtp, MAIL_FROM)
+        : null;
+  const built = await buildServer({
+    config,
+    db,
+    secretKey: SECRET_KEY,
+    clock,
+    mailer,
+  });
+  open.server = built;
+  const invitations = createInvitations({
+    db,
+    mailer,
+    baseUrl: config.baseUrl,
+    clock,
+  });
+  const accounts = new Map<string, TestAccount>();
+
+  const api: TestService["api"] = (request) => {
+    const headers: Record<string, string> = { ...request.headers };
+    if (request.session && request.csrf !== false) {
+      headers["x-csrf-token"] = request.session.csrfToken;
+    }
+    return built.inject({
+      method: request.method,
+      url: `/api/v1${request.path}`,
+      headers,
+      remoteAddress: request.remoteAddress ?? DEFAULT_ADDRESS,
+      ...(request.session
+        ? { cookies: { [SESSION_COOKIE]: request.session.cookie } }
+        : {}),
+      ...(request.body !== undefined
+        ? { payload: request.body as Record<string, unknown> }
+        : {}),
+    });
+  };
+
+  const invite: TestService["invite"] = async (username, opts = {}) => {
+    const result = await invitations.invite({
+      username,
+      contactAddress: opts.contactAddress ?? `${username}@example.org`,
+      language: opts.language ?? "en",
+      isAdmin: opts.admin ?? false,
+    });
+    return { ...result, token: tokenOf(result.link) };
+  };
+
+  const login: TestService["login"] = (username, authKey, remoteAddress) =>
+    api({
+      method: "POST",
+      path: "/auth/login",
+      body: { username, authKey },
+      remoteAddress,
+    });
+
+  return {
+    server,
+    db,
+    clock,
+    config,
+    mailer,
+    api,
+    invite,
+    login,
+    async activeAccount(name, opts = {}) {
+      const contactAddress = opts.contactAddress ?? `${name}@example.org`;
+      const { accountId, token } = await invite(name, {
+        ...opts,
+        contactAddress,
+      });
+      const response = await api({
+        method: "POST",
+        path: `/invitations/${token}/accept`,
+        body: acceptBody(name, opts.language ?? "en"),
+      });
+      expect(response.statusCode, response.body).toBe(204);
+      const account = {
+        id: accountId,
+        username: name,
+        contactAddress,
+        authKey: authKeyFor(name),
+      };
+      accounts.set(name, account);
+      return account;
+    },
+    async signIn(name, remoteAddress) {
+      const account = accounts.get(name);
+      if (!account) throw new Error(`${name} was not created by activeAccount`);
+      const response = await login(name, account.authKey, remoteAddress);
+      expect(response.statusCode, response.body).toBe(200);
+      const cookie = response.cookies.find((c) => c.name === SESSION_COOKIE);
+      if (!cookie) throw new Error("login set no session cookie");
+      return {
+        cookie: cookie.value,
+        csrfToken: (response.json() as { csrfToken: string }).csrfToken,
+      };
+    },
+    close,
+  };
+}
