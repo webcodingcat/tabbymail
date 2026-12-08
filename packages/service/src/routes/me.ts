@@ -1,9 +1,18 @@
-import type { MeResponse } from "@tabbymail/core/api-types";
+import type { MeResponse, SetLanguageRequest } from "@tabbymail/core/api-types";
 import type { FastifyInstance } from "fastify";
 import type { Kysely } from "kysely";
 import type { DatabaseSchema } from "../db.js";
 import { requireSession, type SessionStore } from "../sessions.js";
 import { AccountError } from "../types.js";
+
+const languageSchema = {
+  body: {
+    type: "object",
+    additionalProperties: false,
+    required: ["language"],
+    properties: { language: { enum: ["de", "en"] } },
+  },
+};
 
 /** The signed-in user's own account. */
 export function meRoutes(deps: {
@@ -12,6 +21,19 @@ export function meRoutes(deps: {
 }) {
   const { db, sessions } = deps;
   return async (app: FastifyInstance): Promise<void> => {
+    app.put<{ Body: SetLanguageRequest }>(
+      "/me/language",
+      { preHandler: requireSession(sessions), schema: languageSchema },
+      async (request, reply) => {
+        await db
+          .updateTable("accounts")
+          .set({ language: request.body.language })
+          .where("id", "=", request.session?.accountId ?? "")
+          .execute();
+        return reply.code(204).send();
+      },
+    );
+
     app.get(
       "/me",
       { preHandler: requireSession(sessions) },

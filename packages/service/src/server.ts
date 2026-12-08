@@ -4,8 +4,10 @@ import Fastify, { type FastifyError, type FastifyInstance } from "fastify";
 import { sql, type Kysely } from "kysely";
 import type { ServiceConfig } from "./config.js";
 import type { DatabaseSchema } from "./db.js";
+import { createAdministration } from "./administration.js";
 import { createInvitations } from "./invitations.js";
 import { SignInLimits } from "./rate-limit.js";
+import { adminRoutes } from "./routes/admin.js";
 import { authRoutes } from "./routes/auth.js";
 import { invitationRoutes } from "./routes/invitations.js";
 import { meRoutes } from "./routes/me.js";
@@ -101,6 +103,14 @@ export async function buildServer(
       );
       await api.register(invitationRoutes(invitations));
       await api.register(meRoutes({ db, sessions }));
+      await api.register(
+        adminRoutes({
+          db,
+          sessions,
+          administration: createAdministration({ db, sessions }),
+          invitations,
+        }),
+      );
     },
     { prefix: "/api/v1" },
   );
