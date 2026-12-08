@@ -11,7 +11,7 @@ declare const crypto: {
 export interface KdfParams {
   algorithm: "argon2id";
   memoryKiB: number;
-  iterations: number;
+  passes: number;
   parallelism: number;
   salt: Uint8Array;
 }
@@ -19,7 +19,7 @@ export interface KdfParams {
 export const DEFAULT_KDF: Omit<KdfParams, "salt"> = {
   algorithm: "argon2id",
   memoryKiB: 65536,
-  iterations: 3,
+  passes: 3,
   parallelism: 1,
 };
 
@@ -39,7 +39,7 @@ export async function deriveMaster(
     password,
     salt: kdf.salt,
     memorySize: kdf.memoryKiB,
-    iterations: kdf.iterations,
+    iterations: kdf.passes,
     parallelism: kdf.parallelism,
     hashLength: MASTER_LENGTH,
     outputType: "binary",

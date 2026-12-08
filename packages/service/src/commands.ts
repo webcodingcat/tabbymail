@@ -9,7 +9,7 @@ export const COMMANDS: readonly CommandInfo[] = [
   {
     name: "serve",
     summary:
-      "Start the service: open the database in the data folder, apply migrations and serve the API and the web interface.",
+      "Start the service: open the database in the data folder, apply migrations and serve the health request and the web interface.",
     options: ["--help"],
   },
 ];
