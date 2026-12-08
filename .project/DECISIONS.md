@@ -27,6 +27,94 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-08 Reset link attempts are reserved atomically
+
+- Type: decision
+- Phase: phase 05
+- What: Every proof or code check on a reset link first reserves an attempt with one conditional UPDATE (unused, not expired, fewer than 5) and gives it back on success; no row means 404 `invalid_reset_link`.
+- Why: Parallel requests must not get more than 5 guesses per link.
+- Cost of change: low
+
+## 2026-12-08 Reset link attempts count only against the link
+
+- Type: decision
+- Phase: phase 05
+- What: Wrong proofs or codes on a reset link count against the link's 5 attempts, not the sign-in limits; a missing proof in mode keep counts as wrong, and mode empty refuses a request without the sharing pair before checking the code.
+- Why: The link has its own limit, and a malformed request must not use up a code.
+- Cost of change: low
+
+## 2026-12-08 Reset mail failure keeps the token
+
+- Type: decision
+- Phase: phase 05
+- What: If the reset mail cannot be handed over, the error code is logged and the request still answers 204; without a mailer nothing is stored or sent.
+- Why: The page must not reveal whether an account exists.
+- Cost of change: low
+
+## 2026-12-08 Pending recovery sign-in holds all web sessions
+
+- Type: decision
+- Phase: phase 05
+- What: While a new second factor must be connected, every web session of the account, not only the recovery session, is held at the setup guard; another session opened with the recovery code keeps its own recovery-code step.
+- Why: The setup step belongs to the account; the recovery-code step to the session that stored it.
+- Cost of change: low
+
+## 2026-12-08 Sign-in code rules
+
+- Type: decision
+- Phase: phase 05
+- What: While a recovery sign-in is open, a sign-in with only a `totp` gets 401 `second_factor_required`; a `totp` or `recoveryProof` sent when neither is needed is ignored; a malformed one is 400 `validation_error`.
+- Why: Only the recovery code may finish an open recovery.
+- Cost of change: low
+
+## 2026-12-08 Re-check in My account apart from sign-in
+
+- Type: decision
+- Phase: phase 05
+- What: Password change, new recovery code and switching off re-check password and code in account-security.ts against the same sign-in limits; switching off an already-off factor is 409 `second_factor_off` before any check.
+- Why: `verifySignIn` refuses an open recovery, but a new recovery code must work during setup.
+- Cost of change: low
+
+## 2026-12-08 Paused check order
+
+- Type: decision
+- Phase: phase 05
+- What: A paused device is refused after the unknown, locked and deactivated checks.
+- Why: The order ARCHITECTURE.md gives for device checks.
+- Cost of change: low
+
+## 2026-12-08 Recovery sign-in keeps the password in memory
+
+- Type: decision
+- Phase: phase 05
+- What: The web page keeps the sign-in password in memory until the new recovery code is stored; after a reload it asks again.
+- Why: Preparing the new recovery code needs the password.
+- Cost of change: low
+
+## 2026-12-08 Web error texts beyond the drafts
+
+- Type: decision
+- Phase: phase 05
+- What: The web interface adds texts for a wrong code (`entry.signIn.wrongCode`), an unfinished recovery (`entry.signIn.recoveryNeeded`), a wrong password or code in My account and a changed password, and shows 429 as "too many attempts" everywhere.
+- Why: The drafts have no text for these answers, and a general error would mislead.
+- Cost of change: low
+
+## 2026-12-08 QR code always black on white
+
+- Type: decision
+- Phase: phase 05
+- What: The QR code is drawn black on white at 160 px regardless of the theme.
+- Why: Authenticator apps must scan it in dark mode too.
+- Cost of change: low
+
+## 2026-12-08 Switching off the second factor without a dialog
+
+- Type: decision
+- Phase: phase 05
+- What: Switching off asks for password and code but no confirmation dialog.
+- Why: The draft has none and both secrets are already required.
+- Cost of change: low
+
 ## 2026-12-08 Notification time in UTC
 
 - Type: decision
@@ -79,7 +167,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: phase 05
-- What: `requireSession` takes an option `duringSetup` with an allow list (GET /me, recovery code, starting and confirming the second factor, language, logout); the session flag ends when the new recovery code is stored, the account flags when a new second factor is confirmed.
+- What: `requireSession` takes an option `duringSetup` with an allow list (GET /me, GET /me/keys, recovery code, starting and confirming the second factor, language, logout); the session flag ends when the new recovery code is stored, the account flags when a new second factor is confirmed.
 - Why: One guard keeps the rule in one place.
 - Cost of change: low
 
