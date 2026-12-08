@@ -1,0 +1,69 @@
+/* Web pages before sign-in: one centred column that fits a phone. */
+.web-entry {
+  display: flex;
+  flex-direction: column;
+  min-height: 640px;
+}
+
+.web-entry-header,
+.web-entry-footer {
+  display: flex;
+  align-items: center;
+  padding: var(--tm-space-4);
+}
+
+.web-entry-header {
+  justify-content: center;
+}
+
+.web-entry-product {
+  font-size: var(--tm-text-heading);
+  font-weight: 600;
+}
+
+.web-entry-main {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 28rem;
+  margin: 0 auto;
+  flex: 1;
+  padding: var(--tm-space-6) var(--tm-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--tm-space-6);
+}
+
+.web-entry-main h1 {
+  margin: 0;
+  font-size: var(--tm-text-title);
+}
+
+.web-entry-main p {
+  margin: 0;
+}
+
+.web-entry-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--tm-space-4);
+}
+
+.web-entry-form > .tm-field {
+  align-self: stretch;
+}
+
+.web-entry-link {
+  color: var(--tm-color-accent);
+  align-self: flex-start;
+}
+
+.web-entry-small {
+  font-size: var(--tm-text-small);
+  color: var(--tm-color-muted);
+}
+
+.web-entry-footer {
+  justify-content: center;
+  border-top: 1px solid var(--tm-color-border);
+}
