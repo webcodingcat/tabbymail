@@ -216,30 +216,30 @@ until a milestone takes it in.
 
 | Requirement | Phase | Done |
 |-------------|-------|------|
-| ACC-01 | 03 | |
-| ACC-02 | 03 | |
-| ACC-03 | 03 | |
-| ACC-04 | 03 | |
-| ACC-05 | 03 | |
-| ACC-06 | 03 | |
-| ACC-07 | 03 | |
+| ACC-01 | 03 | yes |
+| ACC-02 | 03 | yes |
+| ACC-03 | 03 | yes |
+| ACC-04 | 03 | yes |
+| ACC-05 | 03 | yes |
+| ACC-06 | 03 | yes |
+| ACC-07 | 03 | yes |
 | ACC-08 | 05 | |
-| ACC-09 | 03 | |
+| ACC-09 | 03 | yes |
 | ACC-10 | 02 | yes |
-| ACC-11 | 03 | |
+| ACC-11 | 03 | yes |
 | ACC-12 | 05 | |
-| CLI-01 | 03 | |
-| CLI-02 | 03 | |
-| AUTH-01 | 03 | |
+| CLI-01 | 03 | yes |
+| CLI-02 | 03 | yes |
+| AUTH-01 | 03 | yes |
 | AUTH-02 | 05 | |
 | AUTH-03 | 05 | |
 | AUTH-04 | 05 | |
 | AUTH-05 | 05 | |
-| AUTH-06 | 03 | |
-| AUTH-07 | 03 | |
-| AUTH-08 | 03 | |
+| AUTH-06 | 03 | yes |
+| AUTH-07 | 03 | yes |
+| AUTH-08 | 03 | yes |
 | AUTH-09 | 05 | |
-| REC-01 | 03 | |
+| REC-01 | 03 | yes |
 | REC-02 | 05 | |
 | REC-03 | 05 | |
 | REC-04 | 05 | |
@@ -250,9 +250,9 @@ until a milestone takes it in.
 | REC-09 | 05 | |
 | REC-10 | 05 | |
 | REC-11 | 06 | |
-| NOTE-01 | 03 | |
+| NOTE-01 | 03 | yes |
 | NOTE-02 | 05 | |
-| NOTE-03 | 03 | |
+| NOTE-03 | 03 | yes |
 | SYNC-01 | 04 | |
 | SYNC-02 | 04 | |
 | SYNC-03 | 04 | |

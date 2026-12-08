@@ -12,18 +12,7 @@
 
 - [x] 01 Walking skeleton (APP-01, OPS-02)
 - [x] 02 Screen drafts and building blocks (ACC-10, APP-02, APP-04)
-- [ ] 03 Accounts and administration. Requirements: ACC-01, ACC-02,
-      ACC-03, ACC-04, ACC-05, ACC-06, ACC-07, ACC-09, ACC-11, CLI-01,
-      CLI-02, AUTH-01, AUTH-06, AUTH-07, AUTH-08, REC-01, NOTE-01,
-      NOTE-03. Depends on: 02.
-      Success criteria:
-      1. A command on the server creates the first administrator.
-      2. The administrator invites a user; the user sets a password
-         through the mailed link and is shown a recovery code.
-      3. The user signs in to the web interface; the administrator can
-         deactivate, reactivate and delete the account.
-      4. A look into the database shows no password and no key that can
-         be read.
+- [x] 03 Accounts and administration (ACC-01, ACC-02, ACC-03, ACC-04, ACC-05, ACC-06, ACC-07, ACC-09, ACC-11, CLI-01, CLI-02, AUTH-01, AUTH-06, AUTH-07, AUTH-08, REC-01, NOTE-01, NOTE-03)
 - [ ] 04 Sync and devices at the service. Requirements: SYNC-01, SYNC-02,
       SYNC-03, SYNC-04, SYNC-06, SYNC-07, SYNC-09, DEV-01, DEV-03, DEV-05,
       DEV-07, DEV-08. Depends on: 03.
