@@ -3,22 +3,26 @@ import type { Messages } from "../../src/i18n/index.js";
 export const en = {
   signIn: {
     title: "Sign in",
-    serviceAddress: "Service address",
-    serviceAddressHint: "The address your administrator gave you.",
+    serviceAddress: "Tabbymail server",
     userName: "User name",
     password: "Tabbymail password",
-    secondFactor: "Second factor",
-    secondFactorHint:
-      "Only if it is switched on: the code from the authenticator app or a recovery code.",
     submit: "Sign in",
     errorTitle: "Sign-in failed",
     error:
-      "The user name, the password or the code is not correct. Check them and try again.",
+      "The user name or the password is not correct. Check them and try again.",
+  },
+  secondFactor: {
+    intro: "Enter the code from the authenticator app.",
+    code: "Code",
+    error: "The code is not correct. Enter the current code and try again.",
+    noAccess: "No access to the authenticator app?",
+    noAccessHelp:
+      "Sign in to the web interface of the Tabbymail server with the recovery code. There you connect a new authenticator app, then sign in here again.",
   },
   unlock: {
     title: "Unlock",
     intro:
-      "The service cannot be reached. Enter the Tabbymail password to work with the last synced state.",
+      "The Tabbymail server cannot be reached. Enter the Tabbymail password to work with the last synced state.",
     password: "Tabbymail password",
     submit: "Unlock",
     error: "The password is not correct. Check it and try again.",
@@ -38,10 +42,10 @@ export const en = {
   signOut: {
     button: "Sign out from this computer",
     title: "Sign out from this computer?",
-    lost: "The mail, the search index, the keys and the mail passwords stored on this computer. What was synced stays with the service and returns after the next sign-in.",
+    lost: "The mail, the search index, the keys and the mail passwords stored on this computer. What was synced stays on the Tabbymail server and returns after the next sign-in.",
     unsent: "2 changes were not sent yet and are lost.",
     lostPaused:
-      "The mail, the search index, the keys, the mail passwords and the settings stored on this computer. The account at the service started empty after the reset, so they may exist nowhere else and are lost for good.",
+      "The mail, the search index, the keys, the mail passwords and the settings stored on this computer. The account on the Tabbymail server started empty after the reset, so they may exist nowhere else and are lost for good.",
     confirm: "Sign out",
   },
 } as const;
@@ -49,22 +53,27 @@ export const en = {
 export const de: Messages<typeof en> = {
   signIn: {
     title: "Anmelden",
-    serviceAddress: "Adresse des Dienstes",
-    serviceAddressHint: "Die Adresse vom Administrator.",
+    serviceAddress: "Tabbymail Server",
     userName: "Benutzername",
     password: "Tabbymail-Passwort",
-    secondFactor: "Zweiter Faktor",
-    secondFactorHint:
-      "Nur wenn er eingeschaltet ist: der Code aus der Authenticator-App oder ein Wiederherstellungscode.",
     submit: "Anmelden",
     errorTitle: "Anmeldung fehlgeschlagen",
     error:
-      "Benutzername, Passwort oder Code stimmen nicht. Bitte prüfen und erneut versuchen.",
+      "Benutzername oder Passwort stimmen nicht. Bitte prüfen und erneut versuchen.",
+  },
+  secondFactor: {
+    intro: "Code aus der Authenticator-App eingeben.",
+    code: "Code",
+    error:
+      "Der Code stimmt nicht. Bitte den aktuellen Code eingeben und erneut versuchen.",
+    noAccess: "Kein Zugriff auf die Authenticator-App?",
+    noAccessHelp:
+      "Mit dem Wiederherstellungscode in der Weboberfläche des Tabbymail Servers anmelden. Dort eine neue Authenticator-App verbinden und danach hier erneut anmelden.",
   },
   unlock: {
     title: "Entsperren",
     intro:
-      "Der Dienst ist nicht erreichbar. Mit dem Tabbymail-Passwort öffnet sich der zuletzt abgeglichene Stand.",
+      "Der Tabbymail Server ist nicht erreichbar. Mit dem Tabbymail-Passwort öffnet sich der zuletzt abgeglichene Stand.",
     password: "Tabbymail-Passwort",
     submit: "Entsperren",
     error: "Das Passwort stimmt nicht. Bitte prüfen und erneut versuchen.",
@@ -84,10 +93,10 @@ export const de: Messages<typeof en> = {
   signOut: {
     button: "Von diesem Computer abmelden",
     title: "Von diesem Computer abmelden?",
-    lost: "Die auf diesem Computer gespeicherten Mails, der Suchindex, die Schlüssel und die Mail-Passwörter. Was abgeglichen ist, bleibt beim Dienst und kommt nach der nächsten Anmeldung zurück.",
+    lost: "Die auf diesem Computer gespeicherten Mails, der Suchindex, die Schlüssel und die Mail-Passwörter. Was abgeglichen ist, bleibt auf dem Tabbymail Server und kommt nach der nächsten Anmeldung zurück.",
     unsent: "2 Änderungen wurden noch nicht gesendet und gehen verloren.",
     lostPaused:
-      "Die auf diesem Computer gespeicherten Mails, der Suchindex, die Schlüssel, die Mail-Passwörter und die Einstellungen. Das Konto beim Dienst ist nach dem Zurücksetzen leer, deshalb gibt es sie vielleicht nirgends sonst, und sie sind endgültig verloren.",
+      "Die auf diesem Computer gespeicherten Mails, der Suchindex, die Schlüssel, die Mail-Passwörter und die Einstellungen. Das Konto auf dem Tabbymail Server ist nach dem Zurücksetzen leer, deshalb gibt es sie vielleicht nirgends sonst, und sie sind endgültig verloren.",
     confirm: "Abmelden",
   },
 };

@@ -30,6 +30,7 @@ function useSubmit(state: string): {
   };
 }
 
+/** Step one: Tabbymail server, user name and password. */
 function SignIn(props: { state: string }): ReactElement {
   const t = useDraftTexts("access", texts);
   const { busy, onSubmit } = useSubmit(props.state);
@@ -46,7 +47,6 @@ function SignIn(props: { state: string }): ReactElement {
         label={t("signIn.serviceAddress")}
         type="url"
         defaultValue="https://mail.example.org"
-        description={t("signIn.serviceAddressHint")}
         isRequired
         isDisabled={busy}
       />
@@ -63,14 +63,42 @@ function SignIn(props: { state: string }): ReactElement {
         isDisabled={busy}
         autoFocus={error}
       />
+      <Button variant="primary" type="submit" isPending={busy}>
+        {t("signIn.submit")}
+      </Button>
+    </form>
+  );
+}
+
+/** Step two, only when the second factor is on: the code from the
+ *  authenticator app. The recovery code works only in the web interface. */
+function SecondFactor(props: { state: string }): ReactElement {
+  const t = useDraftTexts("access", texts);
+  const { busy, onSubmit } = useSubmit(props.state);
+  const error = props.state === "second-factor-error";
+  return (
+    <form className="access-sign-in" onSubmit={onSubmit}>
+      <h1 className="access-title">{t("signIn.title")}</h1>
+      {error ? (
+        <Notice kind="error" title={t("signIn.errorTitle")}>
+          {t("secondFactor.error")}
+        </Notice>
+      ) : null}
+      <p className="access-text">{t("secondFactor.intro")}</p>
       <TextField
-        label={t("signIn.secondFactor")}
-        description={t("signIn.secondFactorHint")}
+        label={t("secondFactor.code")}
+        {...(error ? { defaultValue: "123456" } : {})}
+        isRequired
         isDisabled={busy}
+        autoFocus
       />
       <Button variant="primary" type="submit" isPending={busy}>
         {t("signIn.submit")}
       </Button>
+      <div className="access-help">
+        <h2 className="access-help-title">{t("secondFactor.noAccess")}</h2>
+        <p className="access-text">{t("secondFactor.noAccessHelp")}</p>
+      </div>
     </form>
   );
 }
@@ -93,8 +121,8 @@ function SignOut(props: {
         destructive
         lost={
           props.paused === true ? (
-            // After a reset without the recovery code the account at the
-            // service is empty: nothing returns after the next sign-in.
+            // After a reset without the recovery code the account on the
+            // Tabbymail server is empty: nothing returns after the next sign-in.
             <p>{t("signOut.lostPaused")}</p>
           ) : (
             <>
@@ -170,8 +198,19 @@ export const views: readonly DraftView[] = [
     id: "app-sign-in",
     name: "Sign-in",
     surface: "app-small",
-    states: ["default", "busy", "error"],
-    render: (state) => <SignIn state={state} />,
+    states: [
+      "default",
+      "busy",
+      "error",
+      "second-factor",
+      "second-factor-error",
+    ],
+    render: (state) =>
+      state.startsWith("second-factor") ? (
+        <SecondFactor state={state} />
+      ) : (
+        <SignIn state={state} />
+      ),
   },
   {
     id: "app-unlock",
