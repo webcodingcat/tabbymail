@@ -299,9 +299,15 @@ importers:
 
   packages/service:
     dependencies:
+      '@fastify/cookie':
+        specifier: ^11.1.5
+        version: 11.1.5
       '@fastify/static':
         specifier: ^11.0.0
         version: 11.0.0
+      '@tabbymail/core':
+        specifier: workspace:*
+        version: link:../core
       '@tabbymail/web':
         specifier: workspace:*
         version: link:../web
@@ -311,13 +317,25 @@ importers:
       fastify:
         specifier: ^5.12.8
         version: 5.12.8
+      hash-wasm:
+        specifier: ~4.13.0
+        version: 4.13.0
       kysely:
         specifier: ~0.29.9
         version: 0.29.9
+      nodemailer:
+        specifier: ^10.6.4
+        version: 10.6.4
     devDependencies:
       '@types/better-sqlite3':
         specifier: ^9.6.0
         version: 9.6.0
+      '@types/nodemailer':
+        specifier: ^8.0.2
+        version: 8.0.2
+      smtp-server:
+        specifier: ~3.21.9
+        version: 3.21.9
 
   packages/testkit:
     dependencies:
@@ -653,6 +671,9 @@ packages:
   '@fastify/ajv-compiler@4.0.9':
     resolution: {integrity: sha512-r7l+tGli5qCwRda9RUxpm97PweKFAQQtSNjqSPaArN6Jhz0iEm1K1Gd+e07WeccEqZtR3UpYS3sQ4kA4U0UBrQ==}
 
+  '@fastify/cookie@11.1.5':
+    resolution: {integrity: sha512-hs7e0otf7n/lJMpt63EFdQb5/u8kO6DeexEtLPVTybSdItC6SwJ1O0vtTyWvKNR70LZcHLlsUr/y3jFpqtyWRA==}
+
   '@fastify/deepmerge@3.2.4':
     resolution: {integrity: sha512-kc8GQq5gX9RRhw0rov3DMrN8wS8yRlxJRdDzsYwwdBV/wazuVgc/1K7CKL90tlvu3RlHan6Y0R0aE3nJtBz2eQ==}
 
@@ -952,6 +973,9 @@ packages:
 
   '@types/node@24.19.4':
     resolution: {integrity: sha512-s04odlR3ksJrLu7QLi+pddkWLD0RmSbcP9KuWn2/ozQKAp/YgwBC/6x9kJj8yAzZnGPfxePm7zm7nysVPCRagw==}
+
+  '@types/nodemailer@8.0.2':
+    resolution: {integrity: sha512-c7M5ox8p0nEOfbJ2E9Qcmt8/QCu/VzsiAhzBiZbvky2PhKZDHpKB3sQHBM5MEZNkCfBOaS6S9//AGPRTNB7IaA==}
 
   '@types/react-dom@19.3.0':
     resolution: {integrity: sha512-ZI7bU42mZXXKHn/qNLEw2IrbiINU7X5+vfgdixBHkCNpYWXjKgfQ/P+uyGb5CjOLB9UcnTeg3rylQtV2hym44Q==}
@@ -2210,6 +2234,10 @@ packages:
     resolution: {integrity: sha512-Dv3Q5hYfKOhVzrs6NeJDJm29wurE9pgoVLu7u/o7yvyRQxh1TFTVMPmBtgAZA7SS3SP2nC3RcwMf7vgxlyc21g==}
     engines: {node: '>=20.0.0'}
 
+  nodemailer@10.6.4:
+    resolution: {integrity: sha512-uyC6SAynzDI8ANWhtOHb0crABGYgcCGXDLaavYYIH/NqL8upzRfAL/SW8LXPPx93JVFAqKMV6TFTPTc1HfRvxQ==}
+    engines: {node: '>=20.0.0'}
+
   nopt@9.0.0:
     resolution: {integrity: sha512-Zhq3a+yFKrYwSBluL4H9XP3m3y5uvQkB/09CwDruCiRmR/UJYnn9W4R48ry0uGC70aeTPKLynBtscP9efFFcPw==}
     engines: {node: ^20.17.0 || >=22.9.0}
@@ -3103,6 +3131,11 @@ snapshots:
       ajv-formats: 3.0.1
       fast-uri: 4.2.4
 
+  '@fastify/cookie@11.1.5':
+    dependencies:
+      cookie: 2.0.2
+      fastify-plugin: 6.0.1
+
   '@fastify/deepmerge@3.2.4': {}
 
   '@fastify/error@4.3.0': {}
@@ -3357,6 +3390,10 @@ snapshots:
   '@types/node@24.19.4':
     dependencies:
       undici-types: 7.24.6
+
+  '@types/nodemailer@8.0.2':
+    dependencies:
+      '@types/node': 24.19.4
 
   '@types/react-dom@19.3.0(@types/react@19.3.3)':
     dependencies:
@@ -4661,6 +4698,8 @@ snapshots:
   node-int64@0.4.0: {}
 
   nodemailer@10.6.3: {}
+
+  nodemailer@10.6.4: {}
 
   nopt@9.0.0:
     dependencies:

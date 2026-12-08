@@ -4,6 +4,24 @@ export {
   ConfigError,
   readConfig,
   type ServiceConfig,
+  type SmtpConfig,
+  type SmtpSecurity,
 } from "./config.js";
-export { migrate, openDatabase, type DatabaseSchema } from "./db.js";
+export {
+  migrate,
+  openDatabase,
+  type AccountRow,
+  type AccountsTable,
+  type DatabaseSchema,
+  type InvitationsTable,
+  type SessionsTable,
+} from "./db.js";
+export { loadSecretKey } from "./secret.js";
 export { buildServer, type BuildServerOptions } from "./server.js";
+export {
+  AccountError,
+  systemClock,
+  type Clock,
+  type MailMessage,
+  type Mailer,
+} from "./types.js";

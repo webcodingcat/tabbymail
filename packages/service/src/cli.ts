@@ -6,6 +6,7 @@ import { parseArgs } from "node:util";
 import { COMMANDS, programHelp } from "./commands.js";
 import { ConfigError, readConfig } from "./config.js";
 import { migrate, openDatabase } from "./db.js";
+import { loadSecretKey } from "./secret.js";
 import { buildServer } from "./server.js";
 
 async function serve(): Promise<void> {
@@ -13,7 +14,8 @@ async function serve(): Promise<void> {
   mkdirSync(config.dataDir, { recursive: true });
   const db = openDatabase(join(config.dataDir, "tabbymail.db"));
   await migrate(db);
-  const app = await buildServer({ config, db, webRoot: webRoot() });
+  const secretKey = await loadSecretKey(config);
+  const app = await buildServer({ config, db, secretKey, webRoot: webRoot() });
   await app.listen({ host: config.listen.host, port: config.listen.port });
 
   const address = app.server.address();

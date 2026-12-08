@@ -14,14 +14,20 @@
     }
   },
   "dependencies": {
-    "@tabbymail/web": "workspace:*",
+    "@fastify/cookie": "^11.1.5",
     "@fastify/static": "^11.0.0",
+    "@tabbymail/core": "workspace:*",
+    "@tabbymail/web": "workspace:*",
     "better-sqlite3": "~13.2.0",
     "fastify": "^5.12.8",
-    "kysely": "~0.29.9"
+    "hash-wasm": "~4.13.0",
+    "kysely": "~0.29.9",
+    "nodemailer": "^10.6.4"
   },
   "devDependencies": {
-    "@types/better-sqlite3": "^9.6.0"
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/nodemailer": "^8.0.2",
+    "smtp-server": "~3.21.9"
   },
   "bin": {
     "tabbymail": "./dist/cli.js"
