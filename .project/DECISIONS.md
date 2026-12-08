@@ -27,6 +27,22 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-08 TypeScript 6 beside TypeScript 7 for the linter
+
+- Type: decision
+- Phase: prepare
+- What: TypeScript 7 (`typescript7`, alias of `typescript@7`) type checks and builds; the package `typescript` is `@typescript/typescript6`, which typescript-eslint uses.
+- Why: typescript-eslint 8.75 accepts only TypeScript below 6.1 as peer, and TypeScript 7.0 has no stable JavaScript API; the TypeScript team publishes `@typescript/typescript6` for exactly this.
+- Cost of change: low
+
+## 2026-12-08 Repository created public
+
+- Type: decision
+- Phase: prepare
+- What: The GitHub repository webcodingcat/tabbymail was created public right away instead of private first.
+- Why: The user asked for it when /wcc:prepare offered to create the repository.
+- Cost of change: low
+
 ## 2026-12-08 Spec approved
 
 - Type: approval

@@ -10,7 +10,8 @@ DECISIONS.md ("Stack: TypeScript with Electron as web shell").
 
 Language and tools
 
-- TypeScript 7.0, strict mode, ES modules
+- TypeScript 7.0, strict mode, ES modules; TypeScript 6 is installed beside
+  it as the package `typescript` for typescript-eslint, which needs its API
 - Node.js 24 (LTS line "Krypton"): the line Electron 45 bundles, so the same
   code runs in the service and in the app. Node 26 is the newer LTS line; it
   follows when Electron bundles it.
@@ -146,8 +147,8 @@ appear here, only names.
 
 ## Repository
 
-- Host: https://github.com/webcodingcat/tabbymail, public; created private
-  and made public by the user
+- Host: https://github.com/webcodingcat/tabbymail, public; created public at the user's
+  request
 - Tool: `gh` logged in with the scopes `repo`, `workflow` and
   `write:packages`
 - Licence: AGPL-3.0-only

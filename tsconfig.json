@@ -1,0 +1,13 @@
+{
+  "files": [],
+  "references": [
+    { "path": "packages/core" },
+    { "path": "packages/engine-api" },
+    { "path": "packages/engine" },
+    { "path": "packages/ui" },
+    { "path": "packages/service" },
+    { "path": "packages/web" },
+    { "path": "packages/desktop" },
+    { "path": "packages/testkit" }
+  ]
+}

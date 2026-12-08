@@ -1,0 +1,10 @@
+{
+  "name": "@tabbymail/web",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The web interface delivered by the service",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts"
+}

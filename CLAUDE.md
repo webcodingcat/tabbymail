@@ -124,4 +124,20 @@ conversation, ask when something is unclear.
 
 ## Build and test commands
 
-<filled in by /wcc:prepare>
+Node.js 24 and pnpm 12. Run from the repository root.
+
+- Install: `pnpm install` (browsers for end-to-end tests:
+  `pnpm exec playwright install chromium`)
+- Build and type check: `pnpm build` (`tsc -b` with TypeScript 7; the
+  package `typescript` is TypeScript 6 and only serves typescript-eslint)
+- Lint: `pnpm lint` (ESLint and `prettier --check`); one package:
+  `pnpm exec eslint packages/<name>`; fix formatting with `pnpm format`
+- Fast tests (`unit`, Vitest): `pnpm test`; one package:
+  `pnpm exec vitest run packages/<name>`; by name: append `-t <pattern>`
+- End-to-end tests (`e2e`, Playwright, real browser and app windows, slow):
+  `pnpm test:e2e`; the list reporter logs each test as it starts and ends;
+  a single test is limited to 120 s and the whole run to 20 minutes
+  (`playwright.config.ts`, raise them to about twice the last full run as
+  tests are added); filter by test name with `pnpm test:e2e --grep <regexp>`
+- CI: `.github/workflows/ci.yml` runs lint, type check, fast tests and
+  build on Linux, and the end-to-end tests on Windows, Linux and macOS

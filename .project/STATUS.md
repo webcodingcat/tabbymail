@@ -8,7 +8,7 @@ STATUS: READY
 
 - Milestone: -
 - Phase: -
-- Base branch: -
+- Base branch: wcc/milestone-1
 - Last done: spec approved by the user, with the design basics settled
   on a first screen draft
 - Next: /wcc:prepare, then /wcc:phase
