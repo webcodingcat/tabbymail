@@ -41,6 +41,7 @@ export function AccountShell(props: {
   const [failed, setFailed] = useState(false);
   const links: [string, string, boolean][] = [
     ["/account", t("account.nav.myAccount"), route.name === "account"],
+    ["/devices", t("account.nav.myDevices"), route.name === "devices"],
   ];
   if (me?.isAdmin === true) {
     links.push([

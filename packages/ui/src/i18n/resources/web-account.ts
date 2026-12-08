@@ -1,10 +1,11 @@
 import type { Messages } from "../types.js";
 
-// My account and Administration of the web interface (approved draft texts).
+// My account, My devices and Administration of the web interface (approved draft texts).
 export const en = {
   nav: {
     label: "Account",
     myAccount: "My account",
+    myDevices: "My devices",
     administration: "Administration",
     signOut: "Sign out",
   },
@@ -12,6 +13,22 @@ export const en = {
   account: {
     userName: "User name",
     contactAddress: "Contact address",
+  },
+  devices: {
+    title: "My devices",
+    list: "Signed-in devices",
+    firstSignIn: "First sign-in {{date}}",
+    lastContact: "Last contact {{date}}",
+    remove: "Remove",
+    confirmTitle: "Remove {{name}}?",
+    lost: "The device gets no more keys or data and deletes its local mail and settings the next time it reaches the Tabbymail server. To use it again, sign in there anew.",
+    empty: "No devices",
+    emptyText: "Devices appear here after signing in with the app.",
+    error: "The devices could not be loaded.",
+    errorAction: "Try again",
+  },
+  kind: {
+    desktop: "Desktop app",
   },
   admin: {
     title: "Administration",
@@ -56,6 +73,7 @@ export const de: Messages<typeof en> = {
   nav: {
     label: "Konto",
     myAccount: "Mein Konto",
+    myDevices: "Meine Geräte",
     administration: "Verwaltung",
     signOut: "Abmelden",
   },
@@ -63,6 +81,22 @@ export const de: Messages<typeof en> = {
   account: {
     userName: "Benutzername",
     contactAddress: "Kontaktadresse",
+  },
+  devices: {
+    title: "Meine Geräte",
+    list: "Angemeldete Geräte",
+    firstSignIn: "Erste Anmeldung {{date}}",
+    lastContact: "Letzter Kontakt {{date}}",
+    remove: "Entfernen",
+    confirmTitle: "{{name}} entfernen?",
+    lost: "Das Gerät bekommt keine Schlüssel und Daten mehr und löscht seine lokalen Mails und Einstellungen, sobald es den Tabbymail Server das nächste Mal erreicht. Zur weiteren Nutzung ist dort eine neue Anmeldung nötig.",
+    empty: "Keine Geräte",
+    emptyText: "Geräte erscheinen hier nach der Anmeldung in der App.",
+    error: "Die Geräte konnten nicht geladen werden.",
+    errorAction: "Erneut versuchen",
+  },
+  kind: {
+    desktop: "Desktop-App",
   },
   admin: {
     title: "Verwaltung",
