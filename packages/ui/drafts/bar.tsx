@@ -18,7 +18,8 @@ const APP_SIZES: Readonly<Record<AppSize, { width: number; height: number }>> =
     minimum: { width: 960, height: 600 },
     large: { width: 1440, height: 900 },
   };
-const SIGN_IN_WINDOW = { width: 380, height: 560 };
+// The sign-in window keeps its width and grows in height with its content.
+const SIGN_IN_WINDOW = { width: 380 };
 const WEB_WIDTHS: Readonly<Record<WebWidth, number>> = {
   phone: 390,
   desktop: 1280,
