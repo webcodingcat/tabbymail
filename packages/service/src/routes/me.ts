@@ -202,7 +202,7 @@ export function meRoutes(deps: {
 
     app.get(
       "/me/keys",
-      { preHandler: requireSession(sessions) },
+      { preHandler: duringSetup },
       async (request): Promise<AccountKeys> => {
         const account = await db
           .selectFrom("accounts")
