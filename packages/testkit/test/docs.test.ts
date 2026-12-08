@@ -7,7 +7,10 @@ const ROOT = resolve(import.meta.dirname, "../../..");
 
 // Slugs of the user guide pages, one per built workflow (docs/user/<slug>.md).
 // Each phase that builds a workflow adds its slug here.
-const BUILT_WORKFLOWS: readonly string[] = ["set-up-account"];
+const BUILT_WORKFLOWS: readonly string[] = [
+  "set-up-account",
+  "remove-a-device",
+];
 
 function read(path: string): string {
   return readFileSync(join(ROOT, path), "utf8");

@@ -152,6 +152,8 @@ These are fixed, not configured:
 - A user name is blocked for sign-in after 5 failed attempts within 15
   minutes.
 - A client address may try to sign in 20 times within 15 minutes.
+- Sign-ins of devices count against the same limits as those of the web
+  interface.
 - A session in the web interface ends after 30 minutes without activity.
 
 The counters are kept in memory and start from zero when the service

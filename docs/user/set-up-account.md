@@ -35,7 +35,9 @@ The sign-in page opens.
 
 In the **Sign-in** view, enter your **User name** and **Password** and
 press **Sign in**. The **My account** view opens; it shows your user name,
-your contact address and the **Language** switch. Administrators also see
+your contact address and the **Language** switch. **My devices** at the
+top lists the devices signed in to your account (see
+[Remove a device](remove-a-device.md)). Administrators also see
 **Administration** at the top (see [Administration](administration.md)).
 
 Press **Sign out** at the top when you are done. After 30 minutes without

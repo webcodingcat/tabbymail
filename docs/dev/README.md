@@ -9,16 +9,16 @@ the rules for changes are in [CONTRIBUTING.md](../../CONTRIBUTING.md).
 All packages live in one pnpm workspace under `packages/`. Libraries are
 written in TypeScript and export their build output from `dist/`.
 
-| Package                 | What it holds                                                                                                                                                                                                                                             |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@tabbymail/core`       | Client-side cryptography and the service client: key derivation (`deriveMaster`, `splitMaster`), account keys and their wrapping, the recovery code, `prepareAccountSetup`, and `ServiceClient` for the HTTP API. Runs in the browser, Node and Electron. |
-| `@tabbymail/engine-api` | Types only: the protocol between an interface and the mail engine.                                                                                                                                                                                        |
-| `@tabbymail/engine`     | The mail engine: `createEngine(platform)` answers protocol requests.                                                                                                                                                                                      |
-| `@tabbymail/ui`         | The React interface of the app (`<App engine={connection} />`), the building blocks, the stylesheet, the texts in both languages and the screen drafts.                                                                                                   |
-| `@tabbymail/service`    | The central service (Fastify, SQLite through Kysely): accounts, invitations, sessions, mail, and its program `tabbymail`.                                                                                                                                 |
-| `@tabbymail/web`        | The web interface the service delivers (React, built with Vite, from the building blocks of `ui`).                                                                                                                                                        |
-| `@tabbymail/desktop`    | The Electron shell and its installers.                                                                                                                                                                                                                    |
-| `@tabbymail/testkit`    | Shared test helpers.                                                                                                                                                                                                                                      |
+| Package                 | What it holds                                                                                                                                                                                                                                                                                                                 |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@tabbymail/core`       | Client-side cryptography and the clients of the service: key derivation (`deriveMaster`, `splitMaster`), account keys and their wrapping, the recovery code, `prepareAccountSetup`, encrypted sync entries, `ServiceClient` (web session), `DeviceClient` and `SyncClient` (devices). Runs in the browser, Node and Electron. |
+| `@tabbymail/engine-api` | Types only: the protocol between an interface and the mail engine.                                                                                                                                                                                                                                                            |
+| `@tabbymail/engine`     | The mail engine: `createEngine(platform)` answers protocol requests.                                                                                                                                                                                                                                                          |
+| `@tabbymail/ui`         | The React interface of the app (`<App engine={connection} />`), the building blocks, the stylesheet, the texts in both languages and the screen drafts.                                                                                                                                                                       |
+| `@tabbymail/service`    | The central service (Fastify, SQLite through Kysely): accounts, invitations, sessions, devices, sync entries and their event stream, mail, and its program `tabbymail`.                                                                                                                                                       |
+| `@tabbymail/web`        | The web interface the service delivers (React, built with Vite, from the building blocks of `ui`).                                                                                                                                                                                                                            |
+| `@tabbymail/desktop`    | The Electron shell and its installers.                                                                                                                                                                                                                                                                                        |
+| `@tabbymail/testkit`    | Shared test helpers.                                                                                                                                                                                                                                                                                                          |
 
 Dependencies point one way: `engine` uses `engine-api`; `ui` uses
 `engine-api`; `desktop` puts `engine` and `ui` together; `web` uses `core` and `ui`;
@@ -32,20 +32,27 @@ operators in the [operation guide](../operations/installation.md).
 
 `packages/service/src/` is split by concern:
 
-| Module                                                  | What it does                                                                                                  |
-| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `config.ts`                                             | Reads and validates the environment; `CONFIG_VARIABLES` lists every name it reads                             |
-| `commands.ts`, `program.ts`, `cli.ts`                   | `COMMANDS` (the source of the help), `runProgram` (runs one command, returns the exit code), the entry point  |
-| `server.ts`                                             | `buildServer`: Fastify with strict JSON schemas, one error handler, the API, `/healthz` and the web interface |
-| `db.ts`, `migrations/`                                  | SQLite (WAL, foreign keys, `secure_delete`) and the numbered migrations run at start                          |
-| `invitations.ts`, `administration.ts`, `sessions.ts`    | Account logic: invite and accept, list and change accounts, sessions with idle expiry and CSRF tokens         |
-| `auth-hash.ts`, `rate-limit.ts`, `secret.ts`            | Argon2id hash of the authentication key, sign-in limits, the server secret key                                |
-| `mail.ts`, `mail-texts.ts`                              | `createMailer` over Nodemailer, the invitation mail in German and English                                     |
-| `routes/auth.ts`, `invitations.ts`, `me.ts`, `admin.ts` | The HTTP routes under `/api/v1`                                                                               |
+| Module                                                                           | What it does                                                                                                                    |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `config.ts`                                                                      | Reads and validates the environment; `CONFIG_VARIABLES` lists every name it reads                                               |
+| `commands.ts`, `program.ts`, `cli.ts`                                            | `COMMANDS` (the source of the help), `runProgram` (runs one command, returns the exit code), the entry point                    |
+| `server.ts`                                                                      | `buildServer`: Fastify with strict JSON schemas, one error handler, the API, `/healthz` and the web interface                   |
+| `db.ts`, `migrations/`                                                           | SQLite (WAL, foreign keys, `secure_delete`) and the numbered migrations run at start                                            |
+| `invitations.ts`, `administration.ts`, `sessions.ts`                             | Account logic: invite and accept, list and change accounts, sessions with idle expiry and CSRF tokens                           |
+| `sign-in.ts`, `auth-hash.ts`, `rate-limit.ts`, `secret.ts`                       | Checking an authentication key under the sign-in limits (web and devices), its Argon2id hash, the limits, the server secret key |
+| `devices.ts`                                                                     | Device registration, `requireDevice` (bearer check), `deviceRefusal`, the device list and locking                               |
+| `sync.ts`, `events.ts`                                                           | Pulling and pushing sync entries with revisions; `createEventHub`, the open event streams                                       |
+| `mail.ts`, `mail-texts.ts`                                                       | `createMailer` over Nodemailer, the invitation mail in German and English                                                       |
+| `routes/auth.ts`, `invitations.ts`, `me.ts`, `admin.ts`, `devices.ts`, `sync.ts` | The HTTP routes under `/api/v1`                                                                                                 |
 
-`buildServer` takes the database, the secret key, an optional `Mailer` and
-an optional `Clock`, so tests replace mail and time without a network or
+`buildServer` takes the database, the secret key, an optional `Mailer`, an
+optional `Clock` and an optional `heartbeatMs` (25 s by default), so tests
+replace mail and time and shorten the heartbeat without a network or
 waiting.
+
+The migration `0002_devices` adds the tables `clients` (the kinds of
+program that may register; seeded with `desktop`), `devices` and `items`;
+devices and items go with their account when it is deleted.
 
 ### HTTP API
 
@@ -61,6 +68,11 @@ clients act on `code`.
 | `GET /invitations/:token`, `POST /invitations/:token/accept`                                                   | Check an invitation; set up the account with keys made in the browser  |
 | `GET /admin/accounts`, `POST /admin/invitations`                                                               | List accounts; invite (administrators only)                            |
 | `POST /admin/accounts/:id/deactivate`, `activate`, `grant-admin`, `revoke-admin`, `DELETE /admin/accounts/:id` | Change or delete an account; refused for the last active administrator |
+| `GET /me/devices`, `POST /me/devices/:id/lock`                                                                 | The account's devices that are not locked; lock (remove) one           |
+| `POST /devices`                                                                                                | Register a device with user name, authentication key, kind and name    |
+| `GET /device/session`                                                                                          | The registered device's state, keys and the account's revision         |
+| `GET /sync/items?since=<revision>`, `PUT /sync/items`                                                          | Pull the entries changed after a revision; push entries                |
+| `GET /sync/events`                                                                                             | Server-sent events: `changed` with the new revision, `state` `locked`  |
 
 The password never reaches the service: `ServiceClient` in `core` asks for
 the KDF parameters, derives the authentication key locally and sends only
@@ -71,6 +83,36 @@ CSRF token that every changing request repeats in the header
 `packages/core/src/api-types.ts` (`@tabbymail/core/api-types`), shared by
 the service and its clients.
 
+The routes of a device (`/device/...`, `/sync/...`) do not use the cookie:
+they take `Authorization: Bearer <deviceId>.<credential>`, the credential
+`POST /devices` returned once. `requireDevice` answers 401
+`unknown_device`, 403 `device_locked` or 403 `account_deactivated`, in
+that order, and records the device's last contact at most once a minute.
+Device registration counts against the same sign-in limits as the web
+sign-in.
+
+### Sync entries and the event stream
+
+The service stores sync entries without being able to read them. Each
+entry belongs to a collection (`mailbox`, `mail-password`, `signature`,
+`setting`, `own-key`, `peer-key`), has an id in UUID form and carries an
+envelope encrypted on the device. Every accepted entry raises the
+account's revision by one and is stored with it; a deletion stays as a
+marker without content, so devices that were offline learn of it.
+`GET /sync/items?since=n` returns everything above `n` in revision order.
+An upload is at most 4 MiB, one envelope at most 256 KiB; an entry whose
+key generation is not the account's current one is refused with 409
+`stale_key_generation`. When two devices change the same entry, the later
+arrival at the service wins.
+
+After every accepted upload the event hub writes `event: changed` with
+`{"revision":n}` to every open `GET /sync/events` stream of the account.
+Locking a device writes `event: state` with `{"state":"locked"}` to its
+streams and ends them; deactivating or deleting an account in the web
+interface ends its streams at once. Every 25 s the hub writes a comment
+line as a heartbeat and ends the streams of devices that may no longer be
+served, which covers changes made by server commands in another process.
+
 ### Adding a command or a configuration variable
 
 A command is an entry in `COMMANDS` and a case in `program.ts`; a
@@ -80,11 +122,94 @@ Describe either in the operation guide
 [configuration](../operations/configuration.md)); the documentation tests
 compare both lists with those pages.
 
+## Devices and sync in core
+
+A device registers with `DeviceClient` and keeps its entries in step with
+`SyncClient`. Two devices of one account:
+
+```ts
+import { randomBytes } from "node:crypto";
+import {
+  DeviceClient,
+  MemorySyncStore,
+  SyncClient,
+  settingItemId,
+} from "@tabbymail/core";
+
+async function device(name: string) {
+  const client = new DeviceClient({ baseUrl: "http://127.0.0.1:8080" });
+  const { accountId, accountKey, keys } = await client.register({
+    username: "alice",
+    password: "correct horse battery staple",
+    kind: "desktop",
+    name,
+    deviceKey: new Uint8Array(randomBytes(32)),
+  });
+  const sync = new SyncClient({
+    client,
+    store: new MemorySyncStore(),
+    accountId,
+    accountKey,
+    keyGeneration: keys.keyGeneration,
+  });
+  return { sync, accountKey };
+}
+
+const laptop = await device("Laptop");
+const desktop = await device("Desktop");
+desktop.sync.onChange((entries) => console.log(JSON.stringify(entries)));
+desktop.sync.start();
+
+const id = settingItemId(laptop.accountKey, "theme");
+await laptop.sync.set("setting", id, {
+  schema: 1,
+  key: "theme",
+  value: "dark",
+});
+```
+
+The second device prints, within moments:
+
+```
+[{"collection":"setting","id":"3b145862-9774-b059-08a7-c37ebc564f00","content":{"schema":1,"key":"theme","value":"dark"}}]
+```
+
+- `DeviceClient` makes the calls of a device. `register` asks for the KDF
+  parameters, derives the authentication key and the key-encryption key
+  (on the calling thread, or through the `derive` function you pass),
+  registers, unwraps the account key and keeps the bearer for later
+  calls. A device that registered before passes `deviceId` and
+  `credential` to the constructor. `events` reads `GET /sync/events` as
+  an async iterable of `SyncEvent`. Errors are the same `ServiceError` as
+  `ServiceClient` throws.
+- `SyncClient` pushes the pending changes first (split into uploads of at
+  most 4 MiB), then pulls, decrypts and applies what is new in revision
+  order; `onChange` gets the applied entries, a deleted one with
+  `content: null`. `start` keeps the event stream open, syncs on each
+  `changed`, and reconnects after 1 s, backing off to 30 s; a stream
+  silent for 75 s counts as lost. When the device is locked, unknown or
+  its account deactivated, `onStateLost` fires once with the code and the
+  client stops. `stop` closes the stream and waits for a running sync.
+- `SyncStore` is where a device keeps its entries, the revision it has
+  seen and its queue of changes not yet sent. `MemorySyncStore` keeps
+  them in memory; a store of your own implements the same seven methods.
+  Remote entries do not overwrite an entry with a pending local change.
+- `encryptItem` and `decryptItem` seal an entry's content with a key
+  derived from the account key; the account, the entry's id, its
+  collection and the key generation are bound to it, so an envelope moved
+  to another entry fails to decrypt. Content fields a version does not
+  know are kept and written back. `settingItemId` gives a setting the
+  same id on every device; `newItemId` a random one for everything else.
+  The content types per collection are in `packages/core/src/schemas.ts`.
+
+`ServiceClient` gained `listDevices` and `lockDevice` for the web
+interface's **My devices** page.
+
 ## Web interface
 
 `packages/web/src/` is a single-page React app that the service serves for
 every path outside the API. `router.tsx` maps `/login`, `/account`,
-`/admin` and `/invite/<token>` to the pages in `pages/`; `session.tsx`
+`/devices`, `/admin` and `/invite/<token>` to the pages in `pages/`; `session.tsx`
 holds the one `ServiceClient` and the signed-in account and sends the
 browser to `/login` when a session has ended. Key derivation and account
 setup run in a web worker (`kdf.worker.ts`), so the page stays responsive

@@ -11,9 +11,15 @@ far:
 - the service program `tabbymail`, with its database, a health request,
   accounts by invitation (mailed through your SMTP server or passed on by
   hand) and commands to manage them;
+- at the service, devices and sync: a program registers as a device of an
+  account, stores end-to-end encrypted entries and learns of changes from
+  other devices at once over a live connection; the shared client for
+  this is in the `core` package, while the desktop app does not use it
+  yet;
 - the web interface the service delivers: set up an invited account with a
-  password and a recovery code, sign in, see your account, and, for
-  administrators, invite people and manage the accounts;
+  password and a recovery code, sign in, see your account and your
+  devices and remove one, and, for administrators, invite people and
+  manage the accounts;
 - a desktop app with a placeholder window that asks the mail engine to
   check the Tabbymail server at an address, and its installers for
   Windows, Linux and macOS;
@@ -26,7 +32,8 @@ far:
 ## Guides
 
 - User guide: [set up your account](docs/user/set-up-account.md) and sign
-  in, [administration](docs/user/administration.md)
+  in, [remove a device](docs/user/remove-a-device.md),
+  [administration](docs/user/administration.md)
 - [Operation guide](docs/operations/installation.md): install, configure
   and run the service ([configuration](docs/operations/configuration.md),
   [commands](docs/operations/commands.md), [backup](docs/operations/backup.md),

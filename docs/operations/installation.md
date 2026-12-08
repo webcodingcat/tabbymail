@@ -58,6 +58,22 @@ enough for monitoring.
 
 The service also delivers the web interface at the root of its address.
 
+## Behind a reverse proxy
+
+Put the service behind a reverse proxy that terminates HTTPS and forwards
+the whole address to it. Devices keep a long-lived connection open at
+`/api/v1/sync/events` to learn of changes at once. For that path the proxy
+must:
+
+- pass the response on as it arrives, without buffering it (the service
+  sends `X-Accel-Buffering: no`, which nginx honours on its own);
+- keep an idle connection open for more than 30 seconds: the service
+  writes a heartbeat every 25 seconds.
+
+A device whose connection is cut reconnects, but changes then reach it
+late. Set [`TABBYMAIL_TRUSTED_PROXIES`](configuration.md#tabbymail_trusted_proxies)
+to the proxy's address so sign-in limits count real client addresses.
+
 ## First administrator
 
 A new installation has no accounts. Invite the first administrator with

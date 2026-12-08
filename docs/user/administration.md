@@ -42,6 +42,9 @@ Open the menu of an account with the button **...** beside it
 | **Remove administrator right** | The account loses the right.                                                                            |
 | **Delete**                     | Everything the Tabbymail server stores for the account is removed for good; an invitation is withdrawn. |
 
+A deactivated account's devices are refused by the Tabbymail server until
+the account is reactivated; then they continue without signing in again.
+
 **Deactivate**, **Remove administrator right** and **Delete** ask first;
 deactivating and deleting also say what is lost. A deleted user name can
 be invited again.

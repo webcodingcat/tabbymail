@@ -136,8 +136,10 @@ bob is deactivated; its sessions ended.
 ```
 
 Deactivates a set-up account: it can no longer sign in, and anyone signed
-in with it is signed out. Its data stays. An account that is only invited
-keeps its state: the command says so, changes nothing and exits with 1;
+in with it is signed out. Its devices are refused from the next request
+on; a connection a device holds open ends within about 30 seconds. Its
+data stays, and its devices continue after `reactivate`. An account that
+is only invited keeps its state: the command says so, changes nothing and exits with 1;
 withdraw an invitation with `delete`.
 
 ## `reactivate`
