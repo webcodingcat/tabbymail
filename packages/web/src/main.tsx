@@ -7,6 +7,7 @@ import { createRoot } from "react-dom/client";
 import { createWebTranslator } from "./language.js";
 import { AccountPage } from "./pages/account.js";
 import { AdminPage } from "./pages/admin.js";
+import { DevicesPage } from "./pages/devices.js";
 import { LoginPage } from "./pages/login.js";
 import { SetupPage } from "./pages/setup.js";
 import { RouterProvider, useRouter, type Route } from "./router.js";
@@ -22,6 +23,7 @@ function redirectOf(
     case "login":
       return signedIn ? "/account" : null;
     case "account":
+    case "devices":
       return signedIn ? null : "/login";
     case "admin":
       if (!signedIn) return "/login";
@@ -53,6 +55,7 @@ function Pages(): ReactElement {
     );
   }
   if (route.name === "login") return <LoginPage />;
+  if (route.name === "devices") return <DevicesPage />;
   if (route.name === "admin") return <AdminPage />;
   return <AccountPage />;
 }

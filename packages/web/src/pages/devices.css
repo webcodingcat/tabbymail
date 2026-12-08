@@ -1,0 +1,28 @@
+/* My devices (approved draft "web-account", My devices part). */
+.web-devices-box {
+  border: 1px solid var(--tm-color-border);
+  border-radius: var(--tm-radius);
+  background: var(--tm-color-surface);
+}
+
+.web-devices-box > .tm-notice,
+.web-devices-box > .tm-busy {
+  margin: var(--tm-space-4);
+}
+
+.web-devices-error {
+  margin-bottom: var(--tm-space-3);
+}
+
+.web-devices-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tm-space-3);
+  width: 100%;
+}
+
+.web-devices-muted {
+  color: var(--tm-color-muted);
+  font-size: var(--tm-text-small);
+}

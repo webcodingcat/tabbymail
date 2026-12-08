@@ -14,6 +14,7 @@ import {
 export type Route =
   | { name: "login" }
   | { name: "account" }
+  | { name: "devices" }
   | { name: "admin" }
   | { name: "invite"; token: string };
 
@@ -28,6 +29,7 @@ export function resolvePath(pathname: string): { route: Route; path: string } {
   if (path === "/account" || path === "/") {
     return { route: { name: "account" }, path: "/account" };
   }
+  if (path === "/devices") return { route: { name: "devices" }, path };
   if (path === "/admin") return { route: { name: "admin" }, path };
   const invite = /^\/invite\/([^/]+)$/.exec(path);
   if (invite?.[1] !== undefined) {
