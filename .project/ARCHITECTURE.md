@@ -49,7 +49,8 @@ All packages live in one pnpm workspace under `packages/`.
   search, sending.
 - Interface: `createEngine(platform) → { handle(request), onEvent(listener) }`
   speaking the engine protocol. `platform` provides what differs per
-  program: `dataDir`, `keystore` (get, set, delete of the device
+  program: `dataDir`, `fetch` (optional, HTTP to the service; defaults to
+  the global `fetch`), `keystore` (get, set, delete of the device
   credential), `notify(notification)`, `openStore(path, key)` (the
   encrypted database), `mailTransport` (IMAP and SMTP connections).
 - The engine uses ImapFlow and Nodemailer only inside the default
@@ -276,7 +277,9 @@ Addresses below the base URL:
   `/admin`, `/forgot-password`, and the three pages that links in mails
   point to: `/invite/<token>`, `/reset/<token>`,
   `/confirm-address/<token>`. The service answers every path that is none
-  of the above with the web interface, which routes in the browser.
+  of the above with the web interface, which routes in the browser,
+  except a path whose last segment has a file extension: it gets the JSON
+  404 of the error format.
 
 ## Service: HTTP API
 

@@ -27,6 +27,22 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-08 Key derivation parameters use the API's field names
+
+- Type: decision
+- Phase: phase 01
+- What: `KdfParams` in core names the Argon2id repetition count `passes`, as the API shape in ARCHITECTURE.md does.
+- Why: The phase plan had `iterations`; aligning before phase 03 stores accounts costs nothing.
+- Cost of change: low
+
+## 2026-12-08 Phase 01 closed before its CI run on all systems
+
+- Type: decision
+- Phase: phase 01
+- What: Phase 01 closes with the end-to-end test green on Windows and in a local Linux container; success criterion 4 is confirmed by the first CI run after the push, which phase 02 reads.
+- Why: The workflow runs only on the milestone branch, and the phase does not wait for CI.
+- Cost of change: low
+
 ## 2026-12-08 End-to-end limits kept until the first macOS run
 
 - Type: decision
