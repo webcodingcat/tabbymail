@@ -26,7 +26,14 @@ export interface PreloginResponse {
 export interface LoginRequest {
   username: string;
   authKey: string;
+  /** 6 digits, when the second factor is on. */
+  totp?: string;
+  /** Instead of `totp`: the proof of the recovery code (32 bytes). */
+  recoveryProof?: string;
 }
+
+/** What a session has to do before anything else, in this order. */
+export type RequiredStep = "recoveryCode" | "secondFactor";
 
 /** Answer of the login; the session cookie is set beside it. */
 export interface SessionResponse {
@@ -40,6 +47,101 @@ export interface MeResponse {
   language: Language;
   isAdmin: boolean;
   csrfToken: string;
+  secondFactorOn: boolean;
+  /** Empty for a normal session; while not empty every other route is 403 second_factor_setup_required. */
+  requiredSteps: RequiredStep[];
+}
+
+/** `PUT /me/password` answers 204; ends the account's other web sessions. */
+export interface ChangePasswordRequest {
+  /** Of the current password. */
+  authKey: string;
+  totp?: string;
+  newKdf: KdfWire;
+  newAuthKey: string;
+  /** The account key under the new kek. */
+  wrappedAccountKey: string;
+  offlinePublicKey: string;
+}
+
+/** `PUT /me/recovery-code` answers 204; the old code stops working. */
+export interface SetRecoveryCodeRequest {
+  authKey: string;
+  totp?: string;
+  wrappedAccountKeyRecovery: string;
+  recoveryProof: string;
+}
+
+/** `POST /me/totp/start` */
+export interface TotpStartResponse {
+  /** Base32 (A-Z, 2-7), 32 characters = 160 bits. */
+  secret: string;
+  /** otpauth://totp/Tabbymail:<user name> (<host>)?secret=…&issuer=Tabbymail&algorithm=SHA1&digits=6&period=30 */
+  uri: string;
+}
+
+/** `POST /me/totp/confirm` answers 204. */
+export interface TotpConfirmRequest {
+  code: string;
+}
+
+/** `DELETE /me/totp` answers 204. */
+export interface TotpDisableRequest {
+  authKey: string;
+  code: string;
+}
+
+/** `POST /me/contact-address` answers 204. */
+export interface ChangeContactAddressRequest {
+  address: string;
+}
+
+/** `POST /contact-address/confirm` (no session) */
+export interface ConfirmContactAddressRequest {
+  token: string;
+}
+
+export interface ConfirmContactAddressResponse {
+  address: string;
+}
+
+/** `POST /password-reset/request`, always 204. */
+export interface PasswordResetRequest {
+  username: string;
+}
+
+/** `GET /password-reset/:token` */
+export interface PasswordResetInfo {
+  username: string;
+  secondFactorRequired: boolean;
+}
+
+/** `POST /password-reset/:token/recovery-key` */
+export interface ResetRecoveryKeyRequest {
+  recoveryProof: string;
+}
+
+export interface ResetRecoveryKeyResponse {
+  wrappedAccountKeyRecovery: string;
+}
+
+/** `POST /password-reset/:token/complete` answers 204. */
+export interface CompleteResetRequest {
+  mode: "keep" | "empty";
+  /** Mode empty, when the second factor is on. */
+  totp?: string;
+  /** Mode keep: the proof of the old recovery code. */
+  recoveryProof?: string;
+  kdf: KdfWire;
+  authKey: string;
+  wrappedAccountKey: string;
+  wrappedAccountKeyRecovery: string;
+  newRecoveryProof: string;
+  offlinePublicKey: string;
+  /** Mode empty: the new sharing pair. */
+  sharingPublicKey?: string;
+  /** Mode empty. */
+  wrappedSharingPrivateKey?: string;
 }
 
 /** `PUT /me/language` answers 204. */
@@ -110,6 +212,8 @@ export interface RegisterDeviceRequest {
   /** 1 to 100 characters. */
   name: string;
   deviceKey: string;
+  /** 6 digits, when the second factor is on. */
+  totp?: string;
 }
 
 /** `accountId` is part of an entry's associated data. */

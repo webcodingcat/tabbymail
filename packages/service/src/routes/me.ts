@@ -64,6 +64,7 @@ export function meRoutes(deps: {
                 "contact_address",
                 "language",
                 "is_admin",
+                "totp_enabled",
               ])
               .where("id", "=", session.accountId)
               .where("state", "=", "active")
@@ -79,6 +80,8 @@ export function meRoutes(deps: {
           language: account.language,
           isAdmin: account.is_admin === 1,
           csrfToken: session.csrfToken,
+          secondFactorOn: account.totp_enabled === 1,
+          requiredSteps: [],
         };
       },
     );

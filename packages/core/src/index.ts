@@ -22,6 +22,14 @@ export { ServiceError } from "./http.js";
 export { fromBase64url, toBase64url } from "./encoding.js";
 export { prepareAccountSetup } from "./setup.js";
 export {
+  WrongSecretError,
+  preparePasswordChange,
+  prepareRecoveryCode,
+  prepareResetEmpty,
+  prepareResetKeep,
+  recoveryProofOf,
+} from "./account-keys.js";
+export {
   COLLECTIONS,
   decryptItem,
   encryptItem,
