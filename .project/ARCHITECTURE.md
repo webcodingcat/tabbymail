@@ -301,9 +301,16 @@ Addresses below the base URL:
 
 JSON under `/api/v1`. Errors: HTTP status and
 `{ "error": { "code": "<snake_case>", "message": "<text>" } }`. Binary
-values are Base64url strings. Web sessions use an HttpOnly, SameSite=Strict
-cookie plus a CSRF header; devices send
+values are Base64url strings. Web sessions use the HttpOnly, SameSite=Strict
+cookie `tabbymail_session` plus the header `X-CSRF-Token`, whose value
+`POST /auth/login` and `GET /me` return; devices send
 `Authorization: Bearer <deviceId>.<credential>`.
+
+Error codes used so far (status, code): 400 `validation_error`,
+`invalid_username`, `invalid_address`; 401 `invalid_credentials`,
+`not_signed_in`; 403 `csrf_failed`, `account_deactivated` (right key of a
+deactivated account), `forbidden`; 404 `invalid_invitation`, `not_found`;
+409 `username_taken`, `last_administrator`; 429 `too_many_attempts`.
 
 Sign-in and session (web)
 
@@ -321,7 +328,7 @@ Sign-in and session (web)
 
 Account setup and recovery (no session)
 
-- `GET /invitations/:token` → `{ username }`
+- `GET /invitations/:token` → `{ username, expiresAt }`
 - `POST /invitations/:token/accept` `{ kdf, authKey, wrappedAccountKey,
   wrappedAccountKeyRecovery, recoveryProof, offlinePublicKey,
   sharingPublicKey, wrappedSharingPrivateKey, language }`
@@ -343,6 +350,7 @@ Own account (web session)
 - `PUT /me/recovery-code` `{ authKey, totp?, wrappedAccountKeyRecovery,
   recoveryProof }`
 - `POST /me/contact-address` `{ address }`
+- `PUT /me/language` `{ language }` → `204`
 - `POST /me/totp/start` → `{ secret, uri }`; `POST /me/totp/confirm`
   `{ code }` → `204`; `DELETE /me/totp` `{ authKey, code }`.
   `start` is allowed while the second factor is off (`409
@@ -353,7 +361,7 @@ Own account (web session)
 Administration (web session of an administrator)
 
 - `GET /admin/accounts`; `POST /admin/invitations` `{ username,
-  contactAddress, language }` → `{ link }`
+  contactAddress, language }` → `{ link, mailSent }`
 - `POST /admin/accounts/:id/deactivate | activate | grant-admin |
   revoke-admin`; `DELETE /admin/accounts/:id`
 

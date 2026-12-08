@@ -27,6 +27,78 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-08 API error codes of phase 03
+
+- Type: decision
+- Phase: phase 03
+- What: The API answers with fixed error codes such as 404 `invalid_invitation`, 409 `last_administrator`, 403 `account_deactivated` (right key only), 429 `too_many_attempts`, 403 `csrf_failed`; listed in ARCHITECTURE.md "Service: HTTP API".
+- Why: Clients match on the codes, so they must be stable.
+- Cost of change: medium
+
+## 2026-12-08 Session cookie name, CSRF header and response extensions
+
+- Type: decision
+- Phase: phase 03
+- What: The session cookie is `tabbymail_session`, the CSRF token comes from login and `GET /me` and goes in `X-CSRF-Token`; `POST /admin/invitations` returns `{ link, mailSent }`, `GET /invitations/:token` adds `expiresAt`, and `PUT /me/language` is new.
+- Why: The draft shows the validity date and the mail notice; extensions do not break the documented shapes.
+- Cost of change: medium
+
+## 2026-12-08 Service program runs in-process for tests
+
+- Type: decision
+- Phase: phase 03
+- What: `runProgram(args, io)` in a service module carries the whole command-line program and cli.ts only calls it.
+- Why: Commands can be tested without starting a process.
+- Cost of change: low
+
+## 2026-12-08 Invitation and administration logic shared by routes and commands
+
+- Type: decision
+- Phase: phase 03
+- What: Invitation and administration logic live in two service modules used by routes and commands; the last-administrator check is a `protectLastAdmin` option set only by web routes.
+- Why: Server commands are not bound by the last-administrator web check.
+- Cost of change: low
+
+## 2026-12-08 Testkit service gets its own base URL
+
+- Type: decision
+- Phase: phase 03
+- What: testkit `startService` reserves a free port and sets `TABBYMAIL_BASE_URL` to it.
+- Why: Printed invitation links then open the running service in end-to-end tests.
+- Cost of change: low
+
+## 2026-12-08 Two Playwright projects
+
+- Type: decision
+- Phase: phase 03
+- What: Playwright runs an `app` project (Electron) and a `web` project (Chromium, e2e/web.spec.ts).
+- Why: The web interface is tested in a real browser beside the app.
+- Cost of change: low
+
+## 2026-12-08 Service tests use smtp-server directly
+
+- Type: decision
+- Phase: phase 03
+- What: Service tests capture mail with `smtp-server` as a devDependency of service; no testkit capturing SMTP server is built yet.
+- Why: testkit depends on service, so service tests cannot use it.
+- Cost of change: low
+
+## 2026-12-08 Web pages reuse the approved draft texts
+
+- Type: decision
+- Phase: phase 03
+- What: The web pages use the approved draft texts verbatim; the recovery code block has an accessible region name.
+- Why: The end-to-end test reads the code by that name.
+- Cost of change: low
+
+## 2026-12-08 Administration guide is its own document
+
+- Type: decision
+- Phase: phase 03
+- What: Administration is described in docs/user/administration.md; only `set-up-account` joins `BUILT_WORKFLOWS`.
+- Why: The workflow list in SPEC "Documentation" has no administration entry.
+- Cost of change: low
+
 ## 2026-12-08 Client address behind a reverse proxy (Q1)
 
 - Type: change
