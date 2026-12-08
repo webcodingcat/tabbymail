@@ -57,5 +57,25 @@ the answer is `503` with
 enough for monitoring.
 
 The service also delivers the web interface at the root of its address.
-For now it is a placeholder page that derives keys from a password and
-shows how long the derivation took.
+
+## First administrator
+
+A new installation has no accounts. Invite the first administrator with
+the same settings the service runs with:
+
+```sh
+node packages/service/dist/cli.js create-admin alice alice@example.org
+```
+
+```
+Invitation for alice created, valid for 7 days:
+https://mail.example.org/invite/GmNni6B1bskh19WnzutRYwAnOhB8VIdo_nyJkoLPCrE
+Mail is not configured; pass the link on yourself.
+```
+
+The link works once, for 7 days. Open it in a browser to choose a
+password and save the recovery code (see
+[Set up your account](../user/set-up-account.md)), then sign in at
+`<address>/login`. From there the administrator invites everyone else on
+the **Administration** page (see [Administration](../user/administration.md)).
+To have invitations mailed, configure [mail](configuration.md#mail).

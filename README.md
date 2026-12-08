@@ -6,10 +6,14 @@ Windows, Linux and macOS reads and writes mail. The Tabbymail server never sees 
 password, a key or a mail.
 
 The project is in development; nothing is released yet. What exists so
-far is a walking skeleton:
+far:
 
-- the service program `tabbymail serve`, with its database, a health
-  request and a placeholder web page that derives keys from a password;
+- the service program `tabbymail`, with its database, a health request,
+  accounts by invitation (mailed through your SMTP server or passed on by
+  hand) and commands to manage them;
+- the web interface the service delivers: set up an invited account with a
+  password and a recovery code, sign in, see your account, and, for
+  administrators, invite people and manage the accounts;
 - a desktop app with a placeholder window that asks the mail engine to
   check the Tabbymail server at an address, and its installers for
   Windows, Linux and macOS;
@@ -21,6 +25,8 @@ far is a walking skeleton:
 
 ## Guides
 
+- User guide: [set up your account](docs/user/set-up-account.md) and sign
+  in, [administration](docs/user/administration.md)
 - [Operation guide](docs/operations/installation.md): install, configure
   and run the service ([configuration](docs/operations/configuration.md),
   [commands](docs/operations/commands.md), [backup](docs/operations/backup.md),
@@ -74,8 +80,17 @@ After `pnpm build`, start the service with a data folder of your choice:
 TABBYMAIL_BASE_URL=http://localhost:8080 TABBYMAIL_DATA_DIR=./data TABBYMAIL_LISTEN=127.0.0.1:8080 node packages/service/dist/cli.js serve
 ```
 
-It prints `listening on http://127.0.0.1:8080`; open that address in a
-browser for the web page, or ask `http://127.0.0.1:8080/healthz`.
+It prints `listening on http://127.0.0.1:8080`; ask
+`http://127.0.0.1:8080/healthz` to check it. Without an SMTP server it
+also says that mail is off; invitation links are then printed only.
+
+To try the web interface, invite yourself as administrator in a second
+terminal with the same settings, open the printed link in a browser and
+follow [Set up your account](docs/user/set-up-account.md):
+
+```sh
+TABBYMAIL_BASE_URL=http://localhost:8080 TABBYMAIL_DATA_DIR=./data node packages/service/dist/cli.js create-admin alice alice@example.org
+```
 
 Start the desktop app from the build (the first start downloads the
 Electron binary):

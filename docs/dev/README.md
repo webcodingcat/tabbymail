@@ -9,23 +9,86 @@ the rules for changes are in [CONTRIBUTING.md](../../CONTRIBUTING.md).
 All packages live in one pnpm workspace under `packages/`. Libraries are
 written in TypeScript and export their build output from `dist/`.
 
-| Package                 | What it holds                                                                                                                                                                 |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@tabbymail/core`       | Key derivation: Argon2id (`deriveMaster`) and the split into authentication key, key-encryption key and offline seed (`splitMaster`). Runs in the browser, Node and Electron. |
-| `@tabbymail/engine-api` | Types only: the protocol between an interface and the mail engine.                                                                                                            |
-| `@tabbymail/engine`     | The mail engine: `createEngine(platform)` answers protocol requests.                                                                                                          |
-| `@tabbymail/ui`         | The React interface of the app (`<App engine={connection} />`), the building blocks, the stylesheet, the texts in both languages and the screen drafts.                       |
-| `@tabbymail/service`    | The central service (Fastify, SQLite through Kysely) and its program `tabbymail`.                                                                                             |
-| `@tabbymail/web`        | The web interface the service delivers (React, built with Vite, from the building blocks of `ui`).                                                                            |
-| `@tabbymail/desktop`    | The Electron shell and its installers.                                                                                                                                        |
-| `@tabbymail/testkit`    | Shared test helpers.                                                                                                                                                          |
+| Package                 | What it holds                                                                                                                                                                                                                                             |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@tabbymail/core`       | Client-side cryptography and the service client: key derivation (`deriveMaster`, `splitMaster`), account keys and their wrapping, the recovery code, `prepareAccountSetup`, and `ServiceClient` for the HTTP API. Runs in the browser, Node and Electron. |
+| `@tabbymail/engine-api` | Types only: the protocol between an interface and the mail engine.                                                                                                                                                                                        |
+| `@tabbymail/engine`     | The mail engine: `createEngine(platform)` answers protocol requests.                                                                                                                                                                                      |
+| `@tabbymail/ui`         | The React interface of the app (`<App engine={connection} />`), the building blocks, the stylesheet, the texts in both languages and the screen drafts.                                                                                                   |
+| `@tabbymail/service`    | The central service (Fastify, SQLite through Kysely): accounts, invitations, sessions, mail, and its program `tabbymail`.                                                                                                                                 |
+| `@tabbymail/web`        | The web interface the service delivers (React, built with Vite, from the building blocks of `ui`).                                                                                                                                                        |
+| `@tabbymail/desktop`    | The Electron shell and its installers.                                                                                                                                                                                                                    |
+| `@tabbymail/testkit`    | Shared test helpers.                                                                                                                                                                                                                                      |
 
 Dependencies point one way: `engine` uses `engine-api`; `ui` uses
 `engine-api`; `desktop` puts `engine` and `ui` together; `web` uses `core` and `ui`;
-`service` uses none of the client packages, only the built files of `web`.
+`service` uses only `DEFAULT_KDF` and the API types of `core`, and the
+built files of `web`.
 
 The service, its configuration and its program are described for
 operators in the [operation guide](../operations/installation.md).
+
+## Service
+
+`packages/service/src/` is split by concern:
+
+| Module                                                  | What it does                                                                                                  |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `config.ts`                                             | Reads and validates the environment; `CONFIG_VARIABLES` lists every name it reads                             |
+| `commands.ts`, `program.ts`, `cli.ts`                   | `COMMANDS` (the source of the help), `runProgram` (runs one command, returns the exit code), the entry point  |
+| `server.ts`                                             | `buildServer`: Fastify with strict JSON schemas, one error handler, the API, `/healthz` and the web interface |
+| `db.ts`, `migrations/`                                  | SQLite (WAL, foreign keys, `secure_delete`) and the numbered migrations run at start                          |
+| `invitations.ts`, `administration.ts`, `sessions.ts`    | Account logic: invite and accept, list and change accounts, sessions with idle expiry and CSRF tokens         |
+| `auth-hash.ts`, `rate-limit.ts`, `secret.ts`            | Argon2id hash of the authentication key, sign-in limits, the server secret key                                |
+| `mail.ts`, `mail-texts.ts`                              | `createMailer` over Nodemailer, the invitation mail in German and English                                     |
+| `routes/auth.ts`, `invitations.ts`, `me.ts`, `admin.ts` | The HTTP routes under `/api/v1`                                                                               |
+
+`buildServer` takes the database, the secret key, an optional `Mailer` and
+an optional `Clock`, so tests replace mail and time without a network or
+waiting.
+
+### HTTP API
+
+All routes live under `/api/v1` and speak JSON. Binary values travel as
+Base64url strings. Every error is `{ "error": { "code", "message" } }`;
+clients act on `code`.
+
+| Route                                                                                                          | Purpose                                                                |
+| -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `POST /auth/prelogin`                                                                                          | KDF parameters of a user name (stable made-up ones for unknown names)  |
+| `POST /auth/login`, `POST /auth/logout`                                                                        | Sign in with the derived authentication key; sign out                  |
+| `GET /me`, `PUT /me/language`                                                                                  | The signed-in account; its language                                    |
+| `GET /invitations/:token`, `POST /invitations/:token/accept`                                                   | Check an invitation; set up the account with keys made in the browser  |
+| `GET /admin/accounts`, `POST /admin/invitations`                                                               | List accounts; invite (administrators only)                            |
+| `POST /admin/accounts/:id/deactivate`, `activate`, `grant-admin`, `revoke-admin`, `DELETE /admin/accounts/:id` | Change or delete an account; refused for the last active administrator |
+
+The password never reaches the service: `ServiceClient` in `core` asks for
+the KDF parameters, derives the authentication key locally and sends only
+that. Sign-in sets the cookie `tabbymail_session` (HTTP-only,
+`SameSite=Strict`, secure under an `https://` base address) and returns a
+CSRF token that every changing request repeats in the header
+`x-csrf-token`. The request and response types are in
+`packages/core/src/api-types.ts` (`@tabbymail/core/api-types`), shared by
+the service and its clients.
+
+### Adding a command or a configuration variable
+
+A command is an entry in `COMMANDS` and a case in `program.ts`; a
+variable is a name in `CONFIG_VARIABLES` and its parsing in `readConfig`.
+Describe either in the operation guide
+([commands](../operations/commands.md),
+[configuration](../operations/configuration.md)); the documentation tests
+compare both lists with those pages.
+
+## Web interface
+
+`packages/web/src/` is a single-page React app that the service serves for
+every path outside the API. `router.tsx` maps `/login`, `/account`,
+`/admin` and `/invite/<token>` to the pages in `pages/`; `session.tsx`
+holds the one `ServiceClient` and the signed-in account and sends the
+browser to `/login` when a session has ended. Key derivation and account
+setup run in a web worker (`kdf.worker.ts`), so the page stays responsive
+while Argon2id works.
 
 ## Engine protocol
 
@@ -203,6 +266,8 @@ pnpm --filter @tabbymail/desktop dist
 
 This gives an unsigned per-user NSIS installer on Windows
 (`Tabbymail-<version>-x64.exe`), a dmg on macOS and an AppImage on Linux.
+The installers carry the app identifier `dev.webcodingcat.tabbymail`
+(`appId` in `packages/desktop/electron-builder.yml`).
 
 ## Tests
 
@@ -211,9 +276,12 @@ This gives an unsigned per-user NSIS installer on Windows
 | Fast (unit) | `pnpm test`     | `packages/*/test/*.test.ts`, Vitest |
 | End-to-end  | `pnpm test:e2e` | `e2e/*.spec.ts`, Playwright         |
 
-The end-to-end tests install the app from the installer in
-`packages/desktop/release/`, so run `pnpm build` and
-`pnpm --filter @tabbymail/desktop dist` before them. On Linux they need a
+The end-to-end tests run in two Playwright projects: `app` (`e2e/app.spec.ts`)
+installs the app from the installer in `packages/desktop/release/`, and
+`web` (`e2e/web.spec.ts`) drives the web interface of the built service in
+Chromium with an English locale. Run `pnpm build` and
+`pnpm --filter @tabbymail/desktop dist` before them; one project alone runs
+with `pnpm test:e2e --project web`. On Linux they need a
 display (`xvfb-run pnpm test:e2e`). `launchApp` starts the app with
 `--lang=en-US` (on Linux also `LC_ALL=en_US.UTF-8`), so the tests find the
 English labels whatever the language of the machine.
@@ -222,20 +290,22 @@ The documentation is checked by fast tests in
 `packages/testkit/test/docs.test.ts`: every command and option of the
 server program must appear in `docs/operations/commands.md`, every
 variable the service reads in `docs/operations/configuration.md` (and no
-other), and every relative link must resolve.
+other), every relative link must resolve, and every view the user guide
+in `docs/user/` names as `**<name>** view` must be a view of the product.
 
 ### Testkit
 
 `@tabbymail/testkit` holds the helpers the tests share; use them instead
 of writing your own:
 
-| Helper                   | What it does                                                                                     |
-| ------------------------ | ------------------------------------------------------------------------------------------------ |
-| `tempDir(prefix)`        | A temporary folder; `remove()` retries until a deadline                                          |
-| `startService(options)`  | Starts the built service on a temporary data folder and a free local port; gives `url`, `stop()` |
-| `startMailServer(users)` | A local IMAP and SMTP test mail server with the given users                                      |
-| `installApp()`           | Installs the app from this system's installer into a temporary folder                            |
-| `launchApp(app, name)`   | Starts an installed app with its own data folder; gives the Playwright window                    |
+| Helper                      | What it does                                                                                                                                   |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tempDir(prefix)`           | A temporary folder; `remove()` retries until a deadline                                                                                        |
+| `startService(options)`     | Starts the built service on a temporary data folder and a free local port (extra variables in `options.env`); gives `url`, `dataDir`, `stop()` |
+| `runCommand(service, args)` | Runs a command of the server program (for example `invite`) against a started service; gives `code`, `stdout`, `stderr`                        |
+| `startMailServer(users)`    | A local IMAP and SMTP test mail server with the given users                                                                                    |
+| `installApp()`              | Installs the app from this system's installer into a temporary folder                                                                          |
+| `launchApp(app, name)`      | Starts an installed app with its own data folder; gives the Playwright window                                                                  |
 
 ### CI
 
