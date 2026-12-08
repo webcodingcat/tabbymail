@@ -1,3 +1,4 @@
+export { COMMANDS, programHelp, type CommandInfo } from "./commands.js";
 export {
   CONFIG_VARIABLES,
   ConfigError,
