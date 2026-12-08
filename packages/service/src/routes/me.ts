@@ -39,7 +39,10 @@ export function meRoutes(deps: {
   return async (app: FastifyInstance): Promise<void> => {
     app.put<{ Body: SetLanguageRequest }>(
       "/me/language",
-      { preHandler: requireSession(sessions), schema: languageSchema },
+      {
+        preHandler: requireSession(sessions, { duringSetup: true }),
+        schema: languageSchema,
+      },
       async (request, reply) => {
         await db
           .updateTable("accounts")
@@ -52,7 +55,7 @@ export function meRoutes(deps: {
 
     app.get(
       "/me",
-      { preHandler: requireSession(sessions) },
+      { preHandler: requireSession(sessions, { duringSetup: true }) },
       async (request): Promise<MeResponse> => {
         const session = request.session;
         const account = session
@@ -81,7 +84,7 @@ export function meRoutes(deps: {
           isAdmin: account.is_admin === 1,
           csrfToken: session.csrfToken,
           secondFactorOn: account.totp_enabled === 1,
-          requiredSteps: [],
+          requiredSteps: session.requiredSteps,
         };
       },
     );
