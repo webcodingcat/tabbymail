@@ -14,6 +14,49 @@ export const en = {
     userName: "User name",
     contactAddress: "Contact address",
   },
+  password: {
+    title: "Password",
+    current: "Current password",
+    new: "New password",
+    repeat: "Repeat new password",
+    code: "Code from the authenticator app",
+    save: "Change password",
+    wrong: "The current password is wrong. Type it again.",
+    wrongOrCode: "The current password or the code is wrong. Type both again.",
+    note: "Your synced data stays readable. Other web sessions end.",
+    changed: "The password is changed. Other web sessions have ended.",
+  },
+  contact: {
+    title: "Contact address",
+    current: "Current address",
+    new: "New address",
+    save: "Change address",
+    pending:
+      "A confirmation link went to {{address}}. It is valid for 24 hours; the address counts once it is confirmed.",
+  },
+  factor: {
+    title: "Second factor",
+    on: "On",
+    off: "Off",
+    offText:
+      "With a second factor, signing in also asks for a code from an authenticator app.",
+    switchOn: "Switch on",
+    qr: "QR code",
+    scan: "Scan the QR code with the authenticator app, or type the key:",
+    code: "Code from the authenticator app",
+    confirm: "Confirm",
+    wrongCode:
+      "The code is not correct. Type the current code from the authenticator app.",
+    done: "The second factor is on.",
+    switchOff: "Switch off",
+    offNeeds: "Switching off needs the password and a current code.",
+  },
+  recovery: {
+    title: "Recovery code",
+    text: "With the recovery code a new password keeps your synced data readable, and it replaces a lost second factor. A new code replaces the old one.",
+    create: "Create new recovery code",
+    created: "New recovery code. The old one no longer works.",
+  },
   devices: {
     title: "My devices",
     list: "Signed-in devices",
@@ -81,6 +124,51 @@ export const de: Messages<typeof en> = {
   account: {
     userName: "Benutzername",
     contactAddress: "Kontaktadresse",
+  },
+  password: {
+    title: "Passwort",
+    current: "Aktuelles Passwort",
+    new: "Neues Passwort",
+    repeat: "Neues Passwort wiederholen",
+    code: "Code aus der Authenticator-App",
+    save: "Passwort ändern",
+    wrong: "Das aktuelle Passwort ist falsch. Bitte erneut eingeben.",
+    wrongOrCode:
+      "Das aktuelle Passwort oder der Code ist falsch. Bitte beides erneut eingeben.",
+    note: "Die synchronisierten Daten bleiben lesbar. Andere Web-Sitzungen enden.",
+    changed: "Das Passwort ist geändert. Andere Web-Sitzungen sind beendet.",
+  },
+  contact: {
+    title: "Kontaktadresse",
+    current: "Aktuelle Adresse",
+    new: "Neue Adresse",
+    save: "Adresse ändern",
+    pending:
+      "Ein Bestätigungslink ging an {{address}}. Er gilt 24 Stunden; die Adresse zählt erst nach der Bestätigung.",
+  },
+  factor: {
+    title: "Zweiter Faktor",
+    on: "An",
+    off: "Aus",
+    offText:
+      "Mit einem zweiten Faktor fragt die Anmeldung zusätzlich nach einem Code aus einer Authenticator-App.",
+    switchOn: "Einschalten",
+    qr: "QR-Code",
+    scan: "QR-Code mit der Authenticator-App scannen oder den Schlüssel eingeben:",
+    code: "Code aus der Authenticator-App",
+    confirm: "Bestätigen",
+    wrongCode:
+      "Der Code stimmt nicht. Bitte den aktuellen Code aus der Authenticator-App eingeben.",
+    done: "Der zweite Faktor ist an.",
+    switchOff: "Ausschalten",
+    offNeeds:
+      "Zum Ausschalten werden das Passwort und ein aktueller Code gebraucht.",
+  },
+  recovery: {
+    title: "Wiederherstellungscode",
+    text: "Mit dem Wiederherstellungscode bleiben die synchronisierten Daten nach einem neuen Passwort lesbar, und er ersetzt einen verlorenen zweiten Faktor. Ein neuer Code ersetzt den alten.",
+    create: "Neuen Wiederherstellungscode erstellen",
+    created: "Neuer Wiederherstellungscode. Der alte gilt nicht mehr.",
   },
   devices: {
     title: "Meine Geräte",
