@@ -4,14 +4,15 @@ import { useI18n } from "@tabbymail/ui/i18n";
 import type { ReactElement } from "react";
 import { AccountShell } from "../frame.js";
 import { useSession } from "../session.js";
+import { ContactSection } from "./account-contact.js";
 import { PasswordSection } from "./account-password.js";
 import { RecoverySection } from "./account-recovery.js";
 import { SecondFactorSection } from "./account-second-factor.js";
 
 /**
- * My account: user name and contact address, then password, second factor
- * and recovery code, and the language switch (which also changes the
- * account's language).
+ * My account: user name, then password, contact address, second factor and
+ * recovery code, and the language switch (which also changes the account's
+ * language).
  */
 export function AccountPage(): ReactElement {
   const { t } = useI18n("web");
@@ -21,10 +22,9 @@ export function AccountPage(): ReactElement {
       <dl className="web-account-facts">
         <dt>{t("account.account.userName")}</dt>
         <dd>{me?.username}</dd>
-        <dt>{t("account.account.contactAddress")}</dt>
-        <dd>{me?.contactAddress}</dd>
       </dl>
       <PasswordSection />
+      <ContactSection />
       <SecondFactorSection />
       <RecoverySection />
       <section className="web-account-section">
