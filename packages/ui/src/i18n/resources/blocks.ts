@@ -20,6 +20,13 @@ export const en = {
     copied: "Copied",
     print: "Print",
   },
+  tree: {
+    expand: "Expand",
+    collapse: "Collapse",
+  },
+  menu: {
+    more: "More",
+  },
 } as const;
 
 export const de: Messages<typeof en> = {
@@ -41,5 +48,12 @@ export const de: Messages<typeof en> = {
     copy: "Kopieren",
     copied: "Kopiert",
     print: "Drucken",
+  },
+  tree: {
+    expand: "Aufklappen",
+    collapse: "Zuklappen",
+  },
+  menu: {
+    more: "Mehr",
   },
 };
