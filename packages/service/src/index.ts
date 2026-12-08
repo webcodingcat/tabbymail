@@ -26,7 +26,17 @@ export {
   type AuthenticatedDevice,
 } from "./devices.js";
 export { createMailer, MailError } from "./mail.js";
-export { invitationMail } from "./mail-texts.js";
+export {
+  addressConfirmationMail,
+  invitationMail,
+  notificationMail,
+  resetLinkMail,
+} from "./mail-texts.js";
+export {
+  createNotifier,
+  type NotificationKind,
+  type Notifier,
+} from "./notifications.js";
 export { createInvitations, type Invitations } from "./invitations.js";
 export { runProgram, type ProgramIo } from "./program.js";
 export { loadSecretKey } from "./secret.js";
