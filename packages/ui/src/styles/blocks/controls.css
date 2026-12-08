@@ -19,7 +19,8 @@
   outline: none;
 }
 .tm-button[data-hovered] {
-  background: var(--tm-color-hover);
+  border-color: var(--tm-color-muted);
+  background: var(--tm-color-button-hover);
 }
 .tm-button[data-pressed] {
   filter: brightness(0.95);
@@ -34,8 +35,18 @@
   color: var(--tm-color-on-accent);
   font-weight: 600;
 }
+/* Mixing with the text colour darkens in light and lightens in dark. */
 .tm-button[data-variant="primary"][data-hovered] {
-  filter: brightness(1.08);
+  border-color: color-mix(
+    in srgb,
+    var(--tm-color-accent) 80%,
+    var(--tm-color-text)
+  );
+  background: color-mix(
+    in srgb,
+    var(--tm-color-accent) 80%,
+    var(--tm-color-text)
+  );
 }
 .tm-button[data-variant="destructive"] {
   border-color: var(--tm-color-error);
@@ -44,7 +55,16 @@
   font-weight: 600;
 }
 .tm-button[data-variant="destructive"][data-hovered] {
-  filter: brightness(1.08);
+  border-color: color-mix(
+    in srgb,
+    var(--tm-color-error) 80%,
+    var(--tm-color-text)
+  );
+  background: color-mix(
+    in srgb,
+    var(--tm-color-error) 80%,
+    var(--tm-color-text)
+  );
 }
 .tm-button[data-variant="icon"] {
   width: var(--tm-control-height);
@@ -53,7 +73,8 @@
   background: transparent;
 }
 .tm-button[data-variant="icon"][data-hovered] {
-  background: var(--tm-color-hover);
+  border-color: transparent;
+  background: var(--tm-color-button-hover);
 }
 .tm-button[data-disabled] {
   opacity: 0.5;
@@ -130,6 +151,7 @@
 .tm-input[data-hovered] {
   border-color: var(--tm-color-muted);
 }
+/* Keyboard and mouse focus: one ring on the element with the radius. */
 .tm-input[data-focused] {
   outline: var(--tm-focus-ring);
   outline-offset: 0;
@@ -188,9 +210,10 @@
 .tm-select-trigger[data-hovered] {
   border-color: var(--tm-color-muted);
 }
-.tm-select-trigger[data-focus-visible] {
+.tm-select-trigger[data-focused] {
   outline: var(--tm-focus-ring);
-  outline-offset: var(--tm-focus-offset);
+  outline-offset: 0;
+  border-color: var(--tm-color-accent);
 }
 .tm-select-trigger[data-disabled] {
   opacity: 0.5;
@@ -292,11 +315,11 @@
 .tm-badge {
   display: inline-flex;
   align-items: center;
-  padding: 0 var(--tm-space-2);
-  border-radius: 10px;
+  padding: var(--tm-space-1) var(--tm-space-3);
+  border-radius: 999px;
   font-size: var(--tm-text-small);
   font-weight: 600;
-  line-height: 18px;
+  line-height: 1.2;
 }
 .tm-badge[data-tone="accent"] {
   background: var(--tm-color-accent);

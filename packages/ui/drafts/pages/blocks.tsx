@@ -102,7 +102,7 @@ function Fields(): ReactElement {
       <div className="drafts-grid">
         <TextField label="User name" defaultValue="anna" />
         <TextField
-          label="Address of the service"
+          label="Tabbymail server"
           type="url"
           description="The address your administrator gave you."
           isRequired
