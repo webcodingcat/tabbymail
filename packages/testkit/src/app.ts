@@ -85,7 +85,10 @@ async function installerPath(): Promise<string> {
       : process.platform === "darwin"
         ? "dmg"
         : "AppImage";
-  const path = join(RELEASE, `${PRODUCT}-${version}-${process.arch}.${ext}`);
+  // electron-builder names the x64 AppImage after x86_64.
+  const arch =
+    ext === "AppImage" && process.arch === "x64" ? "x86_64" : process.arch;
+  const path = join(RELEASE, `${PRODUCT}-${version}-${arch}.${ext}`);
   if (!(await exists(path))) {
     throw new Error(`no installer at ${path}; build it with the desktop dist`);
   }
@@ -147,7 +150,7 @@ export async function installApp(): Promise<InstalledApp> {
         );
       }
       return {
-        executablePath: join(app, "Contents/MacOS", PRODUCT),
+        executablePath: join(app, "Contents/MacOS", EXECUTABLE),
         uninstall: () => target.remove(),
       };
     }
