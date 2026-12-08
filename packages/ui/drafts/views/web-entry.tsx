@@ -22,7 +22,8 @@ const SAMPLE = {
   userName: "anna",
   address: "anna.berg@example.org",
   recoveryCode: "K7QM4XTR9BWD2HNP6FJCV3LA",
-  lastGroup: "V3LA",
+  newRecoveryCode: "M4TX8QRK2WDN7HPB5CJF9LZE",
+  factorKey: "MFRG GZDF MZTW Q2LK NNWG 23TP OBYX E3LT",
   invitationValidUntil: new Date(2026, 11, 15, 14, 30),
 };
 
@@ -83,7 +84,16 @@ function AccountSetup(props: { state: string }): ReactElement {
     );
   }
   if (state === "recovery-code" || state === "wrong-group") {
-    return <RecoveryCodeConfirm t={t} wrong={state === "wrong-group"} />;
+    return (
+      <RecoveryCodeConfirm
+        t={t}
+        title={t("setup.codeTitle")}
+        intro={t("setup.codeIntro")}
+        code={SAMPLE.recoveryCode}
+        submit={t("setup.finish")}
+        wrong={state === "wrong-group"}
+      />
+    );
   }
   const busy = state === "busy";
   return (
@@ -120,14 +130,22 @@ function AccountSetup(props: { state: string }): ReactElement {
   );
 }
 
-function RecoveryCodeConfirm(props: { t: T; wrong: boolean }): ReactElement {
+/** A recovery code shown once, confirmed by a tick and its last group. */
+function RecoveryCodeConfirm(props: {
+  t: T;
+  title: string;
+  intro: string;
+  code: string;
+  submit: string;
+  wrong: boolean;
+}): ReactElement {
   const { t } = props;
   const [saved, setSaved] = useState(props.wrong);
   const [group, setGroup] = useState(props.wrong ? "V3LQ" : "");
   return (
-    <WebPage title={t("setup.codeTitle")}>
-      <p>{t("setup.codeIntro")}</p>
-      <RecoveryCodeDisplay code={SAMPLE.recoveryCode} />
+    <WebPage title={props.title}>
+      <p>{props.intro}</p>
+      <RecoveryCodeDisplay code={props.code} />
       <Form>
         <Checkbox isSelected={saved} onChange={setSaved}>
           {t("setup.saved")}
@@ -143,9 +161,9 @@ function RecoveryCodeConfirm(props: { t: T; wrong: boolean }): ReactElement {
         <Button
           variant="primary"
           type="submit"
-          isDisabled={!saved || group.trim().length !== SAMPLE.lastGroup.length}
+          isDisabled={!saved || group.trim().length !== 4}
         >
-          {t("setup.finish")}
+          {props.submit}
         </Button>
       </Form>
     </WebPage>
@@ -161,22 +179,61 @@ function SignIn(props: { state: string }): ReactElement {
     const recovery = state === "second-factor-recovery";
     return (
       <WebPage title={t("signIn.title")}>
-        {recovery ? null : <p>{t("signIn.secondFactorIntro")}</p>}
+        <p>
+          {recovery ? t("signIn.recoveryIntro") : t("signIn.secondFactorIntro")}
+        </p>
         <Form>
           <TextField
-            label={recovery ? t("secondFactorRecovery") : t("secondFactorCode")}
+            key={state}
+            label={recovery ? t("recoveryCode") : t("secondFactorCode")}
             isRequired
             autoFocus
           />
           <Button variant="primary" type="submit">
-            {t("signIn.confirm")}
+            {t("signIn.submit")}
           </Button>
         </Form>
-        {recovery ? null : (
+        {recovery ? (
+          <DraftLink to="web-sign-in/second-factor">
+            {t("signIn.useAuthenticator")}
+          </DraftLink>
+        ) : (
           <DraftLink to="web-sign-in/second-factor-recovery">
             {t("signIn.useRecovery")}
           </DraftLink>
         )}
+      </WebPage>
+    );
+  }
+  if (state === "new-recovery-code") {
+    return (
+      <RecoveryCodeConfirm
+        t={t}
+        title={t("signIn.newCodeTitle")}
+        intro={t("signIn.newCodeIntro")}
+        code={SAMPLE.newRecoveryCode}
+        submit={t("signIn.continue")}
+        wrong={false}
+      />
+    );
+  }
+  if (state === "connect-second-factor") {
+    return (
+      <WebPage title={t("signIn.connectTitle")}>
+        <Notice kind="info">{t("signIn.connectText")}</Notice>
+        <div className="web-entry-qr" role="img" aria-label={t("signIn.qr")}>
+          {t("signIn.qr")}
+        </div>
+        <p>
+          {t("signIn.scan")}{" "}
+          <code className="web-entry-code">{SAMPLE.factorKey}</code>
+        </p>
+        <Form>
+          <TextField label={t("secondFactorCode")} isRequired autoFocus />
+          <Button variant="primary" type="submit">
+            {t("signIn.connect")}
+          </Button>
+        </Form>
       </WebPage>
     );
   }
@@ -250,18 +307,10 @@ function ForgotPassword(props: { state: string }): ReactElement {
         </WebPage>
       );
     case "with-code":
-    case "with-code-recovery":
-      return <ResetWithCode t={t} recovery={state === "with-code-recovery"} />;
+      return <ResetWithCode t={t} />;
     case "without-code":
-    case "without-code-recovery":
     case "confirm-without":
-      return (
-        <ResetWithoutCode
-          t={t}
-          recovery={state === "without-code-recovery"}
-          confirm={state === "confirm-without"}
-        />
-      );
+      return <ResetWithoutCode t={t} confirm={state === "confirm-without"} />;
     case "done":
       return (
         <WebPage title={t("forgot.doneTitle")}>
@@ -301,37 +350,25 @@ function ForgotPassword(props: { state: string }): ReactElement {
   }
 }
 
-/**
- * New password and, as the sample account has it on, the second factor: a
- * code from the authenticator app or one of the second factor's recovery codes.
- */
-function NewPasswordFields(props: { t: T; recovery: boolean }): ReactElement {
+function NewPasswordFields(props: { t: T }): ReactElement {
   const { t } = props;
-  const [recovery, setRecovery] = useState(props.recovery);
   return (
     <>
       <PasswordField label={t("newPassword")} isRequired />
       <PasswordField label={t("repeatPassword")} isRequired />
-      <TextField
-        key={recovery ? "recovery" : "code"}
-        label={recovery ? t("secondFactorRecovery") : t("secondFactorCode")}
-        isRequired
-      />
-      <Button onPress={() => setRecovery((r) => !r)}>
-        {recovery ? t("forgot.useAuthenticator") : t("signIn.useRecovery")}
-      </Button>
     </>
   );
 }
 
-function ResetWithCode(props: { t: T; recovery: boolean }): ReactElement {
+/** The recovery code also stands in for the second factor: no code asked. */
+function ResetWithCode(props: { t: T }): ReactElement {
   const { t } = props;
   return (
     <WebPage title={t("forgot.resetTitle")}>
       <p>{t("forgot.withCodeIntro")}</p>
       <Form>
         <TextField label={t("recoveryCode")} isRequired autoFocus />
-        <NewPasswordFields t={t} recovery={props.recovery} />
+        <NewPasswordFields t={t} />
         <Button variant="primary" type="submit">
           {t("forgot.reset")}
         </Button>
@@ -343,18 +380,16 @@ function ResetWithCode(props: { t: T; recovery: boolean }): ReactElement {
   );
 }
 
-function ResetWithoutCode(props: {
-  t: T;
-  recovery: boolean;
-  confirm: boolean;
-}): ReactElement {
+/** The empty restart; the sample account has the second factor on, so its code is required. */
+function ResetWithoutCode(props: { t: T; confirm: boolean }): ReactElement {
   const { t } = props;
   const [open, setOpen] = useState(props.confirm);
   return (
     <WebPage title={t("forgot.withoutCodeTitle")}>
       <Notice kind="warning">{t("forgot.withoutCodeText")}</Notice>
       <Form>
-        <NewPasswordFields t={t} recovery={props.recovery} />
+        <NewPasswordFields t={t} />
+        <TextField label={t("secondFactorCode")} isRequired />
         <Button variant="destructive" onPress={() => setOpen(true)}>
           {t("forgot.resetEmpty")}
         </Button>
@@ -400,6 +435,8 @@ export const views: readonly DraftView[] = [
       "error",
       "second-factor",
       "second-factor-recovery",
+      "new-recovery-code",
+      "connect-second-factor",
     ],
     render: (state) => <SignIn state={state} />,
   },
@@ -418,9 +455,7 @@ export const views: readonly DraftView[] = [
       "default",
       "sent",
       "with-code",
-      "with-code-recovery",
       "without-code",
-      "without-code-recovery",
       "confirm-without",
       "done",
       "expired",

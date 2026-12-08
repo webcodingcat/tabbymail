@@ -7,7 +7,6 @@ export const en = {
   newPassword: "New password",
   repeatPassword: "Repeat password",
   secondFactorCode: "Code from the authenticator app",
-  secondFactorRecovery: "Recovery code of the second factor",
   recoveryCode: "Recovery code",
   setup: {
     title: "Set up your account",
@@ -33,8 +32,20 @@ export const en = {
     forgot: "Forgot password?",
     wrong: "User name or password is wrong. Check both and try again.",
     secondFactorIntro: "Enter the current code from the authenticator app.",
-    useRecovery: "Use a recovery code instead",
-    confirm: "Confirm",
+    useRecovery: "No access to the authenticator app? Use the recovery code",
+    recoveryIntro:
+      "After signing in with the recovery code, a new recovery code is shown and a new authenticator app is connected before anything else.",
+    useAuthenticator: "Use the code from the authenticator app",
+    newCodeTitle: "Save your new recovery code",
+    newCodeIntro:
+      "The recovery code you signed in with is replaced by this one. The old code works until the new one is saved.",
+    continue: "Continue",
+    connectTitle: "Connect a new second factor",
+    connectText:
+      "The old second factor has ended. Until a new one is connected, no device can sign in.",
+    qr: "QR code",
+    scan: "Scan the QR code with the authenticator app, or type the key:",
+    connect: "Connect",
   },
   confirmAddress: {
     title: "Confirm contact address",
@@ -56,9 +67,8 @@ export const en = {
       "If the account exists, a link is on its way to its contact address. The link works once and for 1 hour.",
     resetTitle: "Choose a new password",
     withCodeIntro:
-      "With the recovery code all mail settings, signatures and keys stay as they are.",
+      "With the recovery code all mail settings, signatures and keys stay as they are. If the second factor is on, a new one is connected at the next sign-in.",
     reset: "Set new password",
-    useAuthenticator: "Use a code from the authenticator app instead",
     noCode: "I don't have the recovery code",
     withoutCodeTitle: "Reset without recovery code",
     withoutCodeText:
@@ -66,9 +76,10 @@ export const en = {
     haveCode: "I have the recovery code",
     resetEmpty: "Reset and start empty",
     confirmTitle: "Reset without recovery code?",
-    lost1: "Mailbox settings, signatures and keys stored at the service",
+    lost1:
+      "Mailbox settings, signatures and keys stored on the Tabbymail server",
     lost2:
-      "Data that exists only at the service and on no device that is signed in",
+      "Data that exists only on the Tabbymail server and on no device that is signed in",
     doneTitle: "New password set",
     doneText:
       "All other sessions were ended. This is your new recovery code; the old one no longer works.",
@@ -87,7 +98,6 @@ export const de: Messages<typeof en> = {
   newPassword: "Neues Passwort",
   repeatPassword: "Passwort wiederholen",
   secondFactorCode: "Code aus der Authenticator-App",
-  secondFactorRecovery: "Wiederherstellungscode des zweiten Faktors",
   recoveryCode: "Wiederherstellungscode",
   setup: {
     title: "Konto einrichten",
@@ -114,8 +124,21 @@ export const de: Messages<typeof en> = {
     wrong:
       "Benutzername oder Passwort ist falsch. Beides prüfen und noch einmal versuchen.",
     secondFactorIntro: "Den aktuellen Code aus der Authenticator-App eingeben.",
-    useRecovery: "Stattdessen einen Wiederherstellungscode verwenden",
-    confirm: "Bestätigen",
+    useRecovery:
+      "Kein Zugriff auf die Authenticator-App? Den Wiederherstellungscode verwenden",
+    recoveryIntro:
+      "Nach der Anmeldung mit dem Wiederherstellungscode wird ein neuer Wiederherstellungscode angezeigt und vor allem anderen eine neue Authenticator-App verbunden.",
+    useAuthenticator: "Den Code aus der Authenticator-App verwenden",
+    newCodeTitle: "Neuen Wiederherstellungscode sichern",
+    newCodeIntro:
+      "Der Wiederherstellungscode, mit dem die Anmeldung erfolgte, wird durch diesen ersetzt. Der alte Code gilt, bis der neue gesichert ist.",
+    continue: "Weiter",
+    connectTitle: "Neuen zweiten Faktor verbinden",
+    connectText:
+      "Der alte zweite Faktor ist beendet. Bis ein neuer verbunden ist, kann sich kein Gerät anmelden.",
+    qr: "QR-Code",
+    scan: "QR-Code mit der Authenticator-App scannen oder den Schlüssel eingeben:",
+    connect: "Verbinden",
   },
   confirmAddress: {
     title: "Kontaktadresse bestätigen",
@@ -137,10 +160,8 @@ export const de: Messages<typeof en> = {
       "Falls das Konto existiert, ist ein Link an seine Kontaktadresse unterwegs. Der Link funktioniert einmal und 1 Stunde lang.",
     resetTitle: "Neues Passwort wählen",
     withCodeIntro:
-      "Mit dem Wiederherstellungscode bleiben alle Mail-Einstellungen, Signaturen und Schlüssel erhalten.",
+      "Mit dem Wiederherstellungscode bleiben alle Mail-Einstellungen, Signaturen und Schlüssel erhalten. Ist der zweite Faktor an, wird bei der nächsten Anmeldung ein neuer verbunden.",
     reset: "Neues Passwort setzen",
-    useAuthenticator:
-      "Stattdessen einen Code aus der Authenticator-App verwenden",
     noCode: "Wiederherstellungscode nicht zur Hand",
     withoutCodeTitle: "Zurücksetzen ohne Wiederherstellungscode",
     withoutCodeText:
@@ -149,9 +170,9 @@ export const de: Messages<typeof en> = {
     resetEmpty: "Zurücksetzen und leer beginnen",
     confirmTitle: "Ohne Wiederherstellungscode zurücksetzen?",
     lost1:
-      "Beim Dienst gespeicherte Postfach-Einstellungen, Signaturen und Schlüssel",
+      "Auf dem Tabbymail Server gespeicherte Postfach-Einstellungen, Signaturen und Schlüssel",
     lost2:
-      "Daten, die nur beim Dienst liegen und auf keinem angemeldeten Gerät",
+      "Daten, die nur auf dem Tabbymail Server liegen und auf keinem angemeldeten Gerät",
     doneTitle: "Neues Passwort gesetzt",
     doneText:
       "Alle anderen Sitzungen wurden beendet. Das ist der neue Wiederherstellungscode; der alte gilt nicht mehr.",

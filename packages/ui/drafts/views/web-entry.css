@@ -67,3 +67,18 @@
   justify-content: center;
   border-top: 1px solid var(--tm-color-border);
 }
+
+.web-entry-qr {
+  display: grid;
+  place-items: center;
+  width: 160px;
+  height: 160px;
+  border: 2px dashed var(--tm-color-border);
+  border-radius: var(--tm-radius);
+  color: var(--tm-color-muted);
+}
+
+.web-entry-code {
+  font-family: ui-monospace, monospace;
+  letter-spacing: 0.05em;
+}
