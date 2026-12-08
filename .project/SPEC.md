@@ -82,7 +82,7 @@ Identifiers in code
 - Package scope: `@tabbymail/` with the packages `core`, `engine-api`,
   `engine`, `ui`, `service`, `web`, `desktop`, `testkit`
 - Server program: `tabbymail` (inside the container image)
-- App identifier: `net.webcodingcat.tabbymail`
+- App identifier: `dev.webcodingcat.tabbymail`
 - Environment variables of the service: prefix `TABBYMAIL_`
 
 ## References

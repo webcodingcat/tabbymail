@@ -21,6 +21,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@playwright/test": "~1.65.2",
+    "@tabbymail/core": "workspace:*",
     "@tabbymail/engine": "workspace:*",
     "@tabbymail/testkit": "workspace:*",
     "@types/node": "^24.19.4",

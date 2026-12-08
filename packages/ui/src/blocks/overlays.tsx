@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useId,
   useRef,
   useState,
   type ReactElement,
@@ -230,10 +231,12 @@ const COPIED_MS = 2000;
 /**
  * Recovery code in groups of four characters, with copy and print. Printing
  * marks this display so the print rules show only its heading and the code.
+ * The display is a region named by its heading.
  */
 export function RecoveryCodeDisplay(props: { code: string }): ReactElement {
   const { t } = useI18n("blocks");
   const ref = useRef<HTMLElement>(null);
+  const headingId = useId();
   const [copied, setCopied] = useState(false);
   const groups = groupsOfFour(props.code);
 
@@ -265,8 +268,10 @@ export function RecoveryCodeDisplay(props: { code: string }): ReactElement {
   }
 
   return (
-    <section className="tm-recovery" ref={ref}>
-      <p className="tm-recovery-heading">{t("recoveryCode.heading")}</p>
+    <section className="tm-recovery" ref={ref} aria-labelledby={headingId}>
+      <p className="tm-recovery-heading" id={headingId}>
+        {t("recoveryCode.heading")}
+      </p>
       <p className="tm-recovery-code">
         {groups.map((group, index) => (
           <span key={index} className="tm-recovery-group">

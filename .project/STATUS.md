@@ -7,11 +7,11 @@ STATUS: IN_PROGRESS
 <!-- One or two sentences per line; details belong in the phase folder. -->
 
 - Milestone: 1
-- Phase: 03 Accounts and administration, in progress
+- Phase: 04 Sync and devices at the service, not started
 - Base branch: wcc/milestone-1
-- Last done: phase 02 closed after the user approved the screen drafts (APP-04)
-  in four rounds; approved values written into UI-SPEC.md
-- Next: /wcc:phase in a new session (phase 03)
+- Last done: phase 03 closed: accounts, sign-in, administration in the web
+  interface and server commands; all tests green
+- Next: /wcc:phase in a new session (phase 04)
 
 ## Open manual checks
 

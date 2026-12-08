@@ -27,6 +27,294 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-08 Service uses DEFAULT_KDF from core
+
+- Type: decision
+- Phase: phase 03
+- What: The service imports `DEFAULT_KDF` from core at runtime for the fake prelogin answer to unknown names.
+- Why: The fake answer must match the real defaults, or unknown names become detectable (AUTH-08).
+- Cost of change: low
+
+## 2026-12-08 Truthful server command results
+
+- Type: decision
+- Phase: phase 03
+- What: `deactivate` on an invited account and `reactivate` on an account that is not deactivated change nothing, say so on stderr and exit 1; the web routes still answer 204.
+- Why: The commands printed success although nothing changed.
+- Cost of change: low
+
+## 2026-12-08 Administration page reloads after each change
+
+- Type: decision
+- Phase: phase 03
+- What: The account list is loaded again after each action and invitation; refused actions show as a notice above the list; invite errors got their own texts.
+- Why: Always shows the server's state; the drafts had no error texts.
+- Cost of change: low
+
+## 2026-12-08 App identifier uses the domain webcodingcat.dev
+
+- Type: change
+- Phase: phase 03
+- What: The app identifier is `dev.webcodingcat.tabbymail`, after the user's domain webcodingcat.dev.
+- Why: The user pointed out that the domain is webcodingcat.dev, not webcodingcat.net.
+- Cost of change: low
+
+## 2026-12-08 Key derivation in the web worker through client callbacks
+
+- Type: decision
+- Phase: phase 03
+- What: `ServiceClient.signIn` and `acceptInvitation` take an optional derivation callback, which the web interface runs in its worker.
+- Why: One HTTP path, no caller breaks, and the page does not freeze.
+- Cost of change: low
+
+## 2026-12-08 Checkbox input covers its label
+
+- Type: decision
+- Phase: phase 03
+- What: The checkbox block's hidden input lies invisibly over the whole label.
+- Why: Clicks and Playwright's `check()` reach the input.
+- Cost of change: low
+
+## 2026-12-08 Server command output and exit codes
+
+- Type: decision
+- Phase: phase 03
+- What: `delete` without `--yes` says what would be lost and exits 1; `accounts` prints USER, STATE, RIGHT and CONTACT ADDRESS; an unknown option or language exits 1 with a message.
+- Why: Scripts can tell when nothing happened.
+- Cost of change: low
+
+## 2026-12-08 Start output names missing mail
+
+- Type: decision
+- Phase: phase 03
+- What: `serve` prints that mail is off before the listening line when no mail server is configured.
+- Why: The operator sees why no invitation mails go out.
+- Cost of change: low
+
+## 2026-12-08 Administration actions on accounts in other states
+
+- Type: decision
+- Phase: phase 03
+- What: Deactivate changes only an active account and reactivate only a deactivated one; otherwise they change nothing and answer 204; an unknown account gives 404 `not_found`.
+- Why: Simplest behaviour; no requirement names those cases.
+- Cost of change: low
+
+## 2026-12-08 Account list order and action answers
+
+- Type: decision
+- Phase: phase 03
+- What: The account list is sorted by user name; actions and delete answer 204, the invitation route answers 200 `{ link, mailSent }` with a non-administrator invitation.
+- Why: Stable order; administrator invitations come from the server command.
+- Cost of change: low
+
+## 2026-12-08 User names are stored in lower case
+
+- Type: decision
+- Phase: phase 03
+- What: A user name is lower-cased before it is checked and stored, so "Alice" becomes "alice".
+- Why: Names compare without regard to case.
+- Cost of change: medium
+
+## 2026-12-08 Latest invitation decides
+
+- Type: decision
+- Phase: phase 03
+- What: Re-inviting a still invited name also takes over the new contact address, language and administrator right.
+- Why: The administrator's latest input wins.
+- Cost of change: low
+
+## 2026-12-08 Contact address check
+
+- Type: decision
+- Phase: phase 03
+- What: A contact address passes with the form name@domain, no spaces, at most 254 characters.
+- Why: Only the form is required.
+- Cost of change: low
+
+## 2026-12-08 Mail errors carry only a code
+
+- Type: decision
+- Phase: phase 03
+- What: A failed send is rethrown as `MailError` with only the transport's error code.
+- Why: No server reply or credentials reach logs or answers.
+- Cost of change: low
+
+## 2026-12-08 Invitation mail wording
+
+- Type: decision
+- Phase: phase 03
+- What: German and English invitation mails are impersonal like the drafts and name the user, the link and that it works once and for 7 days.
+- Why: Matches the tone of the approved drafts.
+- Cost of change: low
+
+## 2026-12-08 Argon2id cost for the stored authKey
+
+- Type: decision
+- Phase: phase 03
+- What: The service stores authKey as an Argon2id PHC string (m=19456 KiB, t=2, p=1) and compares in constant time; the recovery proof is stored as SHA-256.
+- Why: authKey is already 32 random bytes, so a lower cost suffices.
+- Cost of change: medium
+
+## 2026-12-08 Session cookie without expiry
+
+- Type: decision
+- Phase: phase 03
+- What: The session cookie lasts the browser session; the 30-minute idle limit is enforced on the server.
+- Why: A cookie expiry would cut active sessions off.
+- Cost of change: low
+
+## 2026-12-08 Web interface language stays local at sign-in
+
+- Type: decision
+- Phase: phase 03
+- What: The web interface keeps its locally picked language at sign-in; switching it while signed in also stores it on the account for mail.
+- Why: Nothing asks the account language to drive the interface.
+- Cost of change: low
+
+## 2026-12-08 Session-ended notice only after a lost session
+
+- Type: decision
+- Phase: phase 03
+- What: A first visit without a session goes to the sign-in page without a notice; the notice appears when a call answers `not_signed_in`.
+- Why: A first visit has no session that could have ended.
+- Cost of change: low
+
+## 2026-12-08 Service shared types in one module
+
+- Type: decision
+- Phase: phase 03
+- What: `Clock`, `systemClock`, `Mailer`, `MailMessage` and `AccountError(status, code, message)` live in packages/service/src/types.ts.
+- Why: Mail, invitations and administration share them without cycles.
+- Cost of change: low
+
+## 2026-12-08 secret.key holds Base64 text
+
+- Type: decision
+- Phase: phase 03
+- What: The file `secret.key` holds the server secret key as Base64 text, the format of `TABBYMAIL_SECRET_KEY`.
+- Why: An operator can copy it into the variable.
+- Cost of change: high
+
+## 2026-12-08 SMTP port defaults by security
+
+- Type: decision
+- Phase: phase 03
+- What: The SMTP port defaults to 587 for starttls, 465 for tls and 25 for none; a user without a password sends an empty password.
+- Why: Usual ports for each mode.
+- Cost of change: low
+
+## 2026-12-08 Request limits and generic error codes
+
+- Type: decision
+- Phase: phase 03
+- What: The body limit is 64 KiB; framework client errors map to `validation_error` (400), `body_too_large` (413), `unsupported_media_type` (415) or `bad_request`; 5xx answer `internal_error` with a generic message.
+- Why: No internal detail leaks in error answers.
+- Cost of change: low
+
+## 2026-12-08 Database column conventions
+
+- Type: decision
+- Phase: phase 03
+- What: Columns are snake_case, binary values BLOBs, times milliseconds; invitations have `used_at`, sessions `csrf_token`, `last_activity` and `with_recovery_code`.
+- Why: One convention for all later migrations.
+- Cost of change: high
+
+## 2026-12-08 ServiceClient addresses and client-side error codes
+
+- Type: decision
+- Phase: phase 03
+- What: ServiceClient calls `<baseUrl>/api/v1<path>`; a failed connection becomes `ServiceError(0, "network_error")` and an answer outside the error format `ServiceError(status, "unexpected_response")`.
+- Why: Callers handle every failure through one error type.
+- Cost of change: low
+
+## 2026-12-08 Random bytes in core from one source
+
+- Type: decision
+- Phase: phase 03
+- What: core takes all random bytes, the KDF salt included, from `randomBytes` of @noble/hashes.
+- Why: One place to trust for randomness; the salt format is unchanged.
+- Cost of change: low
+
+## 2026-12-08 Testkit keeps the service environment internally
+
+- Type: decision
+- Phase: phase 03
+- What: `runCommand` finds the service's environment through an internal WeakMap in testkit, so `RunningService` keeps its documented shape.
+- Why: Interfaces stay as planned.
+- Cost of change: low
+
+## 2026-12-08 API error codes of phase 03
+
+- Type: decision
+- Phase: phase 03
+- What: The API answers with fixed error codes such as 404 `invalid_invitation`, 409 `last_administrator`, 403 `account_deactivated` (right key only), 429 `too_many_attempts`, 403 `csrf_failed`; listed in ARCHITECTURE.md "Service: HTTP API".
+- Why: Clients match on the codes, so they must be stable.
+- Cost of change: medium
+
+## 2026-12-08 Session cookie name, CSRF header and response extensions
+
+- Type: decision
+- Phase: phase 03
+- What: The session cookie is `tabbymail_session`, the CSRF token comes from login and `GET /me` and goes in `X-CSRF-Token`; `POST /admin/invitations` returns `{ link, mailSent }`, `GET /invitations/:token` adds `expiresAt`, and `PUT /me/language` is new.
+- Why: The draft shows the validity date and the mail notice; extensions do not break the documented shapes.
+- Cost of change: medium
+
+## 2026-12-08 Service program runs in-process for tests
+
+- Type: decision
+- Phase: phase 03
+- What: `runProgram(args, io)` in a service module carries the whole command-line program and cli.ts only calls it.
+- Why: Commands can be tested without starting a process.
+- Cost of change: low
+
+## 2026-12-08 Invitation and administration logic shared by routes and commands
+
+- Type: decision
+- Phase: phase 03
+- What: Invitation and administration logic live in two service modules used by routes and commands; the last-administrator check is a `protectLastAdmin` option set only by web routes.
+- Why: Server commands are not bound by the last-administrator web check.
+- Cost of change: low
+
+## 2026-12-08 Testkit service gets its own base URL
+
+- Type: decision
+- Phase: phase 03
+- What: testkit `startService` reserves a free port and sets `TABBYMAIL_BASE_URL` to it.
+- Why: Printed invitation links then open the running service in end-to-end tests.
+- Cost of change: low
+
+## 2026-12-08 Two Playwright projects
+
+- Type: decision
+- Phase: phase 03
+- What: Playwright runs an `app` project (Electron) and a `web` project (Chromium, e2e/web.spec.ts).
+- Why: The web interface is tested in a real browser beside the app.
+- Cost of change: low
+
+## 2026-12-08 Service tests use smtp-server directly
+
+- Type: decision
+- Phase: phase 03
+- What: Service tests capture mail with `smtp-server` as a devDependency of service; no testkit capturing SMTP server is built yet.
+- Why: testkit depends on service, so service tests cannot use it.
+- Cost of change: low
+
+## 2026-12-08 Web pages reuse the approved draft texts
+
+- Type: decision
+- Phase: phase 03
+- What: The web pages use the approved draft texts verbatim; the recovery code block has an accessible region name.
+- Why: The end-to-end test reads the code by that name.
+- Cost of change: low
+
+## 2026-12-08 Administration guide is its own document
+
+- Type: decision
+- Phase: phase 03
+- What: Administration is described in docs/user/administration.md; only `set-up-account` joins `BUILT_WORKFLOWS`.
+- Why: The workflow list in SPEC "Documentation" has no administration entry.
+- Cost of change: low
+
 ## 2026-12-08 Client address behind a reverse proxy (Q1)
 
 - Type: change

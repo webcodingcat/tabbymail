@@ -1,22 +1,75 @@
+import fastifyCookie from "@fastify/cookie";
 import fastifyStatic from "@fastify/static";
-import Fastify, { type FastifyInstance } from "fastify";
+import Fastify, { type FastifyError, type FastifyInstance } from "fastify";
 import { sql, type Kysely } from "kysely";
 import type { ServiceConfig } from "./config.js";
 import type { DatabaseSchema } from "./db.js";
+import { createAdministration } from "./administration.js";
+import { createInvitations } from "./invitations.js";
+import { SignInLimits } from "./rate-limit.js";
+import { adminRoutes } from "./routes/admin.js";
+import { authRoutes } from "./routes/auth.js";
+import { invitationRoutes } from "./routes/invitations.js";
+import { meRoutes } from "./routes/me.js";
+import { createSessionStore } from "./sessions.js";
+import { AccountError, systemClock, type Clock, type Mailer } from "./types.js";
 
 export interface BuildServerOptions {
   config: ServiceConfig;
   db: Kysely<DatabaseSchema>;
+  /** The server secret key (see loadSecretKey). */
+  secretKey: Uint8Array;
   /** Folder of the built web interface; without it nothing static is served. */
   webRoot?: string;
+  /** Time source; the system clock when absent. */
+  clock?: Clock;
+  /** Sends the service's mails; null or absent: no mail is sent. */
+  mailer?: Mailer | null;
 }
+
+// Request bodies of the API are small JSON documents.
+const BODY_LIMIT = 64 * 1024;
+
+// Codes of the error format for client errors Fastify raises itself.
+const CLIENT_ERROR_CODES: Record<number, string> = {
+  400: "validation_error",
+  413: "body_too_large",
+  415: "unsupported_media_type",
+};
 
 /** Builds the HTTP server of the service without listening. */
 export async function buildServer(
   options: BuildServerOptions,
 ): Promise<FastifyInstance> {
-  const { db, webRoot } = options;
-  const app = Fastify();
+  const { config, db, webRoot } = options;
+  const clock = options.clock ?? systemClock;
+  const app = Fastify({
+    bodyLimit: BODY_LIMIT,
+    // X-Forwarded-For counts only from the configured reverse proxies (a
+    // configuration built in code may leave the list out).
+    trustProxy:
+      (config.trustedProxies ?? []).length > 0 ? config.trustedProxies : false,
+    // Strict input: no type coercion; unknown properties stay and are
+    // refused by schemas with `additionalProperties: false`.
+    ajv: { customOptions: { coerceTypes: false, removeAdditional: false } },
+  });
+
+  app.setErrorHandler((error: FastifyError | AccountError, request, reply) => {
+    if (error instanceof AccountError) {
+      return reply
+        .code(error.status)
+        .send(errorBody(error.code, error.message));
+    }
+    const status = error.statusCode ?? 500;
+    if (status >= 400 && status < 500) {
+      const code = CLIENT_ERROR_CODES[status] ?? "bad_request";
+      return reply.code(status).send(errorBody(code, error.message));
+    }
+    request.log.error(error);
+    return reply
+      .code(500)
+      .send(errorBody("internal_error", "Internal error of the service"));
+  });
 
   app.get("/healthz", async (_request, reply) => {
     try {
@@ -26,6 +79,41 @@ export async function buildServer(
       return reply.code(503).send({ status: "error", database: "unreachable" });
     }
   });
+
+  await app.register(fastifyCookie);
+  app.decorateRequest("session", null);
+
+  const sessions = createSessionStore({ db, clock });
+  const invitations = createInvitations({
+    db,
+    mailer: options.mailer ?? null,
+    baseUrl: config.baseUrl,
+    clock,
+  });
+  await app.register(
+    async (api) => {
+      await api.register(
+        authRoutes({
+          db,
+          sessions,
+          limits: new SignInLimits(clock),
+          secretKey: options.secretKey,
+          secureCookie: config.baseUrl.protocol === "https:",
+        }),
+      );
+      await api.register(invitationRoutes(invitations));
+      await api.register(meRoutes({ db, sessions }));
+      await api.register(
+        adminRoutes({
+          db,
+          sessions,
+          administration: createAdministration({ db, sessions }),
+          invitations,
+        }),
+      );
+    },
+    { prefix: "/api/v1" },
+  );
 
   if (webRoot !== undefined) {
     await app.register(fastifyStatic, { root: webRoot, prefix: "/" });
@@ -40,12 +128,19 @@ export async function buildServer(
     ) {
       return reply.code(200).type("text/html").sendFile("index.html");
     }
-    return reply.code(404).send({
-      error: { code: "not_found", message: `No resource at ${path}` },
-    });
+    return reply
+      .code(404)
+      .send(errorBody("not_found", `No resource at ${path}`));
   });
 
   return app;
+}
+
+function errorBody(
+  code: string,
+  message: string,
+): { error: { code: string; message: string } } {
+  return { error: { code, message } };
 }
 
 // Paths the web interface routes in the browser: everything that is not

@@ -1,74 +1,60 @@
 import "@tabbymail/ui/styles.css";
 import "./page.css";
-import { Button, LanguageSelect, PasswordField } from "@tabbymail/ui/blocks";
+import { BusyIndicator } from "@tabbymail/ui/blocks";
 import { I18nRoot, useI18n } from "@tabbymail/ui/i18n";
-import { StrictMode, useState, type FormEvent } from "react";
+import { StrictMode, useEffect, type ReactElement } from "react";
 import { createRoot } from "react-dom/client";
-import type { KdfRequest, KdfResult } from "./kdf.js";
 import { createWebTranslator } from "./language.js";
+import { AccountPage } from "./pages/account.js";
+import { AdminPage } from "./pages/admin.js";
+import { LoginPage } from "./pages/login.js";
+import { SetupPage } from "./pages/setup.js";
+import { RouterProvider, useRouter, type Route } from "./router.js";
+import { SessionProvider, useSession } from "./session.js";
 
-// Placeholder page: derives the keys of a password in a worker, so the page
-// stays usable while Argon2id runs.
-function deriveInWorker(password: string): Promise<KdfResult> {
-  const worker = new Worker(new URL("./kdf.worker.ts", import.meta.url), {
-    type: "module",
-  });
-  return new Promise<KdfResult>((resolve) => {
-    worker.addEventListener("message", (event: MessageEvent<KdfResult>) => {
-      resolve(event.data);
-      worker.terminate();
-    });
-    worker.addEventListener("error", (event) => {
-      resolve({ ok: false, message: event.message || "Worker failed" });
-      worker.terminate();
-    });
-    const request: KdfRequest = { password };
-    worker.postMessage(request);
-  });
+/** Where a page has to go instead, given the session; null to stay. */
+function redirectOf(
+  page: Route["name"],
+  signedIn: boolean,
+  isAdmin: boolean,
+): string | null {
+  switch (page) {
+    case "login":
+      return signedIn ? "/account" : null;
+    case "account":
+      return signedIn ? null : "/login";
+    case "admin":
+      if (!signedIn) return "/login";
+      return isAdmin ? null : "/account";
+    case "invite":
+      return null;
+  }
 }
 
-function KeyDerivationPage() {
+function Pages(): ReactElement {
   const { t } = useI18n("web");
-  const [password, setPassword] = useState("");
-  const [running, setRunning] = useState(false);
-  const [result, setResult] = useState<KdfResult | null>(null);
+  const { route, navigate } = useRouter();
+  const { loading, me } = useSession();
+  const redirect = loading
+    ? null
+    : redirectOf(route.name, me !== null, me?.isAdmin === true);
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setRunning(true);
-    setResult(null);
-    setResult(await deriveInWorker(password));
-    setRunning(false);
+  useEffect(() => {
+    if (redirect !== null) navigate(redirect, { replace: true });
+  }, [redirect, navigate]);
+
+  // Account setup needs no session and does not wait for one.
+  if (route.name === "invite") return <SetupPage />;
+  if (loading || redirect !== null) {
+    return (
+      <main className="page">
+        <BusyIndicator label={t("account.busy")} />
+      </main>
+    );
   }
-
-  return (
-    <main className="page">
-      <h1>{t("page.title")}</h1>
-      <form className="page-form" onSubmit={(event) => void onSubmit(event)}>
-        <PasswordField
-          label={t("page.password")}
-          value={password}
-          onChange={setPassword}
-        />
-        <Button variant="primary" type="submit" isPending={running}>
-          {t("page.deriveKeys")}
-        </Button>
-      </form>
-      <p className="page-status" role="status">
-        {running
-          ? t("page.deriving")
-          : result === null
-            ? ""
-            : result.ok
-              ? t("page.derived", {
-                  milliseconds: result.milliseconds,
-                  prefix: result.authKeyPrefix,
-                })
-              : t("page.failed", { message: result.message })}
-      </p>
-      <LanguageSelect />
-    </main>
-  );
+  if (route.name === "login") return <LoginPage />;
+  if (route.name === "admin") return <AdminPage />;
+  return <AccountPage />;
 }
 
 const translator = createWebTranslator(navigator.language, localStorage);
@@ -78,7 +64,11 @@ if (root === null) throw new Error("Element #root is missing");
 createRoot(root).render(
   <StrictMode>
     <I18nRoot translator={translator}>
-      <KeyDerivationPage />
+      <RouterProvider>
+        <SessionProvider translator={translator}>
+          <Pages />
+        </SessionProvider>
+      </RouterProvider>
     </I18nRoot>
   </StrictMode>,
 );

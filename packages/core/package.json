@@ -11,9 +11,15 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./api-types": {
+      "types": "./dist/api-types.d.ts",
+      "default": "./dist/api-types.js"
     }
   },
   "dependencies": {
+    "@noble/ciphers": "~2.4.0",
+    "@noble/curves": "~2.5.0",
     "@noble/hashes": "~2.5.0",
     "hash-wasm": "~4.13.0"
   }

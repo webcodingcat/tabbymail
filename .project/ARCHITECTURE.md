@@ -25,7 +25,9 @@ All packages live in one pnpm workspace under `packages/`.
     { authKey, kek, offlineSeed }`
   - `createAccountKeys()`, `wrapKey(key, kek)`, `unwrapKey(wrapped, kek)`
   - `recoveryCode.generate()`, `recoveryCode.parse(text)`,
-    `recoveryCode.derive(code) → { recoveryKek, recoveryProof }`
+    `recoveryCode.format(bytes)`, `recoveryCode.lastGroup(text)`,
+    `recoveryCode.derive(bytes) → { recoveryKek, recoveryProof }` (the
+    20 bytes `parse` returns)
   - `sealForOffline(key, offlinePublicKey)`, `openOffline(sealed,
     offlineSeed)`
   - `encryptItem(item, accountKey, context)`, `decryptItem(envelope,
@@ -80,8 +82,9 @@ All packages live in one pnpm workspace under `packages/`.
   the commands of CLI-01 and CLI-02; configuration through `TABBYMAIL_*`
   variables.
 - Depends on: none of the client packages; it treats all key material as
-  opaque bytes. It shares only the request and response types with core
-  (exported from `core/api-types`).
+  opaque bytes. It shares the request and response types with core
+  (exported from `core/api-types`) and takes `DEFAULT_KDF` from core, so
+  the stable fake prelogin answer for unknown names matches real ones.
 
 ### web (`@tabbymail/web`)
 
@@ -244,9 +247,9 @@ SQLite, one file in the data folder (`TABBYMAIL_DATA_DIR`). Tables:
   seed open (set by a reset without the recovery code, cleared by the
   first accepted write)
 - `invitations`, `reset_tokens`, `address_changes`: token hash, account,
-  expiry, used
-- `sessions`: token hash, account, last activity, signed in with the
-  recovery code (web sessions)
+  created, expiry, used
+- `sessions`: token hash, account, CSRF token, created, last activity,
+  signed in with the recovery code (web sessions)
 - `clients`: id, kind, name, sign-in method; one built-in row of kind
   `desktop` with sign-in method `password`. A registered webmailer becomes
   a further row with a sign-in method of its own.
@@ -301,9 +304,17 @@ Addresses below the base URL:
 
 JSON under `/api/v1`. Errors: HTTP status and
 `{ "error": { "code": "<snake_case>", "message": "<text>" } }`. Binary
-values are Base64url strings. Web sessions use an HttpOnly, SameSite=Strict
-cookie plus a CSRF header; devices send
+values are Base64url strings. Web sessions use the HttpOnly, SameSite=Strict
+cookie `tabbymail_session` plus the header `X-CSRF-Token`, whose value
+`POST /auth/login` and `GET /me` return; devices send
 `Authorization: Bearer <deviceId>.<credential>`.
+
+Error codes used so far (status, code): 400 `validation_error`,
+`invalid_username`, `invalid_address`, `bad_request`; 413 `body_too_large`;
+415 `unsupported_media_type`; 500 `internal_error`; 401 `invalid_credentials`,
+`not_signed_in`; 403 `csrf_failed`, `account_deactivated` (right key of a
+deactivated account), `forbidden`; 404 `invalid_invitation`, `not_found`;
+409 `username_taken`, `last_administrator`; 429 `too_many_attempts`.
 
 Sign-in and session (web)
 
@@ -321,7 +332,7 @@ Sign-in and session (web)
 
 Account setup and recovery (no session)
 
-- `GET /invitations/:token` → `{ username }`
+- `GET /invitations/:token` → `{ username, expiresAt }`
 - `POST /invitations/:token/accept` `{ kdf, authKey, wrappedAccountKey,
   wrappedAccountKeyRecovery, recoveryProof, offlinePublicKey,
   sharingPublicKey, wrappedSharingPrivateKey, language }`
@@ -343,6 +354,7 @@ Own account (web session)
 - `PUT /me/recovery-code` `{ authKey, totp?, wrappedAccountKeyRecovery,
   recoveryProof }`
 - `POST /me/contact-address` `{ address }`
+- `PUT /me/language` `{ language }` → `204`
 - `POST /me/totp/start` → `{ secret, uri }`; `POST /me/totp/confirm`
   `{ code }` → `204`; `DELETE /me/totp` `{ authKey, code }`.
   `start` is allowed while the second factor is off (`409
@@ -353,7 +365,7 @@ Own account (web session)
 Administration (web session of an administrator)
 
 - `GET /admin/accounts`; `POST /admin/invitations` `{ username,
-  contactAddress, language }` → `{ link }`
+  contactAddress, language }` → `{ link, mailSent }`
 - `POST /admin/accounts/:id/deactivate | activate | grant-admin |
   revoke-admin`; `DELETE /admin/accounts/:id`
 
