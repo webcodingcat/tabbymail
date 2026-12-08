@@ -1,9 +1,16 @@
+import fastifyCookie from "@fastify/cookie";
 import fastifyStatic from "@fastify/static";
 import Fastify, { type FastifyError, type FastifyInstance } from "fastify";
 import { sql, type Kysely } from "kysely";
 import type { ServiceConfig } from "./config.js";
 import type { DatabaseSchema } from "./db.js";
-import { AccountError, type Clock, type Mailer } from "./types.js";
+import { createInvitations } from "./invitations.js";
+import { SignInLimits } from "./rate-limit.js";
+import { authRoutes } from "./routes/auth.js";
+import { invitationRoutes } from "./routes/invitations.js";
+import { meRoutes } from "./routes/me.js";
+import { createSessionStore } from "./sessions.js";
+import { AccountError, systemClock, type Clock, type Mailer } from "./types.js";
 
 export interface BuildServerOptions {
   config: ServiceConfig;
@@ -32,9 +39,14 @@ const CLIENT_ERROR_CODES: Record<number, string> = {
 export async function buildServer(
   options: BuildServerOptions,
 ): Promise<FastifyInstance> {
-  const { db, webRoot } = options;
+  const { config, db, webRoot } = options;
+  const clock = options.clock ?? systemClock;
   const app = Fastify({
     bodyLimit: BODY_LIMIT,
+    // X-Forwarded-For counts only from the configured reverse proxies (a
+    // configuration built in code may leave the list out).
+    trustProxy:
+      (config.trustedProxies ?? []).length > 0 ? config.trustedProxies : false,
     // Strict input: no type coercion; unknown properties stay and are
     // refused by schemas with `additionalProperties: false`.
     ajv: { customOptions: { coerceTypes: false, removeAdditional: false } },
@@ -65,6 +77,33 @@ export async function buildServer(
       return reply.code(503).send({ status: "error", database: "unreachable" });
     }
   });
+
+  await app.register(fastifyCookie);
+  app.decorateRequest("session", null);
+
+  const sessions = createSessionStore({ db, clock });
+  const invitations = createInvitations({
+    db,
+    mailer: options.mailer ?? null,
+    baseUrl: config.baseUrl,
+    clock,
+  });
+  await app.register(
+    async (api) => {
+      await api.register(
+        authRoutes({
+          db,
+          sessions,
+          limits: new SignInLimits(clock),
+          secretKey: options.secretKey,
+          secureCookie: config.baseUrl.protocol === "https:",
+        }),
+      );
+      await api.register(invitationRoutes(invitations));
+      await api.register(meRoutes({ db, sessions }));
+    },
+    { prefix: "/api/v1" },
+  );
 
   if (webRoot !== undefined) {
     await app.register(fastifyStatic, { root: webRoot, prefix: "/" });
