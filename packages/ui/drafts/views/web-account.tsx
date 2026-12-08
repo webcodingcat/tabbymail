@@ -100,7 +100,8 @@ const FACTOR_CODES = [
 function MyAccount(props: { state: string }): ReactElement {
   const t = useTexts();
   const { state } = props;
-  const factorOn = state === "second-factor-on";
+  const replacing = state === "second-factor-replace";
+  const factorOn = state === "second-factor-on" || replacing;
   return (
     <Shell page="account" title={t("nav.myAccount")}>
       <Section title={t("password.title")}>
@@ -145,8 +146,13 @@ function MyAccount(props: { state: string }): ReactElement {
           </Badge>
         }
       >
-        {state === "second-factor-setup" ? (
+        {state === "second-factor-setup" || replacing ? (
           <div className="wa-form">
+            {replacing ? (
+              <Notice kind="info" title={t("factor.replaceTitle")}>
+                {t("factor.replaceText")}
+              </Notice>
+            ) : null}
             <div className="wa-qr" role="img" aria-label={t("factor.qr")}>
               {t("factor.qr")}
             </div>
@@ -154,7 +160,9 @@ function MyAccount(props: { state: string }): ReactElement {
               {t("factor.scan")} <code className="wa-code">{FACTOR_KEY}</code>
             </p>
             <TextField label={t("factor.code")} />
-            <Button variant="primary">{t("factor.confirm")}</Button>
+            <Button variant="primary">
+              {replacing ? t("factor.replace") : t("factor.confirm")}
+            </Button>
           </div>
         ) : factorOn ? (
           <div className="wa-form">
@@ -402,7 +410,7 @@ function Administration(props: { state: string }): ReactElement {
   const [confirm, setConfirm] = useState<Confirm | null>(null);
   const [copied, setCopied] = useState(false);
   const admins = accounts.filter((a) => a.admin && a.state === "active").length;
-  const link = "https://mail.example.org/setup#k3Vq9TzR2mWx7LpB";
+  const link = "https://mail.example.org/invite/k3Vq9TzR2mWx7LpB";
 
   const update = (id: string, change: Partial<Account>): void =>
     setAccounts((list) =>
@@ -559,6 +567,7 @@ export const views: readonly DraftView[] = [
       "contact-pending",
       "second-factor-setup",
       "second-factor-on",
+      "second-factor-replace",
       "recovery-code",
       "error",
     ],

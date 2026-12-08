@@ -43,6 +43,10 @@ export const en = {
     codesText:
       "Each code works once, if the authenticator app is lost. They are shown only now.",
     switchOff: "Switch off",
+    replaceTitle: "Signed in with a recovery code of the second factor",
+    replaceText:
+      "Connect a new authenticator app now. This replaces the old second factor and all its recovery codes.",
+    replace: "Replace",
     offNeeds: "Switching off needs the password and a current code.",
   },
   recovery: {
@@ -145,6 +149,11 @@ export const de: Messages<typeof en> = {
     codesText:
       "Jeder Code funktioniert einmal, falls die Authenticator-App verloren geht. Sie werden nur jetzt angezeigt.",
     switchOff: "Ausschalten",
+    replaceTitle:
+      "Mit einem Wiederherstellungscode des zweiten Faktors angemeldet",
+    replaceText:
+      "Jetzt eine neue Authenticator-App verbinden. Das ersetzt den alten zweiten Faktor und alle seine Wiederherstellungscodes.",
+    replace: "Ersetzen",
     offNeeds:
       "Zum Ausschalten werden das Passwort und ein aktueller Code gebraucht.",
   },
