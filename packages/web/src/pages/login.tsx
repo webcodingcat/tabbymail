@@ -10,6 +10,7 @@ import { useSession } from "../session.js";
 type Failure =
   | "wrong"
   | "wrongCode"
+  | "recoveryNeeded"
   | "deactivated"
   | "tooManyAttempts"
   | "unreachable"
@@ -81,6 +82,11 @@ export function LoginPage(): ReactElement {
     } catch (error) {
       if (step === "password" && isSecondFactorRequired(error)) {
         setStep("secondFactor");
+      } else if (isSecondFactorRequired(error)) {
+        // An unfinished recovery sign-in: only the recovery code is accepted.
+        setStep("recoveryCode");
+        setCode("");
+        setFailure("recoveryNeeded");
       } else {
         setFailure(failureOf(error, step));
       }
@@ -97,6 +103,7 @@ export function LoginPage(): ReactElement {
   const messages: Record<Failure, string> = {
     wrong: t("entry.signIn.wrong"),
     wrongCode: t("entry.signIn.wrongCode"),
+    recoveryNeeded: t("entry.signIn.recoveryNeeded"),
     deactivated: t("entry.signIn.deactivated"),
     tooManyAttempts: t("entry.signIn.tooManyAttempts"),
     unreachable: t("entry.unreachable"),

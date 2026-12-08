@@ -46,6 +46,8 @@ export const en = {
       "After signing in with the recovery code, a new recovery code is shown and a new authenticator app is connected before anything else.",
     useAuthenticator: "Use the code from the authenticator app",
     wrongCode: "The code is not right. Check it and try again.",
+    recoveryNeeded:
+      "The last sign-in with the recovery code was not finished. Sign in with the recovery code again.",
     newCodeTitle: "Save your new recovery code",
     newCodeIntro:
       "The recovery code you signed in with is replaced by this one. The old code works until the new one is saved.",
@@ -107,6 +109,8 @@ export const de: Messages<typeof en> = {
       "Nach der Anmeldung mit dem Wiederherstellungscode wird ein neuer Wiederherstellungscode angezeigt und vor allem anderen eine neue Authenticator-App verbunden.",
     useAuthenticator: "Den Code aus der Authenticator-App verwenden",
     wrongCode: "Der Code stimmt nicht. Bitte prüfen und noch einmal versuchen.",
+    recoveryNeeded:
+      "Die letzte Anmeldung mit dem Wiederherstellungscode wurde nicht abgeschlossen. Bitte noch einmal mit dem Wiederherstellungscode anmelden.",
     newCodeTitle: "Neuen Wiederherstellungscode sichern",
     newCodeIntro:
       "Der Wiederherstellungscode, mit dem die Anmeldung erfolgte, wird durch diesen ersetzt. Der alte Code gilt, bis der neue gesichert ist.",
