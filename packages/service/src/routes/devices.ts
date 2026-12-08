@@ -35,7 +35,8 @@ export function deviceRoutes(deps: {
   devices: Devices;
 }) {
   const { devices } = deps;
-  const authenticated = requireDevice(deps);
+  // A paused device still learns its state and keys here.
+  const authenticated = requireDevice(deps, { paused: "allow" });
   return async (app: FastifyInstance): Promise<void> => {
     app.post<{ Body: RegisterDeviceRequest }>(
       "/devices",

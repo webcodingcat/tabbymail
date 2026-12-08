@@ -46,6 +46,14 @@ const REFUSALS: Record<DeviceRefusal, () => AccountError> = {
     new AccountError(403, "account_deactivated", "The account is deactivated"),
 };
 
+function devicePaused(): AccountError {
+  return new AccountError(
+    403,
+    "device_paused",
+    "The device is paused until the new password is typed",
+  );
+}
+
 function sha256(bytes: Uint8Array): Uint8Array {
   return createHash("sha256").update(bytes).digest();
 }
@@ -92,12 +100,16 @@ export async function touchContact(
  * A preHandler hook: the request carries `Authorization: Bearer
  * <deviceId>.<credential>` of a device that may be served; checked in the
  * order 401 `unknown_device`, 403 `device_locked`, 403
- * `account_deactivated`. Touches the last contact at most once a minute.
+ * `account_deactivated`, then 403 `device_paused` for a paused device
+ * unless `paused: "allow"`. Touches the last contact at most once a minute.
  */
-export function requireDevice(deps: {
-  db: Kysely<DatabaseSchema>;
-  clock: Clock;
-}) {
+export function requireDevice(
+  deps: {
+    db: Kysely<DatabaseSchema>;
+    clock: Clock;
+  },
+  options: { paused?: "allow" } = {},
+) {
   const { db } = deps;
   return async (request: FastifyRequest): Promise<void> => {
     const match = /^Bearer ([^.\s]+)\.(\S+)$/.exec(
@@ -120,6 +132,9 @@ export function requireDevice(deps: {
     }
     const refusal = await deviceRefusal(db, row.id);
     if (refusal) throw REFUSALS[refusal]();
+    if (row.state === "paused" && options.paused !== "allow") {
+      throw devicePaused();
+    }
     await touchContact(deps, row.id);
     request.device = {
       id: row.id,

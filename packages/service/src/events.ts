@@ -15,6 +15,8 @@ export interface EventHub {
   changed(accountId: string, revision: number): void;
   /** Sends `state` locked to the device's streams and ends them. */
   deviceLocked(deviceId: string): void;
+  /** Sends `state` paused to every stream of the account and ends them. */
+  devicesPaused(accountId: string): void;
   /** Ends every stream of the account (deactivated or deleted). */
   endAccount(accountId: string): void;
   /** Ends all streams and stops the heartbeat (preClose). */
@@ -117,6 +119,13 @@ export function createEventHub(deps: {
       for (const stream of all()) {
         if (stream.device.id !== deviceId) continue;
         write(stream, event("state", { state: "locked" }));
+        end(stream);
+      }
+    },
+
+    devicesPaused(accountId) {
+      for (const stream of [...(byAccount.get(accountId) ?? [])]) {
+        write(stream, event("state", { state: "paused" }));
         end(stream);
       }
     },
