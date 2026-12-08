@@ -1,9 +1,10 @@
 // Shared helpers of the service tests: an in-process server on its own
 // database, a test clock, a capturing SMTP server and accounts created
 // through the invitation routes with fixed test bytes.
-import { createHash, randomUUID } from "node:crypto";
+import { createHash, createHmac, randomUUID } from "node:crypto";
 import { createServer, type AddressInfo } from "node:net";
 import { join } from "node:path";
+import type { Readable } from "node:stream";
 import type { FastifyInstance, LightMyRequestResponse } from "fastify";
 import type { Kysely } from "kysely";
 import { expect, onTestFinished } from "vitest";
@@ -19,16 +20,18 @@ import {
   buildServer,
   createInvitations,
   createMailer,
+  MailError,
   migrate,
   openDatabase,
   runProgram,
   type Clock,
   type DatabaseSchema,
+  type MailMessage,
   type Mailer,
   type ServiceConfig,
   type SmtpConfig,
 } from "../src/index.ts";
-import { waitFor } from "../../testkit/src/deadline.ts";
+import { waitFor, withDeadline } from "../../testkit/src/deadline.ts";
 import { tempDir } from "../../testkit/src/temp.ts";
 
 export { tempDir, type TempDir } from "../../testkit/src/temp.ts";
@@ -102,21 +105,78 @@ export function acceptBody(
   language: Language = "en",
 ): AcceptInvitationRequest {
   // A wrapped key: version 0x01 | nonce (24) | ciphertext (32) and tag (16).
-  const wrapped = (label: string): string => {
-    const bytes = testBytes(`${label}:${name}`, 73);
-    bytes[0] = 0x01;
-    return base64url(bytes);
-  };
+  const wrapped = (label: string): string => wrappedTestKey(`${label}:${name}`);
   return {
     kdf: kdfFor(name),
     authKey: authKeyFor(name),
     wrappedAccountKey: wrapped("wrapped-account-key"),
     wrappedAccountKeyRecovery: wrapped("wrapped-account-key-recovery"),
-    recoveryProof: base64url(testBytes(`recovery-proof:${name}`, 32)),
+    recoveryProof: recoveryProofFor(name),
     offlinePublicKey: base64url(testBytes(`offline-public:${name}`, 32)),
     sharingPublicKey: base64url(testBytes(`sharing-public:${name}`, 32)),
     wrappedSharingPrivateKey: wrapped("wrapped-sharing-private-key"),
     language,
+  };
+}
+
+/** The proof of the recovery code of the test user `name` (Base64url). */
+export function recoveryProofFor(name: string): string {
+  return base64url(testBytes(`recovery-proof:${name}`, 32));
+}
+
+/** A recovery proof that is not the one of `name`. */
+export function wrongRecoveryProofFor(name: string): string {
+  return base64url(testBytes(`wrong-recovery-proof:${name}`, 32));
+}
+
+/** A wrapped key in the envelope format (0x01 | nonce | ciphertext | tag). */
+function wrappedTestKey(label: string): string {
+  const bytes = testBytes(label, 73);
+  bytes[0] = 0x01;
+  return base64url(bytes);
+}
+
+/**
+ * The body of `PUT /me/password` from the test user `name` to the keys of
+ * the test user `next` (so `authKeyFor(next)` signs in afterwards).
+ */
+export function passwordChangeBody(
+  name: string,
+  next: string,
+): {
+  authKey: string;
+  newKdf: KdfWire;
+  newAuthKey: string;
+  wrappedAccountKey: string;
+  offlinePublicKey: string;
+} {
+  return {
+    authKey: authKeyFor(name),
+    newKdf: kdfFor(next),
+    newAuthKey: authKeyFor(next),
+    wrappedAccountKey: wrappedTestKey(`wrapped-account-key:${next}`),
+    offlinePublicKey: base64url(testBytes(`offline-public:${next}`, 32)),
+  };
+}
+
+/**
+ * The body of `PUT /me/recovery-code` of the test user `name` storing a new
+ * recovery code whose proof is `recoveryProofFor(next)`.
+ */
+export function recoveryCodeBody(
+  name: string,
+  next: string,
+): {
+  authKey: string;
+  wrappedAccountKeyRecovery: string;
+  recoveryProof: string;
+} {
+  return {
+    authKey: authKeyFor(name),
+    wrappedAccountKeyRecovery: wrappedTestKey(
+      `wrapped-account-key-recovery:${next}`,
+    ),
+    recoveryProof: recoveryProofFor(next),
   };
 }
 
@@ -350,6 +410,34 @@ export interface Session {
   csrfToken: string;
 }
 
+/** What `login` and `signIn` send besides the user name and authKey. */
+export interface LoginOptions {
+  remoteAddress?: string;
+  /** The code of the second factor. */
+  totp?: string;
+  /** The proof of the recovery code, instead of `totp`. */
+  recoveryProof?: string;
+}
+
+function loginOptions(
+  options: string | LoginOptions | undefined,
+): LoginOptions {
+  return typeof options === "string"
+    ? { remoteAddress: options }
+    : (options ?? {});
+}
+
+/** The session a successful `POST /auth/login` answer opened. */
+export function sessionOf(response: LightMyRequestResponse): Session {
+  expect(response.statusCode, response.body).toBe(200);
+  const cookie = response.cookies.find((c) => c.name === SESSION_COOKIE);
+  if (!cookie) throw new Error("login set no session cookie");
+  return {
+    cookie: cookie.value,
+    csrfToken: (response.json() as { csrfToken: string }).csrfToken,
+  };
+}
+
 export interface TestAccount {
   id: string;
   username: string;
@@ -431,14 +519,14 @@ export interface TestService {
     name: string,
     options?: { admin?: boolean; language?: Language; contactAddress?: string },
   ): Promise<TestAccount>;
-  /** `POST /auth/login`, the raw answer. */
+  /** `POST /auth/login`, the raw answer; a string is the remote address. */
   login(
     username: string,
     authKey: string,
-    remoteAddress?: string,
+    options?: string | LoginOptions,
   ): Promise<LightMyRequestResponse>;
   /** Signs in an account of `activeAccount`; fails the test unless 200. */
-  signIn(name: string, remoteAddress?: string): Promise<Session>;
+  signIn(name: string, options?: string | LoginOptions): Promise<Session>;
   /**
    * Registers a device of an account of `activeAccount` through
    * `POST /devices` with its test authKey; fails the test unless 2xx.
@@ -446,7 +534,7 @@ export interface TestService {
    */
   registerDevice(
     name: string,
-    options?: { kind?: string; deviceName?: string },
+    options?: { kind?: string; deviceName?: string; totp?: string },
   ): Promise<TestDevice>;
   /** A request to the API under `/api/v1` as the device with this bearer. */
   deviceApi(
@@ -555,13 +643,20 @@ export async function startTestService(
     return { ...result, token: tokenOf(result.link) };
   };
 
-  const login: TestService["login"] = (username, authKey, remoteAddress) =>
-    api({
+  const login: TestService["login"] = (username, authKey, options) => {
+    const { remoteAddress, totp, recoveryProof } = loginOptions(options);
+    return api({
       method: "POST",
       path: "/auth/login",
-      body: { username, authKey },
+      body: {
+        username,
+        authKey,
+        ...(totp === undefined ? {} : { totp }),
+        ...(recoveryProof === undefined ? {} : { recoveryProof }),
+      },
       ...(remoteAddress === undefined ? {} : { remoteAddress }),
     });
+  };
 
   return {
     server: built,
@@ -593,17 +688,10 @@ export async function startTestService(
       accounts.set(name, account);
       return account;
     },
-    async signIn(name, remoteAddress) {
+    async signIn(name, options) {
       const account = accounts.get(name);
       if (!account) throw new Error(`${name} was not created by activeAccount`);
-      const response = await login(name, account.authKey, remoteAddress);
-      expect(response.statusCode, response.body).toBe(200);
-      const cookie = response.cookies.find((c) => c.name === SESSION_COOKIE);
-      if (!cookie) throw new Error("login set no session cookie");
-      return {
-        cookie: cookie.value,
-        csrfToken: (response.json() as { csrfToken: string }).csrfToken,
-      };
+      return sessionOf(await login(name, account.authKey, options));
     },
     async registerDevice(name, opts = {}) {
       if (!accounts.has(name)) {
@@ -616,11 +704,15 @@ export async function startTestService(
       const response = await api({
         method: "POST",
         path: "/devices",
-        body: registerDeviceBody(name, {
-          deviceName: opts.deviceName ?? `${name} device ${devicesRegistered}`,
-          deviceKey,
-          ...(opts.kind === undefined ? {} : { kind: opts.kind }),
-        }),
+        body: {
+          ...registerDeviceBody(name, {
+            deviceName:
+              opts.deviceName ?? `${name} device ${devicesRegistered}`,
+            deviceKey,
+            ...(opts.kind === undefined ? {} : { kind: opts.kind }),
+          }),
+          ...(opts.totp === undefined ? {} : { totp: opts.totp }),
+        },
       });
       expect(response.statusCode, response.body).toBeGreaterThanOrEqual(200);
       expect(response.statusCode, response.body).toBeLessThan(300);
@@ -741,6 +833,266 @@ export async function serviceWithDataDir(
         },
       });
       return { code, stdout, stderr };
+    },
+  };
+}
+
+// --------------------------------------------------------- memory mailer
+
+export interface MemoryMailer extends Mailer {
+  /** Every message handed over, in order. */
+  messages: MailMessage[];
+}
+
+/** A mailer that keeps its messages; `failing` refuses each with a MailError. */
+export function memoryMailer(
+  options: { failing?: boolean } = {},
+): MemoryMailer {
+  const messages: MailMessage[] = [];
+  return {
+    messages,
+    send(message) {
+      if (options.failing) {
+        return Promise.reject(new MailError("ECONNECTION"));
+      }
+      messages.push(message);
+      return Promise.resolve();
+    },
+  };
+}
+
+// --------------------------------------------------------- second factor
+
+export const TOTP_STEP_MS = 30_000;
+
+const BASE32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+
+/** The raw bytes of a Base32 TOTP secret. */
+export function totpSecretBytes(secret: string): Uint8Array {
+  const out: number[] = [];
+  let value = 0;
+  let bits = 0;
+  for (const char of secret.replace(/=+$/, "").toUpperCase()) {
+    const index = BASE32.indexOf(char);
+    if (index < 0) throw new Error(`not Base32: ${secret}`);
+    value = ((value << 5) | index) & 0xffff;
+    bits += 5;
+    if (bits >= 8) {
+      out.push((value >>> (bits - 8)) & 0xff);
+      bits -= 8;
+    }
+  }
+  return Uint8Array.from(out);
+}
+
+/**
+ * The 6-digit code (rfc6238, SHA-1, 30 s) of a Base32 secret at
+ * `clock.now()`, `stepOffset` steps before or after.
+ */
+export function totpCode(secret: string, clock: Clock, stepOffset = 0): string {
+  const counter = Math.floor(clock.now() / TOTP_STEP_MS) + stepOffset;
+  const message = Buffer.alloc(8);
+  message.writeBigUInt64BE(BigInt(counter));
+  const mac = createHmac("sha1", totpSecretBytes(secret))
+    .update(message)
+    .digest();
+  const offset = (mac[mac.length - 1] ?? 0) & 0x0f;
+  const binary = mac.readUInt32BE(offset) & 0x7fffffff;
+  return String(binary % 1_000_000).padStart(6, "0");
+}
+
+/** A 6-digit code that fits none of the steps around `clock.now()`. */
+export function wrongTotpCode(secret: string, clock: Clock): string {
+  const near = new Set(
+    [-2, -1, 0, 1, 2].map((offset) => totpCode(secret, clock, offset)),
+  );
+  let candidate = Number(totpCode(secret, clock));
+  do {
+    candidate = (candidate + 500_001) % 1_000_000;
+  } while (near.has(String(candidate).padStart(6, "0")));
+  return String(candidate).padStart(6, "0");
+}
+
+/**
+ * Switches the second factor on for the session's account
+ * (`POST /me/totp/start` and `confirm` with the current code) and returns
+ * the Base32 secret. Advances the clock by one step afterwards, so the next
+ * code is a fresh one.
+ */
+export async function enableSecondFactor(
+  service: TestService,
+  session: Session,
+): Promise<string> {
+  const start = await service.api({
+    method: "POST",
+    path: "/me/totp/start",
+    session,
+  });
+  expect(start.statusCode, start.body).toBe(200);
+  const { secret } = start.json() as { secret: string };
+  const confirm = await service.api({
+    method: "POST",
+    path: "/me/totp/confirm",
+    session,
+    body: { code: totpCode(secret, service.clock) },
+  });
+  expect(confirm.statusCode, confirm.body).toBe(204);
+  service.clock.advance(TOTP_STEP_MS);
+  return secret;
+}
+
+// --------------------------------------------------------- password reset
+
+/**
+ * `POST /password-reset/request` for `name`; expects exactly one mail in
+ * the service's memory mailer and returns the token of its `/reset/` link.
+ */
+export async function requestReset(
+  service: TestService,
+  name: string,
+): Promise<string> {
+  const mailer = service.mailer as Partial<MemoryMailer> | null;
+  if (!mailer || !Array.isArray(mailer.messages)) {
+    throw new Error("requestReset needs a service started with memoryMailer()");
+  }
+  const before = mailer.messages.length;
+  const response = await service.api({
+    method: "POST",
+    path: "/password-reset/request",
+    body: { username: name },
+  });
+  expect(response.statusCode, response.body).toBe(204);
+  const sent = mailer.messages.slice(before);
+  expect(sent).toHaveLength(1);
+  const match = /\/reset\/([A-Za-z0-9_-]+)/.exec(sent[0]?.text ?? "");
+  if (!match?.[1]) throw new Error("the reset mail holds no /reset/ link");
+  return match[1];
+}
+
+/** The body of `POST /password-reset/:token/complete` to the keys of `next`. */
+export function completeBody(
+  name: string,
+  next: string,
+  mode: "keep" | "empty",
+): Record<string, unknown> {
+  const keys = acceptBody(next);
+  return {
+    mode,
+    ...(mode === "keep" ? { recoveryProof: recoveryProofFor(name) } : {}),
+    kdf: keys.kdf,
+    authKey: keys.authKey,
+    wrappedAccountKey: keys.wrappedAccountKey,
+    wrappedAccountKeyRecovery: keys.wrappedAccountKeyRecovery,
+    newRecoveryProof: recoveryProofFor(next),
+    offlinePublicKey: keys.offlinePublicKey,
+    ...(mode === "empty"
+      ? {
+          sharingPublicKey: keys.sharingPublicKey,
+          wrappedSharingPrivateKey: keys.wrappedSharingPrivateKey,
+        }
+      : {}),
+  };
+}
+
+// --------------------------------------------------------- event stream
+
+export interface ParsedEvent {
+  event: string;
+  data: string;
+}
+
+/** An open `GET /sync/events` read through `inject` with `payloadAsStream`. */
+export interface EventStream {
+  status: number;
+  contentType: string;
+  /** Everything received so far. */
+  text(): string;
+  ended(): boolean;
+  /** The events (not comments) received so far. */
+  events(): ParsedEvent[];
+  /** Number of `: ping` comment lines received so far. */
+  pings(): number;
+  /** Waits until `check` holds for what has arrived, with a deadline. */
+  until(check: () => boolean, ms: number, what: string): Promise<void>;
+}
+
+export async function openEvents(
+  service: TestService,
+  device: TestDevice,
+): Promise<EventStream> {
+  const response = await withDeadline(
+    service.server.inject({
+      method: "GET",
+      url: "/api/v1/sync/events",
+      headers: { authorization: device.bearer },
+      remoteAddress: "127.0.0.1",
+      payloadAsStream: true,
+    }),
+    2_000,
+    "opening the event stream",
+  );
+  const stream = response.stream() as Readable;
+  onTestFinished(() => {
+    stream.destroy();
+  });
+  let text = "";
+  let done = false;
+  const waiters = new Set<() => void>();
+  const notify = (): void => {
+    for (const waiter of [...waiters]) waiter();
+  };
+  stream.on("data", (chunk: Buffer | string) => {
+    text += typeof chunk === "string" ? chunk : chunk.toString("utf8");
+    notify();
+  });
+  const finish = (): void => {
+    done = true;
+    notify();
+  };
+  stream.on("end", finish);
+  stream.on("close", finish);
+  stream.on("error", finish);
+
+  const blocks = (): string[] =>
+    text
+      .replace(/\r\n/g, "\n")
+      .split("\n\n")
+      .slice(0, done ? undefined : -1);
+
+  return {
+    status: response.statusCode,
+    contentType: String(response.headers["content-type"] ?? ""),
+    text: () => text,
+    ended: () => done,
+    events: () =>
+      blocks().flatMap((block) => {
+        let event = "";
+        const data: string[] = [];
+        for (const line of block.split("\n")) {
+          if (line.startsWith("event:")) event = line.slice(6).trim();
+          else if (line.startsWith("data:")) data.push(line.slice(5).trim());
+        }
+        return event === "" && data.length === 0
+          ? []
+          : [{ event: event || "message", data: data.join("\n") }];
+      }),
+    pings: () =>
+      text
+        .replace(/\r\n/g, "\n")
+        .split("\n")
+        .filter((line) => /^:\s?ping\s*$/.test(line)).length,
+    until(check, ms, what) {
+      if (check()) return Promise.resolve();
+      let waiter: (() => void) | undefined;
+      const reached = new Promise<void>((resolve) => {
+        waiter = () => {
+          if (check()) resolve();
+        };
+        waiters.add(waiter);
+      });
+      return withDeadline(reached, ms, what).finally(() => {
+        if (waiter) waiters.delete(waiter);
+      });
     },
   };
 }

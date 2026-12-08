@@ -1,119 +1,16 @@
-import type { Readable } from "node:stream";
-import { describe, expect, it, onTestFinished } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   item,
+  openEvents,
   pushOk,
   serviceWithDataDir,
   startTestService,
   type ProgramResult,
-  type TestDevice,
   type TestService,
 } from "./helpers.ts";
-import { withDeadline } from "../../testkit/src/deadline.ts";
 
 /** A heartbeat long enough never to fire within a test. */
 const NO_HEARTBEAT_MS = 600_000;
-
-interface ParsedEvent {
-  event: string;
-  data: string;
-}
-
-/** An open `GET /sync/events` read through `inject` with `payloadAsStream`. */
-interface EventStream {
-  status: number;
-  contentType: string;
-  /** Everything received so far. */
-  text(): string;
-  ended(): boolean;
-  /** The events (not comments) received so far. */
-  events(): ParsedEvent[];
-  /** Number of `: ping` comment lines received so far. */
-  pings(): number;
-  /** Waits until `check` holds for what has arrived, with a deadline. */
-  until(check: () => boolean, ms: number, what: string): Promise<void>;
-}
-
-async function openEvents(
-  service: TestService,
-  device: TestDevice,
-): Promise<EventStream> {
-  const response = await withDeadline(
-    service.server.inject({
-      method: "GET",
-      url: "/api/v1/sync/events",
-      headers: { authorization: device.bearer },
-      remoteAddress: "127.0.0.1",
-      payloadAsStream: true,
-    }),
-    2_000,
-    "opening the event stream",
-  );
-  const stream = response.stream() as Readable;
-  onTestFinished(() => {
-    stream.destroy();
-  });
-  let text = "";
-  let done = false;
-  const waiters = new Set<() => void>();
-  const notify = (): void => {
-    for (const waiter of [...waiters]) waiter();
-  };
-  stream.on("data", (chunk: Buffer | string) => {
-    text += typeof chunk === "string" ? chunk : chunk.toString("utf8");
-    notify();
-  });
-  const finish = (): void => {
-    done = true;
-    notify();
-  };
-  stream.on("end", finish);
-  stream.on("close", finish);
-  stream.on("error", finish);
-
-  const blocks = (): string[] =>
-    text
-      .replace(/\r\n/g, "\n")
-      .split("\n\n")
-      .slice(0, done ? undefined : -1);
-
-  return {
-    status: response.statusCode,
-    contentType: String(response.headers["content-type"] ?? ""),
-    text: () => text,
-    ended: () => done,
-    events: () =>
-      blocks().flatMap((block) => {
-        let event = "";
-        const data: string[] = [];
-        for (const line of block.split("\n")) {
-          if (line.startsWith("event:")) event = line.slice(6).trim();
-          else if (line.startsWith("data:")) data.push(line.slice(5).trim());
-        }
-        return event === "" && data.length === 0
-          ? []
-          : [{ event: event || "message", data: data.join("\n") }];
-      }),
-    pings: () =>
-      text
-        .replace(/\r\n/g, "\n")
-        .split("\n")
-        .filter((line) => /^:\s?ping\s*$/.test(line)).length,
-    until(check, ms, what) {
-      if (check()) return Promise.resolve();
-      let waiter: (() => void) | undefined;
-      const reached = new Promise<void>((resolve) => {
-        waiter = () => {
-          if (check()) resolve();
-        };
-        waiters.add(waiter);
-      });
-      return withDeadline(reached, ms, what).finally(() => {
-        if (waiter) waiters.delete(waiter);
-      });
-    },
-  };
-}
 
 describe("events", () => {
   it("SYNC_07", async () => {
