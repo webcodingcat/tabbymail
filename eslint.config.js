@@ -8,6 +8,7 @@ export default tseslint.config(
     ignores: [
       "**/dist/**",
       "**/out/**",
+      "packages/desktop/build/**",
       "**/release/**",
       "**/node_modules/**",
       ".project/**",

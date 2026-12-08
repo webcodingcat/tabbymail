@@ -10,7 +10,7 @@
     "node": ">=24 <25"
   },
   "scripts": {
-    "build": "tsc -b",
+    "build": "tsc -b && pnpm -r --if-present run bundle",
     "typecheck": "tsc -b",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
@@ -20,6 +20,8 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@playwright/test": "~1.65.2",
+    "@tabbymail/engine": "workspace:*",
+    "@tabbymail/testkit": "workspace:*",
     "@types/node": "^24.19.4",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.2.0",

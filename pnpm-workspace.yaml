@@ -2,9 +2,11 @@ packages:
   - packages/*
 
 # pnpm runs no install scripts by default; the app needs these two.
+# electron-winstaller (pulled in by electron-builder) is not needed for NSIS.
 allowBuilds:
   electron: true
   esbuild: true
+  electron-winstaller: false
 
 minimumReleaseAgeExclude:
   - "@typescript-eslint/eslint-plugin@8.75.0"
@@ -19,3 +21,4 @@ minimumReleaseAgeExclude:
   - "@typescript-eslint/visitor-keys@8.75.0"
   - eslint-config-prettier@10.2.0
   - typescript-eslint@8.75.0
+  - imapkit@6.3.0

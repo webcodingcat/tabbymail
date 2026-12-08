@@ -49,7 +49,8 @@ All packages live in one pnpm workspace under `packages/`.
   search, sending.
 - Interface: `createEngine(platform) → { handle(request), onEvent(listener) }`
   speaking the engine protocol. `platform` provides what differs per
-  program: `dataDir`, `keystore` (get, set, delete of the device
+  program: `dataDir`, `fetch` (optional, HTTP to the service; defaults to
+  the global `fetch`), `keystore` (get, set, delete of the device
   credential), `notify(notification)`, `openStore(path, key)` (the
   encrypted database), `mailTransport` (IMAP and SMTP connections).
 - The engine uses ImapFlow and Nodemailer only inside the default
@@ -110,7 +111,8 @@ from the start.
 - Master: `Argon2id(password, salt)`, 64 bytes; parameters stored per
   account (`m` = 64 MiB, `t` = 3, `p` = 1, 32-byte salt), so they can be
   raised later.
-- From the master, by HKDF-SHA256 with distinct labels:
+- From the master, by HKDF-SHA256 (the master as input key, no salt, the
+  label as info) with distinct labels:
   - `authKey` (32 bytes, label `tabbymail/auth/v1`): proves identity. Sent
     to the service, which stores only an Argon2id hash of it.
   - `kek` (32 bytes, label `tabbymail/kek/v1`): never leaves the client;
@@ -275,7 +277,9 @@ Addresses below the base URL:
   `/admin`, `/forgot-password`, and the three pages that links in mails
   point to: `/invite/<token>`, `/reset/<token>`,
   `/confirm-address/<token>`. The service answers every path that is none
-  of the above with the web interface, which routes in the browser.
+  of the above with the web interface, which routes in the browser,
+  except a path whose last segment has a file extension: it gets the JSON
+  404 of the error format.
 
 ## Service: HTTP API
 
@@ -411,12 +415,14 @@ Health (outside `/api/v1`)
 
 Requests `{ id, method, params }`, responses `{ id, result }` or
 `{ id, error: { code, message } }`, events `{ event, data }`. All values
-are JSON; binary content (attachments, raw mail) is passed as transferable
-bytes where the transport allows, otherwise Base64. The transport is not
-part of the protocol: Electron message port in the first version.
+are JSON; binary content (attachments, raw mail) is passed as `Uint8Array`
+by copy (structured clone), never in a transfer list: on the Electron port
+a transferred buffer arrives as `null` (EXPERIMENTS E11). The transport is
+not part of the protocol: Electron message port in the first version.
 
 Method groups (the full list with types is `engine-api`):
 
+- `system.*`: `check` (engine version and the service's health answer)
 - `session.*`: `state`, `signIn`, `unlockOffline`, `resume`, `signOut`,
   `devices`, `lockDevice`
 - `mailboxes.*`: `list`, `test`, `add`, `update`, `remove`, `setPassword`
