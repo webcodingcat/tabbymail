@@ -236,7 +236,15 @@ importers:
 
   packages/desktop: {}
 
-  packages/engine: {}
+  packages/engine:
+    dependencies:
+      '@tabbymail/engine-api':
+        specifier: workspace:*
+        version: link:../engine-api
+    devDependencies:
+      '@tabbymail/service':
+        specifier: workspace:*
+        version: link:../service
 
   packages/engine-api: {}
 
