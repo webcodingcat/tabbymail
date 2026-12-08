@@ -212,10 +212,37 @@ function PasswordForm(props: {
   );
 }
 
-/** The recovery code, shown once and confirmed by a tick and its last group. */
+/** The new recovery code of account setup; afterwards sign-in opens. */
 function CodeConfirm(props: { code: string }): ReactElement {
   const { t } = useI18n("web");
   const { navigate } = useRouter();
+  return (
+    <RecoveryCodeConfirm
+      code={props.code}
+      title={t("entry.setup.codeTitle")}
+      intro={t("entry.setup.codeIntro")}
+      submit={t("entry.setup.finish")}
+      // Leaving the page drops the code; it is never shown again.
+      onConfirm={() => navigate("/login", { replace: true })}
+    />
+  );
+}
+
+/**
+ * A recovery code, shown once and confirmed by a tick and its last group;
+ * `onConfirm` runs once both are right. `error` and `pending` show the
+ * state of what `onConfirm` started.
+ */
+export function RecoveryCodeConfirm(props: {
+  code: string;
+  title: string;
+  intro: string;
+  submit: string;
+  onConfirm: () => void;
+  pending?: boolean;
+  error?: string;
+}): ReactElement {
+  const { t } = useI18n("web");
   const [saved, setSaved] = useState(false);
   const [group, setGroup] = useState("");
   const [wrong, setWrong] = useState(false);
@@ -227,13 +254,15 @@ function CodeConfirm(props: { code: string }): ReactElement {
       setWrong(true);
       return;
     }
-    // Leaving the page drops the code; it is never shown again.
-    navigate("/login", { replace: true });
+    props.onConfirm();
   }
 
   return (
-    <EntryPage title={t("entry.setup.codeTitle")}>
-      <p>{t("entry.setup.codeIntro")}</p>
+    <EntryPage title={props.title}>
+      <p>{props.intro}</p>
+      {props.error !== undefined ? (
+        <Notice kind="error">{props.error}</Notice>
+      ) : null}
       <RecoveryCodeDisplay code={props.code} />
       <form className="page-form" onSubmit={finish}>
         <Checkbox isSelected={saved} onChange={setSaved}>
@@ -253,9 +282,10 @@ function CodeConfirm(props: { code: string }): ReactElement {
         <Button
           variant="primary"
           type="submit"
+          isPending={props.pending === true}
           isDisabled={!saved || typed.length !== 4}
         >
-          {t("entry.setup.finish")}
+          {props.submit}
         </Button>
       </form>
     </EntryPage>

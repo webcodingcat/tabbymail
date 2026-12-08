@@ -75,6 +75,28 @@
   margin: 0;
 }
 
+.web-entry-link {
+  align-self: flex-start;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  text-align: start;
+  text-decoration: underline;
+  color: var(--tm-color-accent);
+  cursor: pointer;
+}
+
+.web-entry-link:focus-visible {
+  outline: var(--tm-focus-ring);
+  outline-offset: var(--tm-focus-offset);
+}
+
+.web-entry-code {
+  font-family: ui-monospace, monospace;
+  letter-spacing: 0.05em;
+}
+
 .web-entry-small {
   font-size: var(--tm-text-small);
   color: var(--tm-color-muted);

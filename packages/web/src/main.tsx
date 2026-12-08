@@ -9,6 +9,7 @@ import { AccountPage } from "./pages/account.js";
 import { AdminPage } from "./pages/admin.js";
 import { DevicesPage } from "./pages/devices.js";
 import { LoginPage } from "./pages/login.js";
+import { RecoverySetupPage } from "./pages/recovery-setup.js";
 import { SetupPage } from "./pages/setup.js";
 import { RouterProvider, useRouter, type Route } from "./router.js";
 import { SessionProvider, useSession } from "./session.js";
@@ -54,6 +55,8 @@ function Pages(): ReactElement {
       </main>
     );
   }
+  // Steps a recovery sign-in left open come before every other page.
+  if (me !== null && me.requiredSteps.length > 0) return <RecoverySetupPage />;
   if (route.name === "login") return <LoginPage />;
   if (route.name === "devices") return <DevicesPage />;
   if (route.name === "admin") return <AdminPage />;

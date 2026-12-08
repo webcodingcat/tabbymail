@@ -6,6 +6,8 @@ export const en = {
   userName: "User name",
   password: "Password",
   repeatPassword: "Repeat password",
+  secondFactorCode: "Code from the authenticator app",
+  recoveryCode: "Recovery code",
   passwordTooShort: "The password needs at least 10 characters.",
   passwordsDiffer: "The two passwords are not the same. Type them again.",
   failed: "Something went wrong. Try again later.",
@@ -37,6 +39,23 @@ export const en = {
       "This account is deactivated. Ask your administrator to reactivate it.",
     tooManyAttempts: "Too many attempts, try again later.",
     sessionEnded: "Your session has ended. Sign in again.",
+    forgot: "Forgot password?",
+    secondFactorIntro: "Enter the current code from the authenticator app.",
+    useRecovery: "No access to the authenticator app? Use the recovery code",
+    recoveryIntro:
+      "After signing in with the recovery code, a new recovery code is shown and a new authenticator app is connected before anything else.",
+    useAuthenticator: "Use the code from the authenticator app",
+    wrongCode: "The code is not right. Check it and try again.",
+    newCodeTitle: "Save your new recovery code",
+    newCodeIntro:
+      "The recovery code you signed in with is replaced by this one. The old code works until the new one is saved.",
+    continue: "Continue",
+    connectTitle: "Connect a new second factor",
+    connectText:
+      "The old second factor has ended. Until a new one is connected, no device can sign in.",
+    qr: "QR code",
+    scan: "Scan the QR code with the authenticator app, or type the key:",
+    connect: "Connect",
   },
 } as const;
 
@@ -45,6 +64,8 @@ export const de: Messages<typeof en> = {
   userName: "Benutzername",
   password: "Passwort",
   repeatPassword: "Passwort wiederholen",
+  secondFactorCode: "Code aus der Authenticator-App",
+  recoveryCode: "Wiederherstellungscode",
   passwordTooShort: "Das Passwort braucht mindestens 10 Zeichen.",
   passwordsDiffer:
     "Die beiden Passwörter sind nicht gleich. Bitte noch einmal eingeben.",
@@ -78,5 +99,23 @@ export const de: Messages<typeof en> = {
       "Dieses Konto ist deaktiviert. Der Administrator kann es reaktivieren.",
     tooManyAttempts: "Zu viele Versuche, bitte später noch einmal versuchen.",
     sessionEnded: "Die Sitzung ist beendet. Bitte neu anmelden.",
+    forgot: "Passwort vergessen?",
+    secondFactorIntro: "Den aktuellen Code aus der Authenticator-App eingeben.",
+    useRecovery:
+      "Kein Zugriff auf die Authenticator-App? Den Wiederherstellungscode verwenden",
+    recoveryIntro:
+      "Nach der Anmeldung mit dem Wiederherstellungscode wird ein neuer Wiederherstellungscode angezeigt und vor allem anderen eine neue Authenticator-App verbunden.",
+    useAuthenticator: "Den Code aus der Authenticator-App verwenden",
+    wrongCode: "Der Code stimmt nicht. Bitte prüfen und noch einmal versuchen.",
+    newCodeTitle: "Neuen Wiederherstellungscode sichern",
+    newCodeIntro:
+      "Der Wiederherstellungscode, mit dem die Anmeldung erfolgte, wird durch diesen ersetzt. Der alte Code gilt, bis der neue gesichert ist.",
+    continue: "Weiter",
+    connectTitle: "Neuen zweiten Faktor verbinden",
+    connectText:
+      "Der alte zweite Faktor ist beendet. Bis ein neuer verbunden ist, kann sich kein Gerät anmelden.",
+    qr: "QR-Code",
+    scan: "QR-Code mit der Authenticator-App scannen oder den Schlüssel eingeben:",
+    connect: "Verbinden",
   },
 };
