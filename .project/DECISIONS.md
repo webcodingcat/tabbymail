@@ -27,6 +27,62 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-08 Draft texts live beside the draft modules
+
+- Type: decision
+- Phase: phase 02
+- What: Draft view texts sit in `drafts/views/<group>.texts.ts` (English and German, German typed against the English shape); product resources in `@tabbymail/ui/i18n` hold only blocks, the app window and the web page.
+- Why: View drafts can be built in parallel; a later phase moves a view's texts into the product resources when it builds the view.
+- Cost of change: low
+
+## 2026-12-08 Drafts registry uses import.meta.glob
+
+- Type: decision
+- Phase: phase 02
+- What: The drafts page collects its view modules with Vite's `import.meta.glob`.
+- Why: No shared list for parallel plans to edit; drafts are never compiled into `dist`.
+- Cost of change: low
+
+## 2026-12-08 Layout CSS sits beside what it lays out
+
+- Type: decision
+- Phase: phase 02
+- What: `@tabbymail/ui/styles.css` holds only tokens and block styles (one `@import` per block group); layout CSS lives beside the drafts, in `packages/desktop/renderer/window.css` and in `packages/web/src/page.css`.
+- Why: One global stylesheet without CSS imports in `ui/src`, and parallel plans edit no shared file.
+- Cost of change: low
+
+## 2026-12-08 App keeps its interface and creates its translator
+
+- Type: decision
+- Phase: phase 02
+- What: `<App engine={EngineConnection} />` keeps its signature and creates its translator from `navigator.language` and localStorage; the web page gets a small `createWebTranslator`.
+- Why: The interface in ARCHITECTURE.md stays unchanged.
+- Cost of change: low
+
+## 2026-12-08 Text contract for tests
+
+- Type: decision
+- Phase: phase 02
+- What: `blocks:languageSelect.label` is "Language"/"Sprache", `app:window.serviceAddress` and `app:window.check` keep the English labels of phase 01 ("Adresse des Dienstes"/"Prüfen" in German), `web:page.deriveKeys` is "Derive keys"/"Schlüssel ableiten".
+- Why: Tests find these texts without reading code.
+- Cost of change: low
+
+## 2026-12-08 Language rule tested once in ui
+
+- Type: decision
+- Phase: phase 02
+- What: The language rule is tested with all its cases in ui; the web gets one wired-in case; no DOM or React in these tests.
+- Why: Shared behaviour is tested where it is implemented.
+- Cost of change: low
+
+## 2026-12-08 Building blocks built in three groups one after another
+
+- Type: decision
+- Phase: phase 02
+- What: The building blocks are built in three plans (controls, overlays and feedback, collections) that run in sequence.
+- Why: They share the blocks index, the stylesheet and the block resources.
+- Cost of change: low
+
 ## 2026-12-08 Drafts give one proposal per open design point
 
 - Type: decision
