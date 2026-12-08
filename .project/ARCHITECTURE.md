@@ -258,7 +258,9 @@ SQLite, one file in the data folder (`TABBYMAIL_DATA_DIR`). Tables:
   seed open (set by a reset without the recovery code, cleared by the
   first accepted write)
 - `invitations`, `reset_tokens`, `address_changes`: token hash, account,
-  created, expiry, used
+  created, expiry, used; `reset_tokens` also counts wrong attempts,
+  `address_changes` also holds the new address
+- `accounts` also keeps the last accepted TOTP step (a code works once)
 - `sessions`: token hash, account, CSRF token, created, last activity,
   signed in with the recovery code (web sessions)
 - `clients`: id, kind, name, sign-in method; one built-in row of kind
@@ -326,7 +328,12 @@ Error codes used so far (status, code): 400 `validation_error`,
 `not_signed_in`, `unknown_device`; 403 `csrf_failed`, `account_deactivated`
 (right key of a deactivated account, or its device), `device_locked`,
 `forbidden`; 404 `invalid_invitation`, `not_found`;
-409 `username_taken`, `last_administrator`, `stale_key_generation`; 429 `too_many_attempts`.
+409 `username_taken`, `last_administrator`, `stale_key_generation`; 429 `too_many_attempts`;
+401 `second_factor_required`; 403 `second_factor_setup_required`,
+`device_paused`; 400 `invalid_code` (wrong code when confirming a new
+second factor; not 401, which the web interface reads as an ended
+session), `same_address`; 404 `invalid_reset_link`, `invalid_address_link`;
+409 `second_factor_active`, `second_factor_off`; 503 `mail_unavailable`.
 
 Sign-in and session (web)
 
@@ -359,11 +366,13 @@ Account setup and recovery (no session)
   (empty, when the second factor is on), recoveryProof? (keep), kdf, authKey,
   wrappedAccountKey, wrappedAccountKeyRecovery, newRecoveryProof,
   offlinePublicKey, sharingPublicKey?, wrappedSharingPrivateKey? }`
-- `POST /contact-address/confirm` `{ token }`
+- `POST /contact-address/confirm` `{ token }` → `{ address }`
 
 Own account (web session)
 
-- `GET /me`, `GET /me/keys`
+- `GET /me` (with `secondFactorOn` and `requiredSteps`, a list of
+  `recoveryCode` and `secondFactor` still open in a recovery session),
+  `GET /me/keys`
 - `PUT /me/password` `{ authKey, totp?, newKdf, newAuthKey,
   wrappedAccountKey, offlinePublicKey }`
 - `PUT /me/recovery-code` `{ authKey, totp?, wrappedAccountKeyRecovery,

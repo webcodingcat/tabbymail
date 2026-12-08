@@ -27,6 +27,70 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-08 Error codes of second factor, reset and address change
+
+- Type: decision
+- Phase: phase 05
+- What: The service answers 401 `second_factor_required`, 403 `second_factor_setup_required` and `device_paused`, 400 `invalid_code` and `same_address`, 404 `invalid_reset_link` and `invalid_address_link`, 409 `second_factor_active` and `second_factor_off`, 503 `mail_unavailable`.
+- Why: Clients match on codes; a wrong confirmation code is 400 because the web interface reads 401 as an ended session.
+- Cost of change: medium
+
+## 2026-12-08 GET /me reports second factor and open recovery steps
+
+- Type: decision
+- Phase: phase 05
+- What: `GET /me` adds `secondFactorOn` and `requiredSteps`, and `POST /contact-address/confirm` answers `{ address }`.
+- Why: The web interface must know what a recovery session still has to do, and the draft shows the confirmed address.
+- Cost of change: medium
+
+## 2026-12-08 Migration 0003 for recovery data
+
+- Type: decision
+- Phase: phase 05
+- What: Migration `0003_recovery` adds `reset_tokens.failed_attempts`, `address_changes.new_address`, and the account columns `totp_last_step` and `recovery_sign_in_open`; the reset mail limit is counted from `reset_tokens` rows.
+- Why: It follows the approved schema, the single-use rule for codes and answer Q4, and the limit survives a restart.
+- Cost of change: high
+
+## 2026-12-08 Recovery session guard
+
+- Type: decision
+- Phase: phase 05
+- What: `requireSession` takes an option `duringSetup` with an allow list (GET /me, recovery code, starting and confirming the second factor, language, logout); the session flag ends when the new recovery code is stored, the account flags when a new second factor is confirmed.
+- Why: One guard keeps the rule in one place.
+- Cost of change: low
+
+## 2026-12-08 Code checks in My account count as failed sign-ins
+
+- Type: decision
+- Phase: phase 05
+- What: A wrong password or code at password change, new recovery code or switching off the second factor counts against the per-name sign-in limits.
+- Why: Otherwise these routes would allow guessing without a limit.
+- Cost of change: low
+
+## 2026-12-08 Key preparation in core account-keys
+
+- Type: decision
+- Phase: phase 05
+- What: Key preparation for password change, new recovery code, reset and recovery sign-in lives in `packages/core/src/account-keys.ts`, run by the web worker; `WrongSecretError` reports a wrong old secret before any request.
+- Why: ServiceClient stays a thin set of calls.
+- Cost of change: low
+
+## 2026-12-08 Paused devices reach only their session route
+
+- Type: decision
+- Phase: phase 05
+- What: A paused device may call only `GET /device/session`; resuming and device sign-out follow in phase 06.
+- Why: Resuming belongs to the app (REC-07, REC-11).
+- Cost of change: low
+
+## 2026-12-08 Readability after recovery tested with real crypto once
+
+- Type: decision
+- Phase: phase 05
+- What: AUTH-05, REC-03 and REC-09 are tested once in testkit with real crypto against a listening service; service tests check only what is stored and answered.
+- Why: Real key derivation is slow and needed only to prove readability.
+- Cost of change: low
+
 ## 2026-12-08 QR code for the second factor (Q2)
 
 - Type: change
