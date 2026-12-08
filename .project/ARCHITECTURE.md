@@ -63,9 +63,15 @@ All packages live in one pnpm workspace under `packages/`.
 - Purpose: the React interface of the app and the building blocks both
   interfaces share (UI-SPEC.md).
 - Interface: `<App engine={EngineConnection} />`, where `EngineConnection`
-  is `{ request(method, params), subscribe(listener) }`. The package
-  `ui/blocks` exports the building blocks for the web interface.
-- Depends on: engine-api
+  is `{ request(method, params), subscribe(listener) }`. The subpath
+  `@tabbymail/ui/blocks` exports the building blocks for the web
+  interface; `@tabbymail/ui/i18n` exports the interface languages
+  (`Language`, `resolveLanguage`, `createTranslator`, `I18nRoot`,
+  `useI18n`, `LANGUAGE_STORAGE_KEY` `tabbymail.language`; i18next with
+  typed resources, the English shape is the reference);
+  `@tabbymail/ui/styles.css` is the one global stylesheet (tokens and block
+  styles), imported only by the entries of web, desktop renderer and drafts.
+- Depends on: engine-api; react-aria-components, i18next
 
 ### service (`@tabbymail/service`)
 
