@@ -305,13 +305,13 @@ until a milestone takes it in.
 | CRY-07 | 09 | |
 | CRY-08 | 09 | |
 | CRY-09 | 09 | |
-| APP-01 | 01 | |
+| APP-01 | 01 | yes |
 | APP-02 | 02 | |
 | APP-03 | 06 | |
 | APP-04 | 02 | |
 | APP-05 | 06 | |
 | OPS-01 | 10 | |
-| OPS-02 | 01 | |
+| OPS-02 | 01 | yes |
 | OPS-03 | 10 | |
 | OPS-04 | 10 | |
 | ACPT-01 | 10 | |

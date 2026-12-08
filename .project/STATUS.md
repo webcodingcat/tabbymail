@@ -7,11 +7,12 @@ STATUS: IN_PROGRESS
 <!-- One or two sentences per line; details belong in the phase folder. -->
 
 - Milestone: 1
-- Phase: 01 Walking skeleton
+- Phase: 02 Screen drafts and building blocks (next)
 - Base branch: wcc/milestone-1
-- Last done: spec approved by the user, with the design basics settled
-  on a first screen draft
-- Next: /wcc:prepare, then /wcc:phase
+- Last done: phase 01 walking skeleton merged; end-to-end test green on Windows and
+  in a local Linux container, CI on all three systems not yet read
+- Next: /wcc:phase (phase 02; first read the CI run of the push for
+  success criterion 4 of phase 01)
 
 ## Open manual checks
 

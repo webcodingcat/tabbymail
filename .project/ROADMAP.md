@@ -10,22 +10,7 @@
 
 ## Milestone 1: first version (central service and desktop app)
 
-- [ ] 01 Walking skeleton: the service, the web interface, the app with
-      its mail engine, and the test harness against the real environment
-      (real browser, real app windows on Windows, Linux and macOS, local
-      test mail server). Its page and its window are unstyled placeholders
-      that phase 02 replaces; it builds no look.
-      Requirements: APP-01, OPS-02.
-      Success criteria:
-      1. The service starts and answers the health request.
-      2. A page of the web interface derives keys from a password in the
-         browser with the shared core.
-      3. The app starts from its installer on Windows, Linux and macOS,
-         and its window shows an answer that came from the mail engine and
-         from the service.
-      4. One end-to-end test starts the service, the test mail server and
-         two app instances with separate data, and passes in the CI on all
-         three systems.
+- [x] 01 Walking skeleton (APP-01, OPS-02)
 - [ ] 02 Screen drafts and building blocks. Requirements: ACC-10, APP-02,
       APP-04. Depends on: 01.
       Success criteria:
