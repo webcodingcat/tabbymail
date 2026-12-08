@@ -72,7 +72,7 @@ test.describe("app", () => {
       apps.map(async (app) => {
         const { window } = app;
         await window
-          .getByLabel("Service address")
+          .getByLabel("Tabbymail server")
           .fill(serviceUrl, { timeout: STEP_TIMEOUT });
         await window
           .getByRole("button", { name: "Check" })
@@ -81,9 +81,12 @@ test.describe("app", () => {
         await expect(status).toContainText(`Engine ${ENGINE_VERSION}`, {
           timeout: STEP_TIMEOUT,
         });
-        await expect(status).toContainText("Service: ok, database: ok", {
-          timeout: STEP_TIMEOUT,
-        });
+        await expect(status).toContainText(
+          "Tabbymail server: ok, database: ok",
+          {
+            timeout: STEP_TIMEOUT,
+          },
+        );
       }),
     );
 

@@ -63,9 +63,15 @@ All packages live in one pnpm workspace under `packages/`.
 - Purpose: the React interface of the app and the building blocks both
   interfaces share (UI-SPEC.md).
 - Interface: `<App engine={EngineConnection} />`, where `EngineConnection`
-  is `{ request(method, params), subscribe(listener) }`. The package
-  `ui/blocks` exports the building blocks for the web interface.
-- Depends on: engine-api
+  is `{ request(method, params), subscribe(listener) }`. The subpath
+  `@tabbymail/ui/blocks` exports the building blocks for the web
+  interface; `@tabbymail/ui/i18n` exports the interface languages
+  (`Language`, `resolveLanguage`, `createTranslator`, `I18nRoot`,
+  `useI18n`, `LANGUAGE_STORAGE_KEY` `tabbymail.language`; i18next with
+  typed resources, the English shape is the reference);
+  `@tabbymail/ui/styles.css` is the one global stylesheet (tokens and block
+  styles), imported only by the entries of web, desktop renderer and drafts.
+- Depends on: engine-api; react-aria-components, i18next
 
 ### service (`@tabbymail/service`)
 
@@ -84,7 +90,9 @@ All packages live in one pnpm workspace under `packages/`.
   administration.
 - Interface: static files built into the service image; talks to the API
   with `ServiceClient`.
-- Depends on: core, ui (building blocks only)
+- Depends on: core, ui (only `@tabbymail/ui/blocks`, `@tabbymail/ui/i18n`
+  and `@tabbymail/ui/styles.css`; the language rule is wired in as
+  `createWebTranslator(navigatorLanguage, storage)`)
 
 ### desktop (`@tabbymail/desktop`)
 
@@ -158,7 +166,9 @@ reader keeps fields it does not know and writes them back):
   first 16 bytes of `HMAC-SHA256(HKDF(accountKey, label
   tabbymail/setting-id/v1), key)`, written as a UUID. Keys of the first
   version: `language` (`de`, `en`), `theme` (`system`, `light`, `dark`),
-  `remoteContent` (`ask`, `always`), `notifications` (`true`, `false`).
+  `remoteContent` (`ask`, `always`), `notifications` (`true`, `false`),
+  `mailContentTheme` (`auto`, `light`, `dark`: mail content follows the
+  app's light or dark mode, or is shown light or dark regardless of it).
   Entries with a key a program does not know are kept untouched.
 - `own-key`: `{ kind, addresses, ... }`. For `kind: "pgp"`:
   `{ secretKey, publicKey }`, both ASCII-armoured, the secret key without
@@ -227,14 +237,16 @@ SQLite, one file in the data folder (`TABBYMAIL_DATA_DIR`). Tables:
   salt, auth hash, wrapped account key (password), wrapped account key
   (recovery), recovery proof hash, key generation, offline unlock public
   key, sharing public key, wrapped sharing private key, totp secret
-  (encrypted with the server secret key), totp enabled, sync revision,
+  (encrypted with the server secret key), totp enabled, second factor
+  setup required (set by a sign-in or reset with the recovery code while
+  the second factor was on, cleared when a new one is connected), sync
+  revision,
   seed open (set by a reset without the recovery code, cleared by the
   first accepted write)
 - `invitations`, `reset_tokens`, `address_changes`: token hash, account,
   expiry, used
-- `totp_recovery_codes`: account, code hash, used
-- `sessions`: token hash, account, last activity, signed in with a
-  second-factor recovery code (web sessions)
+- `sessions`: token hash, account, last activity, signed in with the
+  recovery code (web sessions)
 - `clients`: id, kind, name, sign-in method; one built-in row of kind
   `desktop` with sign-in method `password`. A registered webmailer becomes
   a further row with a sign-in method of its own.
@@ -293,8 +305,14 @@ Sign-in and session (web)
 
 - `POST /auth/prelogin` `{ username }` → `{ kdf }` (a stable fake answer
   for unknown names)
-- `POST /auth/login` `{ username, authKey, totp?, totpRecoveryCode? }` →
-  session; `401 second_factor_required` if missing
+- `POST /auth/login` `{ username, authKey, totp?, recoveryProof? }` →
+  session; `401 second_factor_required` if the second factor is on and
+  neither is given. With `recoveryProof` the old second factor ends at once
+  (secret dropped, setup required set) and the session is a recovery
+  session: until it has stored a new recovery code (`PUT /me/recovery-code`)
+  and connected a new second factor (`/me/totp/*`), every other route
+  answers `403 second_factor_setup_required`. The old recovery code stays
+  valid until the new one is stored.
 - `POST /auth/logout`
 
 Account setup and recovery (no session)
@@ -305,10 +323,10 @@ Account setup and recovery (no session)
   sharingPublicKey, wrappedSharingPrivateKey, language }`
 - `POST /password-reset/request` `{ username }` (always `204`)
 - `GET /password-reset/:token` → `{ username, secondFactorRequired }`
-- `POST /password-reset/:token/recovery-key` `{ recoveryProof, totp?,
-  totpRecoveryCode? }` → `{ wrappedAccountKeyRecovery }`
-- `POST /password-reset/:token/complete` `{ mode: "keep" | "empty", totp?,
-  totpRecoveryCode?, recoveryProof? (keep), kdf, authKey,
+- `POST /password-reset/:token/recovery-key` `{ recoveryProof }` →
+  `{ wrappedAccountKeyRecovery }`
+- `POST /password-reset/:token/complete` `{ mode: "keep" | "empty", totp?
+  (empty, when the second factor is on), recoveryProof? (keep), kdf, authKey,
   wrappedAccountKey, wrappedAccountKeyRecovery, newRecoveryProof,
   offlinePublicKey, sharingPublicKey?, wrappedSharingPrivateKey? }`
 - `POST /contact-address/confirm` `{ token }`
@@ -322,11 +340,10 @@ Own account (web session)
   recoveryProof }`
 - `POST /me/contact-address` `{ address }`
 - `POST /me/totp/start` → `{ secret, uri }`; `POST /me/totp/confirm`
-  `{ code }` → `{ recoveryCodes }`; `DELETE /me/totp` `{ authKey, code }`.
-  `start` is allowed while the second factor is off, and while it is on
-  only in a session that was signed in with one of its recovery codes
-  (`409 second_factor_active` otherwise); `confirm` then replaces the old
-  secret, issues 10 new recovery codes and makes the old ones invalid.
+  `{ code }` → `204`; `DELETE /me/totp` `{ authKey, code }`.
+  `start` is allowed while the second factor is off (`409
+  second_factor_active` otherwise); `confirm` switches it on and clears
+  setup required.
 - `GET /me/devices`; `POST /me/devices/:id/lock`
 
 Administration (web session of an administrator)
@@ -338,11 +355,15 @@ Administration (web session of an administrator)
 
 Programs
 
-- `POST /devices` `{ username, authKey, totp?, totpRecoveryCode?, kind,
+- `POST /devices` `{ username, authKey, totp?, kind,
   name, deviceKey }` → `{ deviceId, credential, keys }`; `400
   unknown_client_kind` for a kind without a `clients` row or with another
-  sign-in method than `password`. The app asks `POST /auth/prelogin` for
-  the KDF parameters first.
+  sign-in method than `password`; `401 second_factor_required` if the
+  second factor is on and no code is given, so the app asks for the code
+  in a second step; `403 second_factor_setup_required` while the account
+  has to connect a new second factor (the recovery code is accepted only
+  in the web interface). The app asks
+  `POST /auth/prelogin` for the KDF parameters first.
 - `GET /device/session` → `{ state, deviceKey, kdf, offlinePublicKey,
   keyGeneration, revision }`; `state` is `active` or `paused`. Every other
   case is an error, see the rules below.
@@ -400,8 +421,9 @@ Health (outside `/api/v1`)
   the first upload wins.
 - Second factor: TOTP as rfc6238 with SHA-1, 6 digits and a 30-second
   step, a 160-bit secret; the service accepts the current step and one
-  before and after, and each code only once. Its recovery codes are 10
-  codes of 10 characters Base32, each valid once, stored hashed.
+  before and after, and each code only once. There are no separate
+  recovery codes of the second factor: the account's recovery code replaces
+  it (see `/auth/login` and the reset).
 - A sign-in, a `resume` or a reset step with a wrong password, code or
   proof answers `401 invalid_credentials` without saying which part was
   wrong.
@@ -452,7 +474,10 @@ The engine parses the message and hands the interface the HTML part with
 inline images resolved to data. The interface cleans it with DOMPurify and
 shows it in an `iframe` with the `sandbox` attribute (no scripts, no same
 origin) under a content security policy that allows no network. "Load
-remote content" for one mail relaxes only image loading.
+remote content" for one mail relaxes only image loading. When the setting
+`mailContentTheme` (`auto` with the app in dark mode, or `dark`) asks for
+dark, the interface adapts the mail's colours to dark inside that frame;
+light shows it as sent.
 
 ## Signed and encrypted mail
 

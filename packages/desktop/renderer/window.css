@@ -1,0 +1,37 @@
+/* Layout of the placeholder app window. */
+.tm-window {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.tm-window-header {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--tm-space-3) var(--tm-space-6);
+  border-bottom: 1px solid var(--tm-color-border);
+  background: var(--tm-color-surface);
+}
+
+.tm-window-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tm-space-4);
+  width: 100%;
+  max-width: 640px;
+  padding: var(--tm-space-6);
+}
+
+.tm-window-form {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--tm-space-3);
+}
+
+.tm-window-form .tm-field {
+  flex: 1;
+}
+
+.tm-window-status p {
+  margin: 0 0 var(--tm-space-1);
+}

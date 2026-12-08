@@ -6,10 +6,9 @@ it is built.
 
 Form of this document: text rules in this file plus screen drafts. The
 drafts are real views built from the building blocks with sample data, in
-`packages/ui/drafts/`, shown in a browser. The user approves them in phase
-02; what they settle is written into the sections marked "open" below.
-Until then nothing marked "open" is decided, and no phase builds a look of
-its own; the page and the window of phase 01 are unstyled placeholders.
+`packages/ui/drafts/`, shown in a browser. The user approved them in phase
+02 (manual check APP-04); they are the reference for every view built
+later.
 
 ## Foundation
 
@@ -28,15 +27,16 @@ its own; the page and the window of phase 01 are unstyled placeholders.
 - Roles: background, surface, text, muted text, accent, selection, error,
   warning, success, border. Neutral tones are warm greys.
 - Accent colour: blue (decided by the user); `#1d5fd1` on light, `#7daaf5`
-  on dark as in the approved first draft. The other exact values: open,
-  decided with the drafts.
+  on dark as in the approved first draft. The other exact values (warm greys
+  and signal colours for light and dark) are those of
+  `packages/ui/src/styles/tokens.css`, approved with the drafts.
 
 ## Typography
 
 - Typeface: the font of the operating system (`system-ui`); no font is
   shipped (decided by the user).
-- Sizes of body text, headings and small print: open, decided with the
-  drafts.
+- Sizes: body text 14 px, small print 12 px, headings 16 and 20 px
+  (approved with the drafts).
 
 ## Spacing and grid
 
@@ -44,30 +44,32 @@ its own; the page and the window of phase 01 are unstyled placeholders.
   subject, start of the text) and generous spacing. There is no compact
   setting in the first version; it may follow later (decided by the
   user).
-- Base unit and minimum window size: open, decided with the drafts.
+- Spacing in steps of a 4 px base unit; the app window is at least
+  960 × 600 (approved with the drafts).
 
 ## Building blocks
 
 Every building block is built once in `packages/ui/blocks` and reused in
-the app and in the web interface. Which blocks exist is settled; their look
-is open until the drafts.
+the app and in the web interface. Which blocks exist and their look are
+settled by the approved drafts (sheet "Building blocks").
 
 - Button: primary, secondary, destructive, icon only; states default,
   hover, focus, disabled, busy
 - Text field, password field (with show and hide), select, checkbox,
-  switch
+  switch, also with an icon for each state inside the switch (sun and
+  moon for light and dark)
 - Dialog and confirmation dialog; a destructive confirmation names what is
   lost
 - Notice: information, warning, error, success; inline and as a banner
 - List row, tree row, toolbar, menu, tab, badge
-- Code display for recovery codes: groups of four characters, with copy
+- Code display for the recovery code: groups of four characters, with copy
   and print
 - Empty state, busy indicator
 
 ## Views
 
-The names are binding; the user guide uses them. Layout of each view is
-open until the drafts.
+The names are binding; the user guide uses them. The layout of each view is
+the one of its approved draft.
 
 App
 
@@ -76,13 +78,24 @@ fills the window to the edge without a frame of its own (decided by the
 user).
 
 - Sign-in: a small, narrow window of its own that holds only the form:
-  address of the service, user name, password, second factor, and the
-  button; the main window opens after sign-in (decided by the user)
+  address of the Tabbymail server (no description under the field), user
+  name, password and the button; the window grows in height with what it
+  shows (an error, the second step). After "Sign in" the code of the
+  second factor is asked for in a second step, only when the second
+  factor is on; "No access to the authenticator app?" says to sign in to
+  the web interface with the recovery code; the main window opens after
+  sign-in (decided by the user)
 - Unlock: Tabbymail password for an offline start, "Sign out from this
   computer"
 - Paused: asks for the new password after a reset without recovery code
 - Mail: three columns: folder pane on the left, message list in the
-  middle, reading pane on the right (decided by the user)
+  middle, reading pane on the right (decided by the user). The content of
+  a mail follows the app's light or dark mode, adapted to dark in the dark
+  mode; a dedicated light/dark switch in the reading pane, shown in both
+  modes, shows the mail content light or dark regardless of the app's
+  mode. The choice holds for all mails until changed and is kept as a
+  setting; Settings offers "like the app", light and dark (decided by the
+  user)
 - Compose: recipients, subject, editor, attachments, signature, signing
   and encryption state
 - Search results
@@ -97,7 +110,12 @@ user).
 Web interface
 
 - Account setup (from an invitation), with the recovery code
-- Sign-in
+- Sign-in: user name and password first; the code of the second factor
+  in a second step after "Sign in", only when the second factor is on,
+  with "No access to the authenticator app? Use the recovery code" as the
+  alternative; after a sign-in with the recovery code a new recovery code
+  is shown and a new second factor is connected before anything else
+  (decided by the user)
 - My account: password, contact address, second factor, recovery code,
   language switch
 - Confirm contact address (from the link sent to the new address)
@@ -118,9 +136,11 @@ Web interface
   (Ctrl or Cmd with N new mail, R reply, Shift+R reply to all, L forward,
   F search, Enter to send with Ctrl or Cmd, Delete to delete); they cannot
   be changed and there are no single-key shortcuts (decided by the user).
-  The full list is fixed with the drafts.
+  Ctrl or Cmd with comma opens the settings; the full list is the
+  approved sheet "Keyboard shortcuts" of the drafts.
 - HTML mail is shown in its own frame and never changes the look of the
-  app.
+  app; only its own colours follow the light or dark choice of the
+  reading pane.
 
 ## Language of the interface
 
@@ -129,4 +149,8 @@ Web interface
   "du" (decided by the user).
 - Short, plain sentences; no technical terms where an everyday word
   exists. The same thing has the same name everywhere ("device", "mailbox",
-  "recovery code").
+  "recovery code"). The central service is called "Tabbymail server"
+  ("Tabbymail Server" in German) everywhere in the interface and the user
+  documentation (decided by the user). There is one "recovery code"
+  ("Wiederherstellungscode") per account; it also replaces a lost second
+  factor (decided by the user).

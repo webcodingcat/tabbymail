@@ -1,0 +1,52 @@
+/* Layout of the Sign-in, Unlock and Paused drafts. */
+
+.access-sign-in {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tm-space-4);
+  padding: var(--tm-space-8) var(--tm-space-6);
+}
+
+.access-help {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tm-space-1);
+}
+
+.access-help-title {
+  margin: 0;
+  font-size: var(--tm-text-body);
+}
+
+.access-sign-in > .tm-button,
+.access-panel > .tm-button {
+  align-self: stretch;
+}
+
+.access-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--tm-space-6);
+  padding: var(--tm-space-8);
+  overflow: auto;
+}
+
+.access-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tm-space-4);
+  width: 100%;
+  max-width: 400px;
+}
+
+.access-title {
+  margin: 0;
+  font-size: var(--tm-text-title);
+}
+
+.access-text {
+  margin: 0;
+  color: var(--tm-color-muted);
+}

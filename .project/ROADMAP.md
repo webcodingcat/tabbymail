@@ -11,20 +11,7 @@
 ## Milestone 1: first version (central service and desktop app)
 
 - [x] 01 Walking skeleton (APP-01, OPS-02)
-- [ ] 02 Screen drafts and building blocks. Requirements: ACC-10, APP-02,
-      APP-04. Depends on: 01.
-      Success criteria:
-      1. The user sees a draft of every view listed under "Views" in
-         UI-SPEC.md, with sample data, in German and English.
-      2. The user has approved everything UI-SPEC.md marks as open:
-         colours, light and dark mode, typography, spacing and density,
-         minimum window size, the layout of each view, keyboard shortcuts
-         and the form of address in German; UI-SPEC.md holds the results
-         with nothing left open.
-      3. The building blocks of UI-SPEC.md exist once and both interfaces
-         use them.
-      4. Both interfaces switch between German and English.
-      Stops for: manual check.
+- [x] 02 Screen drafts and building blocks (ACC-10, APP-02, APP-04)
 - [ ] 03 Accounts and administration. Requirements: ACC-01, ACC-02,
       ACC-03, ACC-04, ACC-05, ACC-06, ACC-07, ACC-09, ACC-11, CLI-01,
       CLI-02, AUTH-01, AUTH-06, AUTH-07, AUTH-08, REC-01, NOTE-01,
@@ -53,7 +40,8 @@
       Depends on: 04.
       Success criteria:
       1. A user switches on the second factor and needs it to sign in; a
-         user who lost it gets back in with one of its recovery codes.
+         user who lost it gets back in with the recovery code and connects
+         a new one.
       2. A user changes the password and signs in with the new one; the
          synced entries are still readable.
       3. A user who forgot the password gets a reset link; with the

@@ -1,8 +1,8 @@
 # Tabbymail
 
-Tabbymail is a self-hosted, open-source mail system: a central service keeps
+Tabbymail is a self-hosted, open-source mail system: a central Tabbymail server keeps
 accounts, devices and end-to-end encrypted sync data, and a desktop app for
-Windows, Linux and macOS reads and writes mail. The service never sees a
+Windows, Linux and macOS reads and writes mail. The Tabbymail server never sees a
 password, a key or a mail.
 
 The project is in development; nothing is released yet. What exists so
@@ -11,7 +11,13 @@ far is a walking skeleton:
 - the service program `tabbymail serve`, with its database, a health
   request and a placeholder web page that derives keys from a password;
 - a desktop app with a placeholder window that asks the mail engine to
-  check a service address, and its installers for Windows, Linux and macOS.
+  check the Tabbymail server at an address, and its installers for
+  Windows, Linux and macOS;
+- the shared building blocks of the interface (buttons, fields, dialogs,
+  lists and more) in light and dark, with all texts in German and English;
+- screen drafts: every planned view of the app and the web interface,
+  filled with invented sample data, to look at in a browser. They show and
+  send nothing and are not part of the app or the service.
 
 ## Guides
 
@@ -53,6 +59,7 @@ cp .env.example .env   # only needed for the manual checks with a real SMTP serv
 | `pnpm format`   | Formats all files with Prettier                      |
 | `pnpm test`     | Fast tests (Vitest)                                  |
 | `pnpm test:e2e` | End-to-end tests with a real browser and app windows |
+| `pnpm drafts`   | Opens the screen drafts in the browser               |
 
 Run the fast tests of one package with `pnpm exec vitest run packages/<name>`
 and select end-to-end tests by name with `pnpm test:e2e --grep <regexp>`.
@@ -77,14 +84,35 @@ Electron binary):
 pnpm --filter @tabbymail/desktop start
 ```
 
-Enter the service address in **Service address** and press **Check**; the
-window shows the engine version and the service's health answer.
+Enter the Tabbymail server's address in **Tabbymail server** and press **Check**;
+the window shows the engine version and the Tabbymail server's health
+answer, for example `Tabbymail server: ok, database: ok`.
+
+The app window and the web page speak German when the system (app) or the
+browser (web) is set to German, and English otherwise. The **Language**
+field (**Sprache** in German) switches between "Deutsch" and "English"; the choice is remembered on
+this computer or in this browser and no longer follows the system.
 
 Build the installer of your system into `packages/desktop/release/`:
 
 ```sh
 pnpm --filter @tabbymail/desktop dist
 ```
+
+## Screen drafts
+
+```sh
+pnpm drafts
+```
+
+Vite serves the drafts, prints their local address and opens it in the
+browser. A bar at the top, which is not part
+of the product, picks the view and its state (for example empty, busy or
+error), the language, light or dark, the window size for app views
+(the minimum of 960 × 600 or large) and the page width for web views
+(phone or desktop). Two extra sheets show every building block in all its
+variants and the keyboard shortcuts. The address keeps the selection, for
+example `#app-mail/empty`. Stop the server with Ctrl+C.
 
 ## Structure
 

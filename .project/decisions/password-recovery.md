@@ -44,10 +44,14 @@ Recovery code, plus a safe rescue through a device that is still signed in
 
 ### Second factor
 
-- If the second factor is switched on, the reset link always requires it,
-  also for the empty restart. A recovery code of the second factor counts as
-  a replacement.
-- A user who lost the password, the second factor and its recovery codes
+- If the second factor is switched on, the reset link requires it for the
+  empty restart. A reset with the recovery code needs no code of the second
+  factor; the second factor then has to be connected anew (changed later
+  by the user: the recovery code of the account also replaces a lost
+  second factor, and there are no separate recovery codes of the second
+  factor any more; see DECISIONS.md "One recovery code for data and second
+  factor").
+- A user who lost the password, the second factor and the recovery code
   cannot reset: the administrator deletes the account and invites the user
   again.
 
@@ -116,5 +120,5 @@ Recovery code, plus a safe rescue through a device that is still signed in
 ## Not decided
 
 - Whether a signed-in device may still rescue its data when the user lost
-  the password, the second factor and its recovery codes, and the
+  the password, the second factor and the recovery code, and the
   administrator deletes and re-invites the account. As decided, it does not.

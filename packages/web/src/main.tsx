@@ -1,6 +1,11 @@
+import "@tabbymail/ui/styles.css";
+import "./page.css";
+import { Button, LanguageSelect, PasswordField } from "@tabbymail/ui/blocks";
+import { I18nRoot, useI18n } from "@tabbymail/ui/i18n";
 import { StrictMode, useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
 import type { KdfRequest, KdfResult } from "./kdf.js";
+import { createWebTranslator } from "./language.js";
 
 // Placeholder page: derives the keys of a password in a worker, so the page
 // stays usable while Argon2id runs.
@@ -23,6 +28,7 @@ function deriveInWorker(password: string): Promise<KdfResult> {
 }
 
 function KeyDerivationPage() {
+  const { t } = useI18n("web");
   const [password, setPassword] = useState("");
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<KdfResult | null>(null);
@@ -36,38 +42,43 @@ function KeyDerivationPage() {
   }
 
   return (
-    <main>
-      <h1>Tabbymail</h1>
-      <form onSubmit={(event) => void onSubmit(event)}>
-        <label>
-          Password{" "}
-          <input
-            type="password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-          />
-        </label>{" "}
-        <button type="submit" disabled={running}>
-          Derive keys
-        </button>
+    <main className="page">
+      <h1>{t("page.title")}</h1>
+      <form className="page-form" onSubmit={(event) => void onSubmit(event)}>
+        <PasswordField
+          label={t("page.password")}
+          value={password}
+          onChange={setPassword}
+        />
+        <Button variant="primary" type="submit" isPending={running}>
+          {t("page.deriveKeys")}
+        </Button>
       </form>
-      <p role="status">
+      <p className="page-status" role="status">
         {running
-          ? "Deriving keys..."
+          ? t("page.deriving")
           : result === null
             ? ""
             : result.ok
-              ? `Derived in ${result.milliseconds} ms, authentication key starts with ${result.authKeyPrefix}`
-              : `Derivation failed: ${result.message}`}
+              ? t("page.derived", {
+                  milliseconds: result.milliseconds,
+                  prefix: result.authKeyPrefix,
+                })
+              : t("page.failed", { message: result.message })}
       </p>
+      <LanguageSelect />
     </main>
   );
 }
+
+const translator = createWebTranslator(navigator.language, localStorage);
 
 const root = document.getElementById("root");
 if (root === null) throw new Error("Element #root is missing");
 createRoot(root).render(
   <StrictMode>
-    <KeyDerivationPage />
+    <I18nRoot translator={translator}>
+      <KeyDerivationPage />
+    </I18nRoot>
   </StrictMode>,
 );

@@ -4,6 +4,8 @@ import type {
   EngineResponse,
 } from "@tabbymail/engine-api";
 import { App } from "@tabbymail/ui";
+import "@tabbymail/ui/styles.css";
+import "./window.css";
 import { StrictMode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 

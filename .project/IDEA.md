@@ -80,7 +80,8 @@ contacts are not part of it.
   password requires it.
 - A user who forgot the password can have a reset mail sent to their
   contact address; it contains a link to set a new password. With
-  the second factor switched on, the link always requires it.
+  the second factor switched on, the link requires it, unless the user
+  gives the recovery code.
 - At account setup the user gets a recovery code once, to keep; neither the
   service nor the administrator can read it. Reset link plus recovery code:
   all synced data stays and all devices keep working. The code is valid
@@ -91,11 +92,15 @@ contacts are not part of it.
   its state again only after the user typed the new password on it, never by
   itself. The link alone never releases data. Details:
   `decisions/password-recovery.md`.
-- A user who lost the second factor can reset it with recovery codes and
-  connect a new one. Whoever lost password, second factor and its recovery
-  codes cannot reset; the administrator deletes the account and invites
-  again, and a device cannot carry its data over into the new account. The
-  recovery codes of the second factor are issued when it is switched on.
+- There is one recovery code per account, for both cases: it keeps the
+  data at a password reset and replaces a lost second factor. A user who
+  lost the second factor signs in to the web interface with the password
+  and the recovery code, gets a new recovery code and connects a new second
+  factor before anything else; a reset with the recovery code also asks for
+  a new second factor. Whoever lost the password, the second factor and the
+  recovery code cannot reset; the administrator deletes the account and
+  invites again, and a device cannot carry its data over into the new
+  account (decided by the user).
 - A device takes over a changed password by itself the next time it reaches
   the service; until then it still opens offline with the old password.
 

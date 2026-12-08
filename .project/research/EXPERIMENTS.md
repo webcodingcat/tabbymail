@@ -436,3 +436,95 @@ workers do not race. The exclusion of other platforms' prebuilds from E4
 still applies. macOS (dmg: `hdiutil attach -nobrowse -readonly`, copy the
 `.app`, launch `Contents/MacOS/<name>`; expect no quarantine flag and an
 ad-hoc signature) is the first macOS CI run of phase 01.
+
+## E13 react-aria-components works in the app window under its CSP
+
+- Result: confirmed, with one blocked inline `<style>` that a hash allows
+- Checked on: 2026-12-08, Windows 11, with Electron 45.6.1, Node 24.23.0,
+  react-aria-components 1.23.0 (react-aria 3.54.0), React 19.3.1,
+  Vite 8.4.1, @vitejs/plugin-react 6.3.1
+- By: experiment
+- Status: valid
+
+How it was checked: a Vite-built renderer (CSS as a `<link>`, no inline
+`<style>`) with Dialog/Modal, Select, Menu and `VisuallyHidden`, served
+from an `app://` handler and CSP copied from `packages/desktop/src/main.ts`
+in a sandboxed, context-isolated window; driven by real input events
+(`webContents.sendInputEvent`); a probe in the page recorded
+`securitypolicyviolation` events, added `<style>` elements and
+style-attribute mutations.
+
+Observed: dialog, select popover (positioned under the trigger,
+`--trigger-width` usable in CSS), menu keyboard actions, visually hidden
+elements and scroll lock all work under `default-src 'self'; object-src
+'none'; base-uri 'none'`; 124 style-attribute mutations from script
+caused no violation (CSSOM is not covered by the CSP). Exactly one
+violation: on the first mount of a pressable element react-aria injects
+`<style id="react-aria-pressable-style">` (`touch-action: pan-x pan-y
+pinch-zoom` on `[data-react-aria-pressable]`; `usePress`, skipped only
+when `NODE_ENV === 'test'`, no option to turn off); nothing behaves
+differently with mouse or keyboard. With
+`style-src 'self' 'sha256-38RhXrc7EdReTKsOm23ZPOCUgniTUUcjky8QOOrQx6o='`
+there are no violations and no console errors. The hash is reproduced by:
+
+```sh
+node -e "console.log(require('crypto').createHash('sha256').update('@layer {\n  [data-react-aria-pressable] {\n    touch-action: pan-x pan-y pinch-zoom;\n  }\n}').digest('base64'))"
+```
+
+Consequence: add that `style-src` with the hash to the app's CSP (and to
+the web client's if it is as strict); never `'unsafe-inline'`. Re-check the
+hash after every react-aria upgrade (the console prints the new one).
+Popovers and the modal overlay render first with inline `opacity: 0` while
+they measure: a test waits until that is gone before clicking an option.
+`executeJavaScript` from main is not subject to the page CSP, so a
+violation probe listens inside the page or on `console-message`. The Vite
+dev server injects `<style>` that this CSP blocks; the finding holds for
+the built bundle. Linux and macOS not tried.
+
+## E14 The app window's language, localStorage, clipboard and print
+
+- Result: confirmed on Windows; `--lang` on macOS and Linux not tried
+- Checked on: 2026-12-08, Windows 11 (system language de-DE), with
+  Electron 45.6.1, Node 24.23.0, @playwright/test 1.65 (`_electron`)
+- By: experiment
+- Status: valid
+
+How it was checked: a minimal copy of the desktop main process
+(`userData` and `sessionData` set to a custom folder before ready,
+privileged `app` scheme, same CSP, sandboxed context-isolated window, empty
+preload, no permission handlers), launched by Playwright with and without
+`--lang`, restarted on the same and another data folder, hard-killed at
+several delays, and driven by clicks on a copy and a print button.
+
+Observed:
+
+| Launch | `app.getLocale()` | `getPreferredSystemLanguages()` | `navigator.language` | `navigator.languages` |
+|---|---|---|---|---|
+| plain | `de` | `["de-DE"]` | `de` | `["de","de-DE"]` |
+| `--lang=en-US` or `--lang=en` | `en-US` | `["de-DE"]` | `en-US` | `["en-US","de-DE"]` |
+| `appendSwitch("lang","en-US")` before ready | `en-US` | `["de-DE"]` | `en-US` | `["en-US","de-DE"]` |
+| `LANG`/`LC_ALL=en_US.UTF-8` | `de` | `["de-DE"]` | `de` | `["de","de-DE"]` |
+
+`Intl`'s default follows `navigator.language`; `getLocale()` before ready
+is `""`. localStorage persists across a normal restart on the same data
+folder and is empty on another folder; a hard kill within about 3 s of
+`setItem` loses the value (12 s later it survived), `flushStorageData()`
+or a normal quit always keeps it. `navigator.clipboard.writeText` after a
+click resolves and main's `clipboard.readText()` returns the text, with no
+permission handler (Electron grants by default). `window.print()` fires
+`beforeprint` and opens the Windows 11 system print dialog (owned by
+explorer.exe), blocking the renderer until it closes; Playwright cannot
+close it and a click that triggers it hangs.
+
+Consequence: the renderer takes the interface language from the primary
+subtag of `navigator.language`, falling back to English; never from
+`getPreferredSystemLanguages()` and never by searching
+`navigator.languages`. End-to-end tests launch the app with
+`--lang=en-US` (on Linux also `LC_ALL=en_US.UTF-8`; on macOS `-AppleLanguages
+"(en-US)"` may be needed, untested; CI runners are English anyway).
+localStorage is fine for preferences; tests that restart the app close it
+normally, never kill it. A future permission handler must allow
+`clipboard-sanitized-write`. Printing is tested by stubbing
+`window.print` in the page and asserting the call, or the print
+stylesheet with `emulateMedia({ media: 'print' })`; never by opening the
+real dialog.

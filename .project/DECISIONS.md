@@ -27,6 +27,250 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-08 App window status names the Tabbymail server
+
+- Type: decision
+- Phase: phase 02
+- What: The app window's check result reads "Tabbymail server: ok, database: ok" instead of "Service: ...", and APP_01 expects that text.
+- Why: UI-SPEC names the server "Tabbymail server" everywhere in the interface.
+- Cost of change: low
+
+## 2026-12-08 Sign-in window takes the height of its content
+
+- Type: decision
+- Phase: phase 02
+- What: The app sign-in window keeps its 380 px width and grows in height with what it shows (error, second step) instead of a fixed 560 px.
+- Why: UI-SPEC says the sign-in window grows with its content.
+- Cost of change: low
+
+## 2026-12-08 Second step of the sign-in drafts
+
+- Type: decision
+- Phase: phase 02
+- What: The app sign-in draft gets the states second-factor and second-factor-error, where "No access to the authenticator app?" only points to the web interface; the web drafts get new-recovery-code and connect-second-factor, and Forgot password drops its two recovery states.
+- Why: Follows the two-step sign-in and the single recovery code; the app has no recovery code field.
+- Cost of change: low
+
+## 2026-12-08 Operations guide keeps "the service" for tabbymail serve
+
+- Type: decision
+- Phase: phase 02
+- What: docs/operations keeps calling the program `tabbymail serve` "the service"; README and developer docs call the field and server "Tabbymail server".
+- Why: The renaming concerns the interface and user documentation, not the operator's view of the program.
+- Cost of change: low
+
+## 2026-12-08 Text contract for tests
+
+- Type: decision
+- Phase: phase 02
+- What: `blocks:languageSelect.label` is "Language"/"Sprache", `app:window.serviceAddress` is "Tabbymail server"/"Tabbymail Server" and `app:window.check` "Check"/"Prüfen", `web:page.deriveKeys` is "Derive keys"/"Schlüssel ableiten".
+- Why: Tests find these texts without reading code; the field follows the user's naming of the server.
+- Cost of change: low
+- Replaces: 2026-12-08 Text contract for tests
+
+## 2026-12-08 One recovery code for data and second factor
+
+- Type: change
+- Phase: phase 02
+- What: Each account has one recovery code, which keeps the data at a reset and replaces a lost second factor; there are no separate recovery codes of the second factor.
+- Why: Two codes with one name confused the user at the manual check of phase 02, and one sheet of paper is simpler for the target group.
+- Cost of change: high
+- Replaces: 2026-12-08 Second factor recovery codes are called backup codes
+
+## 2026-12-08 Reset with the recovery code replaces the second factor
+
+- Type: change
+- Phase: phase 02
+- What: With the second factor on, a reset with the recovery code needs no code of the second factor and leaves the account to connect a new one; the empty restart without the recovery code still requires the code of the second factor.
+- Why: Decided by the user; the recovery code stands for "everything lost but this sheet", and the empty restart must not let someone with access to the mailbox pause the devices.
+- Cost of change: high
+
+## 2026-12-08 Sign-in with the recovery code only in the web interface
+
+- Type: change
+- Phase: phase 02
+- What: Only the web interface accepts the recovery code instead of the second factor's code; the session first stores a new recovery code and connects a new second factor, the old code stays valid until the new one is stored, and no device can sign in until the new second factor is connected.
+- Why: Decided by the user; renewing the code and connecting a second factor are functions of My account.
+- Cost of change: high
+
+## 2026-12-08 Second factor: TOTP parameters
+
+- Type: decision
+- Phase: spec
+- What: TOTP with SHA-1, 6 digits, 30-second step and a 160-bit secret; the service accepts one step before and after and each code once; a new second factor is connected only while none is on, after switching it off or after a sign-in or reset with the recovery code.
+- Why: These are the only parameters every authenticator app reads; the replacement path is what AUTH-04 promises.
+- Cost of change: high
+- Replaces: 2026-12-08 Second factor: TOTP parameters and replacement
+
+## 2026-12-08 The central service is called Tabbymail server in the interface
+
+- Type: change
+- Phase: phase 02
+- What: The interface and the user documentation call the central service "Tabbymail server" ("Tabbymail Server"); the sign-in field has no description.
+- Why: Asked for by the user at the manual check of phase 02.
+- Cost of change: low
+
+## 2026-12-08 Second factor asked in a second sign-in step
+
+- Type: change
+- Phase: phase 02
+- What: App and web sign-in ask for user name and password first and for the second factor's code in a second step, only when it is on; `POST /devices` answers `401 second_factor_required` like `/auth/login`.
+- Why: Asked for by the user at the manual check of phase 02.
+- Cost of change: low
+
+## 2026-12-08 Light/dark switch for the mail content
+
+- Type: change
+- Phase: phase 02
+- What: The content of a mail follows the app's light or dark mode, adapted to dark in dark mode, and a dedicated light/dark switch in the reading pane, shown in both modes, overrides it for all mails; the choice is the synced setting `mailContentTheme` (`auto`, `light`, `dark`).
+- Why: Decided by the user at the second manual check of phase 02: a light/dark switch is clearer than "Show original".
+- Cost of change: low
+- Replaces: 2026-12-08 Mail content follows the dark mode with a switch to the original
+
+## 2026-12-08 App window opens at 1024 x 700
+
+- Type: decision
+- Phase: phase 02
+- What: The app window opens at 1024 x 700 pixels and cannot be made smaller than 960 x 600.
+- Why: The proposed minimum width of 960 is larger than the former default of 900.
+- Cost of change: low
+
+## 2026-12-08 Draft texts live beside the draft modules
+
+- Type: decision
+- Phase: phase 02
+- What: Draft view texts sit in `drafts/views/<group>.texts.ts` (English and German, German typed against the English shape); product resources in `@tabbymail/ui/i18n` hold only blocks, the app window and the web page.
+- Why: View drafts can be built in parallel; a later phase moves a view's texts into the product resources when it builds the view.
+- Cost of change: low
+
+## 2026-12-08 Drafts registry uses import.meta.glob
+
+- Type: decision
+- Phase: phase 02
+- What: The drafts page collects its view modules with Vite's `import.meta.glob`.
+- Why: No shared list for parallel plans to edit; drafts are never compiled into `dist`.
+- Cost of change: low
+
+## 2026-12-08 Layout CSS sits beside what it lays out
+
+- Type: decision
+- Phase: phase 02
+- What: `@tabbymail/ui/styles.css` holds only tokens and block styles (one `@import` per block group); layout CSS lives beside the drafts, in `packages/desktop/renderer/window.css` and in `packages/web/src/page.css`.
+- Why: One global stylesheet without CSS imports in `ui/src`, and parallel plans edit no shared file.
+- Cost of change: low
+
+## 2026-12-08 App keeps its interface and creates its translator
+
+- Type: decision
+- Phase: phase 02
+- What: `<App engine={EngineConnection} />` keeps its signature and creates its translator from `navigator.language` and localStorage; the web page gets a small `createWebTranslator`.
+- Why: The interface in ARCHITECTURE.md stays unchanged.
+- Cost of change: low
+
+## 2026-12-08 Language rule tested once in ui
+
+- Type: decision
+- Phase: phase 02
+- What: The language rule is tested with all its cases in ui; the web gets one wired-in case; no DOM or React in these tests.
+- Why: Shared behaviour is tested where it is implemented.
+- Cost of change: low
+
+## 2026-12-08 Building blocks built in three groups one after another
+
+- Type: decision
+- Phase: phase 02
+- What: The building blocks are built in three plans (controls, overlays and feedback, collections) that run in sequence.
+- Why: They share the blocks index, the stylesheet and the block resources.
+- Cost of change: low
+
+## 2026-12-08 Drafts give one proposal per open design point
+
+- Type: decision
+- Phase: phase 02
+- What: The screen drafts show one proposal for each open point of UI-SPEC.md; the user approves or names changes at the manual check and a feedback round applies them.
+- Why: Answer of the user at the start of phase 02; keeps the phase small, changes sit in one set of CSS variables.
+- Cost of change: low
+
+## 2026-12-08 Screen drafts open as a browser page with a switch bar
+
+- Type: assumption
+- Phase: phase 02
+- What: `pnpm drafts` opens the drafts in the browser with a bar (not part of the product) for view, language, light/dark and window size; one extra page shows every building block in all states.
+- Why: Simplest way to look at every view in both languages and themes without building the views' functions.
+- Cost of change: low
+
+## 2026-12-08 Drafts show every view with sample data and its states
+
+- Type: assumption
+- Phase: phase 02
+- What: Every view of UI-SPEC.md has a draft with invented sample data and, where it has them, empty, busy and error states; drafts send and save nothing but the blocks behave as in the product.
+- Why: The success criterion asks for every view; behaving blocks let the user judge the feel.
+- Cost of change: low
+
+## 2026-12-08 Proposed design values for phase 02
+
+- Type: assumption
+- Phase: phase 02
+- What: Warm greys and signal colours of the approved first draft, body 14 px, small 12 px, headings 16/20 px, spacing base 4 px, app window at least 960 × 600, shortcuts of UI-SPEC.md plus Ctrl/Cmd+, for settings.
+- Why: One concrete proposal per open point for the manual check.
+- Cost of change: low
+
+## 2026-12-08 Sign-in draft shows the narrow window alone
+
+- Type: assumption
+- Phase: phase 02
+- What: The sign-in draft shows the narrow sign-in window on its own on a plain background standing for the desktop.
+- Why: That is how the user meets it before the main window exists.
+- Cost of change: low
+
+## 2026-12-08 Web interface is a centred single column
+
+- Type: assumption
+- Phase: phase 02
+- What: The web interface drafts are a centred single column that also fits a phone screen.
+- Why: Mailed links such as the password reset are often opened on a phone.
+- Cost of change: low
+
+## 2026-12-08 Phase 01 window and page rebuilt from building blocks
+
+- Type: assumption
+- Phase: phase 02
+- What: The real app window and web page of phase 01 keep their function, are rebuilt from the building blocks, follow the system's light/dark mode and get a language choice; full Settings and My account come with their phases.
+- Why: Success criteria 3 and 4 need both interfaces on the blocks and switching languages now.
+- Cost of change: low
+
+## 2026-12-08 First interface language follows the system
+
+- Type: assumption
+- Phase: phase 02
+- What: The first language is German if the system language (app) or first browser language (web) is German, otherwise English.
+- Why: Matches what the user expects without asking.
+- Cost of change: low
+
+## 2026-12-08 Picked language is remembered locally for now
+
+- Type: assumption
+- Phase: phase 02
+- What: The language choice offers "Deutsch" and "English" in their own language; a picked one is remembered on this computer or browser and no longer follows the system, and later moves to the account (web) and the synced settings (app).
+- Why: Accounts and sync do not exist before phases 03 and 04.
+- Cost of change: low
+
+## 2026-12-08 Recovery code print shows only the code
+
+- Type: assumption
+- Phase: phase 02
+- What: Printing a recovery code prints only the code in groups of four under a short heading.
+- Why: Nothing else belongs on a sheet kept in a drawer.
+- Cost of change: low
+
+## 2026-12-08 Screen drafts stay in the repository, outside the product
+
+- Type: assumption
+- Phase: phase 02
+- What: The drafts are neither in the installer nor in the service and stay in the repository as the reference for later phases.
+- Why: Later phases build their views to match them.
+- Cost of change: low
+
 ## 2026-12-08 Key derivation parameters use the API's field names
 
 - Type: decision
@@ -167,7 +411,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: phase 01
-- What: The app window has a "Service address" field, a "Check" button and a status element; documents name variables as `TABBYMAIL_*` in backticks and views as `**<name>** view`.
+- What: The app window has a "Tabbymail server" field, a "Check" button and a status element; documents name variables as `TABBYMAIL_*` in backticks and views as `**<name>** view`.
 - Why: Tests and documentation checks find them without reading code.
 - Cost of change: low
 
@@ -369,16 +613,8 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: spec
-- What: The TOTP secret is stored encrypted (AES-256-GCM) with a server secret key: `TABBYMAIL_SECRET_KEY` if set, otherwise a file `secret.key` the service creates in its data folder at the first start. Its recovery codes are stored hashed.
+- What: The TOTP secret is stored encrypted (AES-256-GCM) with a server secret key: `TABBYMAIL_SECRET_KEY` if set, otherwise a file `secret.key` the service creates in its data folder at the first start.
 - Why: The service must read the secret to check codes. Creating the key itself keeps the installation to one step and a backup of the data folder complete; an operator who wants the key apart from the database sets the variable.
-- Cost of change: high
-
-## 2026-12-08 Second factor: TOTP parameters and replacement
-
-- Type: decision
-- Phase: spec
-- What: TOTP with SHA-1, 6 digits, 30-second step and a 160-bit secret; the service accepts one step before and after and each code once; 10 recovery codes, each valid once. A new second factor can be connected while one is on only in a session signed in with a recovery code; that replaces the secret and all recovery codes.
-- Why: These are the only parameters every authenticator app reads; the replacement path is what AUTH-04 promises.
 - Cost of change: high
 
 ## 2026-12-08 Public addresses and configuration names of the service

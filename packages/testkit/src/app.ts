@@ -176,10 +176,15 @@ export async function launchApp(
     if (value !== undefined) env[key] = value;
   }
   env["TABBYMAIL_APP_DATA_DIR"] = dataDir;
-  if (process.platform === "linux") env["APPIMAGE_EXTRACT_AND_RUN"] = "1";
+  if (process.platform === "linux") {
+    env["APPIMAGE_EXTRACT_AND_RUN"] = "1";
+    env["LC_ALL"] = "en_US.UTF-8";
+  }
 
   const electronApp = await electron.launch({
     executablePath: app.executablePath,
+    // English interface whatever the system language, for the English labels.
+    args: ["--lang=en-US"],
     env,
     timeout: LAUNCH_DEADLINE_MS,
   });
