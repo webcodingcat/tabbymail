@@ -91,7 +91,7 @@ function Section(props: { title: string; children: ReactNode }): ReactElement {
  */
 export function AdminPage(): ReactElement {
   const { t, language } = useI18n("web");
-  const { client, handleError } = useSession();
+  const { client, handleError, refresh } = useSession();
   const [accounts, setAccounts] = useState<AdminAccount[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -122,9 +122,16 @@ export function AdminPage(): ReactElement {
       setAccounts(await client.listAccounts());
       setLoadFailed(false);
     } catch (error) {
-      if (!handleError(error)) setLoadFailed(true);
+      if (handleError(error)) return;
+      if (codeOf(error) === "forbidden") {
+        // No longer an administrator (own right removed): reading the
+        // account again lets the router lead on to My account.
+        await refresh().catch(handleError);
+        return;
+      }
+      setLoadFailed(true);
     }
-  }, [client, handleError]);
+  }, [client, handleError, refresh]);
 
   useEffect(() => {
     void load();
@@ -176,8 +183,6 @@ export function AdminPage(): ReactElement {
         language,
       });
       setInvited({ ...result, address: contactAddress });
-      setUsername("");
-      setAddress("");
       await load();
     } catch (error) {
       if (!handleError(error)) {
@@ -290,7 +295,10 @@ export function AdminPage(): ReactElement {
           <TextField
             label={t("account.admin.userName")}
             value={username}
-            onChange={setUsername}
+            onChange={(value) => {
+              setUsername(value);
+              setInvited(null);
+            }}
             isRequired
             isDisabled={inviting}
           />
@@ -298,13 +306,13 @@ export function AdminPage(): ReactElement {
             label={t("account.admin.address")}
             type="email"
             value={address}
-            onChange={setAddress}
+            onChange={(value) => {
+              setAddress(value);
+              setInvited(null);
+            }}
             isRequired
             isDisabled={inviting}
           />
-          <Button variant="primary" type="submit" isPending={inviting}>
-            {t("account.admin.send")}
-          </Button>
           {invited !== null ? (
             <div className="web-admin-link">
               <TextField label={t("account.admin.link")} value={invited.link} />
@@ -319,7 +327,11 @@ export function AdminPage(): ReactElement {
                 {copied ? t("account.admin.copied") : t("account.admin.copy")}
               </Button>
             </div>
-          ) : null}
+          ) : (
+            <Button variant="primary" type="submit" isPending={inviting}>
+              {t("account.admin.send")}
+            </Button>
+          )}
         </form>
       </Section>
       <Section title={t("account.admin.accounts")}>
