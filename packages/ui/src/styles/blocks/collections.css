@@ -104,9 +104,6 @@
   gap: var(--tm-space-1);
   padding: var(--tm-space-2);
 }
-.tm-toolbar[data-orientation="vertical"] {
-  flex-direction: column;
-}
 
 /* Menu */
 .tm-menu-popover {
@@ -132,9 +129,6 @@
 }
 .tm-menu-item[data-variant="destructive"] {
   color: var(--tm-color-error);
-}
-.tm-menu-item[data-disabled] {
-  opacity: 0.5;
 }
 
 /* Tabs */
@@ -168,9 +162,6 @@
   outline: var(--tm-focus-ring);
   outline-offset: -2px;
   border-radius: 4px;
-}
-.tm-tab[data-disabled] {
-  opacity: 0.5;
 }
 .tm-tab-panel {
   outline: none;
