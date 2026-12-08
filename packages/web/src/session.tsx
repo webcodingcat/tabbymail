@@ -26,16 +26,31 @@ export interface Session {
   refresh(): Promise<void>;
   signOut(): Promise<void>;
   /**
-   * Handles a `not_signed_in` answer: forgets the account and opens
-   * sign-in with the notice. Returns false for every other error.
+   * Handles a `not_signed_in` answer (forgets the account and opens
+   * sign-in with the notice) and a `second_factor_setup_required` answer
+   * (reads the account again, which leads to the open steps). Returns
+   * false for every other error.
    */
   handleError(error: unknown): boolean;
+  /**
+   * The password of a sign-in with the recovery code, kept in memory only
+   * until the new recovery code is stored (it wraps the account key anew).
+   */
+  recoveryPassword(): string | null;
+  setRecoveryPassword(password: string | null): void;
 }
 
 const SessionContext = createContext<Session | null>(null);
 
 function isNotSignedIn(error: unknown): boolean {
   return error instanceof ServiceError && error.code === "not_signed_in";
+}
+
+function isSetupRequired(error: unknown): boolean {
+  return (
+    error instanceof ServiceError &&
+    error.code === "second_factor_setup_required"
+  );
 }
 
 export function SessionProvider(props: {
@@ -52,6 +67,7 @@ export function SessionProvider(props: {
   const [me, setMe] = useState<MeResponse | null>(null);
   const [notice, setNotice] = useState<"sessionEnded" | null>(null);
   const signedIn = useRef(false);
+  const heldPassword = useRef<string | null>(null);
   useEffect(() => {
     signedIn.current = me !== null;
   }, [me]);
@@ -76,13 +92,17 @@ export function SessionProvider(props: {
 
   const handleError = useCallback(
     (error: unknown): boolean => {
+      if (isSetupRequired(error)) {
+        client.me().then(setMe, () => undefined);
+        return true;
+      }
       if (!isNotSignedIn(error)) return false;
       setMe(null);
       setNotice("sessionEnded");
       navigate("/login", { replace: true });
       return true;
     },
-    [navigate],
+    [client, navigate],
   );
 
   // The language switch also changes the account's language (later mail).
@@ -107,14 +127,40 @@ export function SessionProvider(props: {
     } catch (error) {
       if (!isNotSignedIn(error)) throw error;
     }
+    heldPassword.current = null;
     setMe(null);
     setNotice(null);
     navigate("/login");
   }, [client, navigate]);
 
+  const recoveryPassword = useCallback(() => heldPassword.current, []);
+  const setRecoveryPassword = useCallback((password: string | null) => {
+    heldPassword.current = password;
+  }, []);
+
   const session = useMemo(
-    () => ({ client, loading, me, notice, refresh, signOut, handleError }),
-    [client, loading, me, notice, refresh, signOut, handleError],
+    () => ({
+      client,
+      loading,
+      me,
+      notice,
+      refresh,
+      signOut,
+      handleError,
+      recoveryPassword,
+      setRecoveryPassword,
+    }),
+    [
+      client,
+      loading,
+      me,
+      notice,
+      refresh,
+      signOut,
+      handleError,
+      recoveryPassword,
+      setRecoveryPassword,
+    ],
   );
   return (
     <SessionContext.Provider value={session}>
