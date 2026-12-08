@@ -7,6 +7,7 @@ import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { Kysely } from "kysely";
 import type { DatabaseSchema } from "../db.js";
 import { requireDevice, type AuthenticatedDevice } from "../devices.js";
+import type { EventHub } from "../events.js";
 import type { Sync } from "../sync.js";
 import type { Clock } from "../types.js";
 
@@ -75,13 +76,14 @@ function deviceOf(request: FastifyRequest): AuthenticatedDevice {
   return request.device;
 }
 
-/** Pulling and pushing the synced entries of a device's account. */
+/** Pulling, pushing and the event stream of a device's account. */
 export function syncRoutes(deps: {
   db: Kysely<DatabaseSchema>;
   clock: Clock;
   sync: Sync;
+  events: Pick<EventHub, "open" | "changed">;
 }) {
-  const { sync } = deps;
+  const { sync, events } = deps;
   // Checked before the body is read: an unknown device's upload is not parsed.
   const authenticated = requireDevice(deps);
   return async (app: FastifyInstance): Promise<void> => {
@@ -95,12 +97,30 @@ export function syncRoutes(deps: {
     app.put<{ Body: PutSyncItemsRequest }>(
       "/sync/items",
       { onRequest: authenticated, bodyLimit: UPLOAD_LIMIT, schema: pushSchema },
-      async (request): Promise<PutSyncItemsResponse> => ({
-        revision: await sync.push(
-          deviceOf(request).accountId,
-          request.body.items,
-        ),
-      }),
+      async (request): Promise<PutSyncItemsResponse> => {
+        const { accountId } = deviceOf(request);
+        const revision = await sync.push(accountId, request.body.items);
+        events.changed(accountId, revision);
+        return { revision };
+      },
+    );
+
+    // Refusals come from the onRequest hook as JSON errors; the stream is
+    // taken over only after it.
+    app.get(
+      "/sync/events",
+      { onRequest: authenticated },
+      async (request, reply) => {
+        const device = deviceOf(request);
+        reply.hijack();
+        try {
+          events.open(device, reply.raw);
+        } catch (error) {
+          // Fastify's error handler no longer applies after the hijack.
+          request.log.error(error);
+          reply.raw.destroy();
+        }
+      },
     );
   };
 }

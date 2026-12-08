@@ -1,17 +1,19 @@
 import type { AdminAccount } from "@tabbymail/core/api-types";
 import { sql, type Kysely, type Transaction } from "kysely";
 import type { DatabaseSchema } from "./db.js";
+import type { EventHub } from "./events.js";
 import type { SessionStore } from "./sessions.js";
 import { AccountError } from "./types.js";
 
 /**
  * Account administration, shared by the web routes and the server
- * commands. Only the web routes pass `protectLastAdmin: true`.
+ * commands. Only the web routes pass `protectLastAdmin: true` and
+ * `events`; streams of a change by a command end at the next heartbeat.
  */
 export interface Administration {
   list(): Promise<AdminAccount[]>;
   findByUsername(username: string): Promise<AdminAccount | undefined>;
-  /** Ends the account's sessions. */
+  /** Ends the account's sessions and event streams. */
   deactivate(
     id: string,
     options?: { protectLastAdmin: boolean },
@@ -88,8 +90,9 @@ async function checkLastAdmin(db: Db, id: string): Promise<void> {
 export function createAdministration(deps: {
   db: Kysely<DatabaseSchema>;
   sessions: SessionStore;
+  events?: Pick<EventHub, "endAccount">;
 }): Administration {
-  const { db, sessions } = deps;
+  const { db, sessions, events } = deps;
 
   return {
     async list() {
@@ -122,6 +125,7 @@ export function createAdministration(deps: {
           .execute();
       });
       await sessions.endAll(id);
+      events?.endAccount(id);
     },
 
     async reactivate(id) {
@@ -165,6 +169,7 @@ export function createAdministration(deps: {
       });
       // Old copies of the pages remain in the WAL until it is checkpointed
       // and truncated.
+      events?.endAccount(id);
       await sql`pragma wal_checkpoint(TRUNCATE)`.execute(db);
     },
   };

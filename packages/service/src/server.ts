@@ -6,6 +6,7 @@ import type { ServiceConfig } from "./config.js";
 import type { DatabaseSchema } from "./db.js";
 import { createAdministration } from "./administration.js";
 import { createDevices } from "./devices.js";
+import { createEventHub } from "./events.js";
 import { createInvitations } from "./invitations.js";
 import { SignInLimits } from "./rate-limit.js";
 import { adminRoutes } from "./routes/admin.js";
@@ -29,7 +30,11 @@ export interface BuildServerOptions {
   clock?: Clock;
   /** Sends the service's mails; null or absent: no mail is sent. */
   mailer?: Mailer | null;
+  /** Interval of the event stream heartbeat; 25 s when absent. */
+  heartbeatMs?: number;
 }
+
+const HEARTBEAT_MS = 25_000;
 
 // Request bodies of the API are small JSON documents.
 const BODY_LIMIT = 64 * 1024;
@@ -98,6 +103,14 @@ export async function buildServer(
   // Web sign-in and device registration count against the same limits.
   const limits = new SignInLimits(clock);
   const devices = createDevices({ db, clock, limits });
+  const events = createEventHub({
+    db,
+    heartbeatMs: options.heartbeatMs ?? HEARTBEAT_MS,
+  });
+  // Open streams would keep close() waiting.
+  app.addHook("preClose", async () => {
+    events.closeAll();
+  });
   await app.register(
     async (api) => {
       await api.register(
@@ -111,13 +124,15 @@ export async function buildServer(
       );
       await api.register(invitationRoutes(invitations));
       await api.register(deviceRoutes({ db, clock, devices }));
-      await api.register(syncRoutes({ db, clock, sync: createSync({ db }) }));
+      await api.register(
+        syncRoutes({ db, clock, sync: createSync({ db }), events }),
+      );
       await api.register(meRoutes({ db, sessions }));
       await api.register(
         adminRoutes({
           db,
           sessions,
-          administration: createAdministration({ db, sessions }),
+          administration: createAdministration({ db, sessions, events }),
           invitations,
         }),
       );
