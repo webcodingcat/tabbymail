@@ -12,7 +12,6 @@ export const en = {
   busy: "Loading",
   account: {
     userName: "User name",
-    contactAddress: "Contact address",
   },
   password: {
     title: "Password",
@@ -127,7 +126,6 @@ export const de: Messages<typeof en> = {
   busy: "Wird geladen",
   account: {
     userName: "Benutzername",
-    contactAddress: "Kontaktadresse",
   },
   password: {
     title: "Passwort",
