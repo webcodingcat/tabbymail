@@ -27,6 +27,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-08 App window opens at 1024 x 700
+
+- Type: decision
+- Phase: phase 02
+- What: The app window opens at 1024 x 700 pixels and cannot be made smaller than 960 x 600.
+- Why: The proposed minimum width of 960 is larger than the former default of 900.
+- Cost of change: low
+
 ## 2026-12-08 Draft texts live beside the draft modules
 
 - Type: decision

@@ -1,4 +1,4 @@
-STATUS: IN_PROGRESS
+STATUS: MANUAL_CHECK
 
 <!-- Allowed values: IDEA, IDEA_DONE, SPEC_REVIEW, READY, IN_PROGRESS, MANUAL_CHECK, BLOCKED, DONE -->
 
@@ -7,12 +7,12 @@ STATUS: IN_PROGRESS
 <!-- One or two sentences per line; details belong in the phase folder. -->
 
 - Milestone: 1
-- Phase: 02 Screen drafts and building blocks (next)
+- Phase: 02 Screen drafts and building blocks, built on branch wcc/phase-02 and waiting
+  for the manual check APP-04 (not merged)
 - Base branch: wcc/milestone-1
-- Last done: phase 01 walking skeleton merged; end-to-end test green on Windows and
-  in a local Linux container, CI on all three systems not yet read
-- Next: /wcc:phase (phase 02; first read the CI run of the push for
-  success criterion 4 of phase 01)
+- Last done: phase 02 built (building blocks, languages, screen drafts); unit tests, lint
+  and APP_01 green; CI of phase 01 green on all three systems
+- Next: /wcc:report (walks through APP-04), then /wcc:phase closes phase 02
 
 ## Open manual checks
 
@@ -20,7 +20,7 @@ STATUS: IN_PROGRESS
      one line each: "- UI-04 (03): <requirement>". The guide is in
      phases/<id>/CHECKS.md. /wcc:report walks through them. -->
 
-- none
+- APP-04 (02): Look and handling follow UI-SPEC.md and the screen drafts the user approved
 
 ## Open decisions
 
