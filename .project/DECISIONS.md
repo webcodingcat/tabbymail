@@ -27,6 +27,94 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-08 Fuses set by electron-builder
+
+- Type: decision
+- Phase: phase 01
+- What: The hardened fuses are set with electron-builder's `electronFuses` option, and its build resources folder is `resources`.
+- Why: It sets fuses before signing on macOS and keeps the bundle folder `build/` in the package.
+- Cost of change: low
+
+## 2026-12-08 Uninstall waits for the uninstaller
+
+- Type: decision
+- Phase: phase 01
+- What: testkit's Windows uninstall waits up to 60 s until the uninstaller file is gone before removing the folder; `canLogin` returns false only on an authentication failure.
+- Why: The NSIS uninstaller hands over to a copy of itself and exits early.
+- Cost of change: low
+
+## 2026-12-08 Desktop bundles everything into build
+
+- Type: decision
+- Phase: phase 01
+- What: All desktop packages are devDependencies and the bundle goes to `packages/desktop/build/` (main.js, utility.js, preload.cjs, renderer/); native modules move to dependencies when the engine first uses one.
+- Why: The packaged asar holds only the bundle (E12).
+- Cost of change: low
+
+## 2026-12-08 Data folder handed to the engine on the port
+
+- Type: decision
+- Phase: phase 01
+- What: The main process sends `{ dataDir }` as the first port message, and the engine is created once.
+- Why: The engine needs no environment or arguments of its own.
+- Cost of change: low
+
+## 2026-12-08 Server program without a command
+
+- Type: decision
+- Phase: phase 01
+- What: Running `tabbymail` without a command or with an unknown one prints the help to stderr and exits 1; `--help` is listed in `COMMANDS`.
+- Why: It is the simplest behaviour and the docs check covers `--help`.
+- Cost of change: low
+
+## 2026-12-08 Server program announces its address
+
+- Type: decision
+- Phase: phase 01
+- What: `serve` prints `listening on http://<host>:<port>` with the bound port and closes server and database on SIGINT and SIGTERM; a configuration error exits 1 with only its message.
+- Why: Tests and operators read the real port when it is chosen by the system.
+- Cost of change: low
+
+## 2026-12-08 Engine version as a constant
+
+- Type: decision
+- Phase: phase 01
+- What: `ENGINE_VERSION` is a constant in the engine source, and its unit test fails if it differs from the package version.
+- Why: The engine stays bundleable without reading package.json outside its source folder.
+- Cost of change: low
+
+## 2026-12-08 Placeholder app view without component library
+
+- Type: decision
+- Phase: phase 01
+- What: The phase 01 app view uses plain React elements; react is a dependency of ui, and desktop adds react-dom itself.
+- Why: UI-SPEC makes phase 01 windows unstyled placeholders; phase 02 builds the building blocks.
+- Cost of change: low
+
+## 2026-12-08 Web package ships only its built page
+
+- Type: decision
+- Phase: phase 01
+- What: `@tabbymail/web` has no exports; its built page lies in `packages/web/dist/`, and tsc writes only declarations to `out/` for type checking.
+- Why: The service serves the built files; `vite build` empties `dist/` without touching tsc's build info.
+- Cost of change: low
+
+## 2026-12-08 JSON 404 of the service
+
+- Type: decision
+- Phase: phase 01
+- What: An unknown path outside the web interface answers 404 with `{ error: { code: "not_found", message } }`.
+- Why: It follows the service's error format.
+- Cost of change: low
+
+## 2026-12-08 Validation of the service settings
+
+- Type: decision
+- Phase: phase 01
+- What: `readConfig` rejects a base URL that is not http/https or has a query or fragment, and reads `TABBYMAIL_LISTEN` as `<host>:<port>` with IPv6 in brackets.
+- Why: Wrong settings fail at start instead of in operation.
+- Cost of change: low
+
 ## 2026-12-08 HKDF input of the key split
 
 - Type: decision
