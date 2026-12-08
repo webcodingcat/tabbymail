@@ -28,6 +28,10 @@ All packages live in one pnpm workspace under `packages/`.
     `recoveryCode.format(bytes)`, `recoveryCode.lastGroup(text)`,
     `recoveryCode.derive(bytes) → { recoveryKek, recoveryProof }` (the
     20 bytes `parse` returns)
+  - `recoveryProofOf(code)`, `preparePasswordChange`, `prepareRecoveryCode`,
+    `prepareResetKeep`, `prepareResetEmpty` (key preparation for password
+    change, new recovery code and both kinds of reset); a wrong old
+    password or recovery code throws `WrongSecretError`
   - `sealForOffline(key, offlinePublicKey)`, `openOffline(sealed,
     offlineSeed)`
   - `encryptItem(item, accountKey, context)`, `decryptItem(envelope,
@@ -36,8 +40,9 @@ All packages live in one pnpm workspace under `packages/`.
     `newItemId()`, `COLLECTIONS` and the content types per collection
     (`ItemContent`, `MailboxContent`, …)
   - `ServiceClient` (typed calls to the API below for the web interface,
-    with `listDevices` and `lockDevice`), `DeviceClient` (the bearer
-    calls of a device: `register`, `session`, `pullItems`, `pushItems`,
+    with `listDevices` and `lockDevice`, and `signIn` taking a second step
+    `{ totp } | { recoveryCode }`), `DeviceClient` (the bearer
+    calls of a device: `register` with `totp?`, `session`, `pullItems`, `pushItems`,
     `events`), both on one fetch wrapper and error mapping
     (`ServiceError`), and `SyncClient`
     (pull, push, event stream, conflict rule; `onStateLost` with
@@ -254,7 +259,8 @@ SQLite, one file in the data folder (`TABBYMAIL_DATA_DIR`). Tables:
   setup required (set by a sign-in or reset with the recovery code while
   the second factor was on, cleared when a new one is connected),
   recovery sign-in open (set by a sign-in with the recovery code, cleared
-  when a new second factor is connected), sync revision,
+  when a new second factor is connected or a reset completes), sync
+  revision,
   seed open (set by a reset without the recovery code, cleared by the
   first accepted write)
 - `invitations`, `reset_tokens`, `address_changes`: token hash, account,
@@ -344,8 +350,12 @@ Sign-in and session (web)
   neither is given. With `recoveryProof` the old second factor ends at once
   (secret dropped, setup required set) and the session is a recovery
   session: until it has stored a new recovery code (`PUT /me/recovery-code`)
-  and connected a new second factor (`/me/totp/*`), every other route
-  answers `403 second_factor_setup_required`. The old recovery code stays
+  and connected a new second factor, it may only call `GET /me`,
+  `GET /me/keys`, `PUT /me/language`, `PUT /me/recovery-code`,
+  `POST /me/totp/start`, `POST /me/totp/confirm` and `POST /auth/logout`;
+  every other route answers `403 second_factor_setup_required`. While the
+  account has to connect a new second factor, this holds every web session
+  of the account, not only the recovery session. The old recovery code stays
   valid until the new one is stored. While "recovery sign-in open" is
   set, a sign-in without `recoveryProof` answers `401
   second_factor_required` as well; after a reset with the recovery code
