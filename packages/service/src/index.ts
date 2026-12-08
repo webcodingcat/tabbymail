@@ -13,10 +13,18 @@ export {
   openDatabase,
   type AccountRow,
   type AccountsTable,
+  type ClientsTable,
   type DatabaseSchema,
+  type DevicesTable,
   type InvitationsTable,
+  type ItemsTable,
   type SessionsTable,
 } from "./db.js";
+export {
+  deviceRefusal,
+  requireDevice,
+  type AuthenticatedDevice,
+} from "./devices.js";
 export { createMailer, MailError } from "./mail.js";
 export { invitationMail } from "./mail-texts.js";
 export { createInvitations, type Invitations } from "./invitations.js";
