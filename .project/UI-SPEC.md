@@ -1,0 +1,132 @@
+# UI-SPEC: Tabbymail
+
+Binding rules for everything the user sees. Whoever builds user interface
+follows them and invents nothing on top. What is missing here is added before
+it is built.
+
+Form of this document: text rules in this file plus screen drafts. The
+drafts are real views built from the building blocks with sample data, in
+`packages/ui/drafts/`, shown in a browser. The user approves them in phase
+02; what they settle is written into the sections marked "open" below.
+Until then nothing marked "open" is decided, and no phase builds a look of
+its own; the page and the window of phase 01 are unstyled placeholders.
+
+## Foundation
+
+- Component library: react-aria-components 1.23 for behaviour and
+  accessibility, styled by the project's own CSS with CSS variables; no
+  further component or CSS framework
+- Reference: eM Client (Windows), Apple Mail (macOS) and Mailcraft
+  (Windows, macOS, Linux), as named in IDEA.md, for what a mail program
+  offers. The look is a style of its own, calm and modern, copied from
+  none of them (decided by the user).
+
+## Colours
+
+- Light and dark mode, both; the default follows the operating system and
+  the user can switch in the settings (decided by the user).
+- Roles: background, surface, text, muted text, accent, selection, error,
+  warning, success, border. Neutral tones are warm greys.
+- Accent colour: blue (decided by the user); `#1d5fd1` on light, `#7daaf5`
+  on dark as in the approved first draft. The other exact values: open,
+  decided with the drafts.
+
+## Typography
+
+- Typeface: the font of the operating system (`system-ui`); no font is
+  shipped (decided by the user).
+- Sizes of body text, headings and small print: open, decided with the
+  drafts.
+
+## Spacing and grid
+
+- Density: one, comfortable: message rows of several lines (sender,
+  subject, start of the text) and generous spacing. There is no compact
+  setting in the first version; it may follow later (decided by the
+  user).
+- Base unit and minimum window size: open, decided with the drafts.
+
+## Building blocks
+
+Every building block is built once in `packages/ui/blocks` and reused in
+the app and in the web interface. Which blocks exist is settled; their look
+is open until the drafts.
+
+- Button: primary, secondary, destructive, icon only; states default,
+  hover, focus, disabled, busy
+- Text field, password field (with show and hide), select, checkbox,
+  switch
+- Dialog and confirmation dialog; a destructive confirmation names what is
+  lost
+- Notice: information, warning, error, success; inline and as a banner
+- List row, tree row, toolbar, menu, tab, badge
+- Code display for recovery codes: groups of four characters, with copy
+  and print
+- Empty state, busy indicator
+
+## Views
+
+The names are binding; the user guide uses them. Layout of each view is
+open until the drafts.
+
+App
+
+The app shows no product name or logo inside its windows, and its content
+fills the window to the edge without a frame of its own (decided by the
+user).
+
+- Sign-in: a small, narrow window of its own that holds only the form:
+  address of the service, user name, password, second factor, and the
+  button; the main window opens after sign-in (decided by the user)
+- Unlock: Tabbymail password for an offline start, "Sign out from this
+  computer"
+- Paused: asks for the new password after a reset without recovery code
+- Mail: three columns: folder pane on the left, message list in the
+  middle, reading pane on the right (decided by the user)
+- Compose: recipients, subject, editor, attachments, signature, signing
+  and encryption state
+- Search results
+- Mailboxes: list, add, edit
+- Signatures
+- Keys: own keys, recipient keys
+- Devices: locking is called "Remove" ("Entfernen"); the device leaves the
+  list, and no state "locked" is shown, here and in "My devices" of the
+  web interface (decided by the user)
+- Settings, with the language switch
+
+Web interface
+
+- Account setup (from an invitation), with the recovery code
+- Sign-in
+- My account: password, contact address, second factor, recovery code,
+  language switch
+- Confirm contact address (from the link sent to the new address)
+- My devices
+- Forgot password: request, reset with recovery code, reset without
+- Administration: accounts, invite
+
+## Behaviour
+
+- Busy, empty and error states use the same building blocks everywhere; an
+  error says what happened and what the user can do, in the interface
+  language.
+- Nothing destructive happens without a confirmation dialog.
+- Keyboard and accessibility: every function is reachable by keyboard,
+  focus is always visible, every control has an accessible name, lists and
+  trees follow the keyboard patterns of react-aria-components. Keyboard
+  shortcuts of the app are the usual ones of desktop mail programs
+  (Ctrl or Cmd with N new mail, R reply, Shift+R reply to all, L forward,
+  F search, Enter to send with Ctrl or Cmd, Delete to delete); they cannot
+  be changed and there are no single-key shortcuts (decided by the user).
+  The full list is fixed with the drafts.
+- HTML mail is shown in its own frame and never changes the look of the
+  app.
+
+## Language of the interface
+
+- German and English. German avoids addressing the user ("Passwort
+  eingeben"); where a sentence cannot do without, it uses the informal
+  "du" (decided by the user).
+- Short, plain sentences; no technical terms where an everyday word
+  exists. The same thing has the same name everywhere ("device", "mailbox",
+  "recovery code").

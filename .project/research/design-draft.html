@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="de" data-theme="light" data-accent="orange" data-density="comfortable">
+<head>
+<meta charset="utf-8">
+<title>Tabbymail – design draft</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Throwaway draft to settle the look before the spec is approved.
+     Static sample data, no logic. The real drafts of phase 02 are built
+     from the building blocks; nothing of this file is reused as code. -->
+<style>
+:root {
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --radius: 8px;
+  --row-pad: 12px;
+  --gap: 12px;
+  --fs: 14px;
+}
+[data-density="compact"] { --row-pad: 6px; --gap: 8px; --fs: 13px; }
+
+[data-theme="light"] {
+  --bg: #f4f3f1; --surface: #ffffff; --surface-2: #faf9f7; --border: #e3e0db;
+  --text: #1f1d1a; --muted: #6b665f; --hover: #f0eeea;
+  --ok: #1a7f4b; --ok-bg: #e7f5ed; --warn: #8a5a00; --warn-bg: #fdf3d8;
+  --err: #b3261e; --err-bg: #fdeceb;
+}
+[data-theme="dark"] {
+  --bg: #171614; --surface: #211f1d; --surface-2: #1b1a18; --border: #35322e;
+  --text: #ecebe8; --muted: #a29d95; --hover: #2a2825;
+  --ok: #6fd39c; --ok-bg: #1b3327; --warn: #f0c45c; --warn-bg: #3a3017;
+  --err: #ff8a80; --err-bg: #3d1f1d;
+}
+[data-theme="light"][data-accent="orange"] { --accent: #c2570c; --accent-soft: #fdeede; --on-accent: #fff; }
+[data-theme="light"][data-accent="blue"]   { --accent: #1d5fd1; --accent-soft: #e6effd; --on-accent: #fff; }
+[data-theme="light"][data-accent="teal"]   { --accent: #0d7468; --accent-soft: #e0f3f0; --on-accent: #fff; }
+[data-theme="light"][data-accent="plum"]   { --accent: #7a3fc4; --accent-soft: #f1e9fb; --on-accent: #fff; }
+[data-theme="dark"][data-accent="orange"]  { --accent: #f0914a; --accent-soft: #3b2616; --on-accent: #1f1206; }
+[data-theme="dark"][data-accent="blue"]    { --accent: #7daaf5; --accent-soft: #1b2a45; --on-accent: #08142b; }
+[data-theme="dark"][data-accent="teal"]    { --accent: #55c9b9; --accent-soft: #14332f; --on-accent: #04201c; }
+[data-theme="dark"][data-accent="plum"]    { --accent: #b995ee; --accent-soft: #2e2145; --on-accent: #180a2e; }
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { font-family: var(--font); font-size: var(--fs); color: var(--text); background: var(--bg); display: flex; flex-direction: column; }
+button, input, select { font: inherit; color: inherit; }
+svg { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Draft controls (not part of the product) */
+.draftbar { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; padding: 8px 14px; background: #2b2926; color: #eee; font-size: 12px; }
+.draftbar b { font-weight: 600; margin-right: 4px; }
+.seg { display: inline-flex; border: 1px solid #55504a; border-radius: 6px; overflow: hidden; }
+.seg button { background: none; border: 0; color: #ddd; padding: 4px 10px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: #eee; color: #222; }
+.swatch { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 5px; vertical-align: -1px; }
+
+.stage { flex: 1; min-height: 0; display: flex; }
+.view { display: none; flex: 1; min-height: 0; }
+.view.on { display: flex; }
+.window { flex: 1; min-height: 0; background: var(--surface); overflow: hidden; display: flex; }
+/* The sign-in is a small window of its own; the backdrop stands for the desktop. */
+.desktop { flex: 1; display: grid; place-items: center; background: repeating-linear-gradient(45deg, var(--bg), var(--bg) 12px, var(--hover) 12px, var(--hover) 24px); }
+.smallwin { width: 340px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 10px 40px rgba(0,0,0,.25); overflow: hidden; }
+.titlebar { display: flex; align-items: center; padding: 7px 12px; font-size: 12px; color: var(--muted); background: var(--surface-2); border-bottom: 1px solid var(--border); }
+.titlebar span { margin-left: auto; letter-spacing: 8px; }
+.smallwin .form { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+
+/* Building blocks */
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); cursor: pointer; white-space: nowrap; }
+.btn:hover { background: var(--hover); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+.btn.danger { color: var(--err); }
+.btn.ghost { border-color: transparent; background: none; }
+.btn.ghost:hover { background: var(--hover); }
+[data-density="compact"] .btn { padding: 4px 9px; }
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field label { font-size: 12px; color: var(--muted); }
+.input { padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); width: 100%; }
+.input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.badge { font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 10px; background: var(--accent); color: var(--on-accent); }
+.notice { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: var(--radius); font-size: 13px; }
+.notice.ok { background: var(--ok-bg); color: var(--ok); }
+.notice.warn { background: var(--warn-bg); color: var(--warn); }
+.notice .btn { margin-left: auto; padding: 3px 9px; background: transparent; border-color: currentColor; color: inherit; }
+.muted { color: var(--muted); }
+
+/* Mail view */
+.side { width: 220px; background: var(--surface-2); border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 12px 8px; gap: 2px; }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 700; padding: 4px 8px 12px; }
+.brand i { width: 22px; height: 22px; border-radius: 6px; background: var(--accent); display: inline-block; }
+.side h4 { margin: 12px 8px 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; }
+.nav { display: flex; align-items: center; gap: 9px; padding: calc(var(--row-pad) * .6) 8px; border-radius: 6px; cursor: pointer; }
+.nav:hover { background: var(--hover); }
+.nav.sel { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.nav .badge { margin-left: auto; }
+.side .bottom { margin-top: auto; }
+
+.list { width: 340px; border-right: 1px solid var(--border); display: flex; flex-direction: column; min-width: 0; }
+[data-density="compact"] .list { width: 440px; }
+.listhead { padding: 10px 12px; border-bottom: 1px solid var(--border); display: flex; gap: 8px; align-items: center; }
+.search { flex: 1; display: flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius); color: var(--muted); }
+.rows { overflow: auto; flex: 1; }
+.row { padding: var(--row-pad) 14px; border-bottom: 1px solid var(--border); cursor: pointer; display: grid; grid-template-columns: 10px 1fr auto; column-gap: 8px; row-gap: 2px; align-items: baseline; }
+.row:hover { background: var(--hover); }
+.row.sel { background: var(--accent-soft); }
+.row .dot { width: 8px; height: 8px; border-radius: 50%; align-self: center; }
+.row.unread .dot { background: var(--accent); }
+.row.unread .from, .row.unread .subj { font-weight: 650; }
+.row .from, .row .subj, .row .prev { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .time { font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+.row .time svg { width: 13px; height: 13px; }
+.row .subj { grid-column: 2 / 4; }
+.row .prev { grid-column: 2 / 4; color: var(--muted); font-size: 13px; }
+[data-density="compact"] .row { grid-template-columns: 10px 120px 1fr auto; }
+[data-density="compact"] .row .subj { grid-column: 3; }
+[data-density="compact"] .row .prev { display: none; }
+[data-density="compact"] .row .time { grid-column: 4; grid-row: 1; }
+
+.read { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.toolbar { display: flex; gap: 6px; padding: 8px 12px; border-bottom: 1px solid var(--border); align-items: center; }
+.toolbar .sp { flex: 1; }
+.mailhead { padding: 18px 24px 10px; display: flex; flex-direction: column; gap: 10px; }
+.mailhead h2 { margin: 0; font-size: 20px; font-weight: 650; }
+.who { display: flex; gap: 12px; align-items: center; }
+.avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-weight: 700; }
+.body { padding: 8px 24px 24px; line-height: 1.6; overflow: auto; max-width: 720px; }
+.att { display: inline-flex; gap: 8px; align-items: center; border: 1px solid var(--border); border-radius: var(--radius); padding: 6px 10px; margin-top: 8px; }
+
+/* Compose */
+.compose { flex-direction: column; }
+.crow { display: flex; align-items: center; gap: 10px; padding: var(--row-pad) 16px; border-bottom: 1px solid var(--border); }
+.crow span.l { width: 64px; color: var(--muted); }
+.chip { background: var(--hover); border-radius: 12px; padding: 2px 10px; display: inline-flex; gap: 6px; align-items: center; }
+.chip svg { width: 12px; height: 12px; color: var(--ok); }
+.fmt { display: flex; gap: 2px; padding: 6px 12px; border-bottom: 1px solid var(--border); }
+.fmt .btn { padding: 4px 8px; min-width: 30px; justify-content: center; }
+.editor { flex: 1; padding: 16px 20px; line-height: 1.6; overflow: auto; }
+.sig { color: var(--muted); border-top: 1px dashed var(--border); margin-top: 18px; padding-top: 10px; }
+.cfoot { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-top: 1px solid var(--border); background: var(--surface-2); }
+
+/* Sign-in */
+.center { flex: 1; display: grid; place-items: center; background: var(--surface-2); }
+.card { width: 360px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 28px; display: flex; flex-direction: column; gap: 14px; }
+.card h2 { margin: 0; font-size: 20px; }
+
+/* Web interface */
+.web { flex-direction: column; }
+.webnav { display: flex; align-items: center; gap: 4px; padding: 10px 20px; border-bottom: 1px solid var(--border); }
+.webnav .brand { padding: 0; margin-right: 20px; }
+.webnav .nav.sel { background: none; box-shadow: inset 0 -2px 0 var(--accent); border-radius: 0; }
+.webmain { padding: 24px; overflow: auto; max-width: 920px; width: 100%; margin: 0 auto; }
+.webmain h2 { margin: 0 0 4px; }
+table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+td { padding: var(--row-pad) 10px; border-bottom: 1px solid var(--border); }
+.tag { font-size: 12px; padding: 1px 8px; border-radius: 10px; background: var(--ok-bg); color: var(--ok); }
+.tag.locked { background: var(--err-bg); color: var(--err); }
+</style>
+</head>
+<body>
+
+<div class="draftbar">
+  <span><b>Ansicht</b><span class="seg" data-set="view">
+    <button data-v="mail">Mail</button><button data-v="compose">Schreiben</button><button data-v="signin">Anmeldung</button><button data-v="web">Web: Meine Geräte</button></span></span>
+  <span><b>Farbe</b><span class="seg" data-set="accent">
+    <button data-v="orange"><i class="swatch" style="background:#d9731a"></i>Orange</button><button data-v="blue"><i class="swatch" style="background:#2f6fe0"></i>Blau</button><button data-v="teal"><i class="swatch" style="background:#149384"></i>Petrol</button><button data-v="plum"><i class="swatch" style="background:#8f55d6"></i>Violett</button></span></span>
+  <span><b>Modus</b><span class="seg" data-set="theme"><button data-v="light">Hell</button><button data-v="dark">Dunkel</button></span></span>
+</div>
+
+<svg style="display:none">
+  <symbol id="i-inbox" viewBox="0 0 16 16"><path d="M2 9l2-6h8l2 6v4H2zM2 9h3.5l1 2h3l1-2H14"/></symbol>
+  <symbol id="i-send" viewBox="0 0 16 16"><path d="M14 2L7 9M14 2l-4.5 12L7 9 2 6.5z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 16 16"><path d="M4 2h5l3 3v9H4zM9 2v3h3"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 16 16"><path d="M3 4h10M6 4V2h4v2M4.5 4l.5 10h6l.5-10"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 16 16"><path d="M2 4h4l1.5 2H14v7H2z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 16 16"><path d="M13 7.5l-5.5 5.5a3 3 0 01-4.2-4.2L9 3a2 2 0 012.8 2.8L6.3 11.3"/></symbol>
+  <symbol id="i-reply" viewBox="0 0 16 16"><path d="M6 4L2 8l4 4M2 8h7a5 5 0 015 5"/></symbol>
+  <symbol id="i-fwd" viewBox="0 0 16 16"><path d="M10 4l4 4-4 4M14 8H7a5 5 0 00-5 5"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 16 16"><path d="M11 2.5l2.5 2.5L6 12.5 3 13l.5-3z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"/></symbol>
+  <symbol id="i-device" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="8" rx="1"/><path d="M6 14h4M8 11v3"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 16 16"><path d="M3 14V2.5h8l-1.5 3L11 8.5H3"/></symbol>
+</svg>
+
+<div class="stage">
+
+<!-- Mail -->
+<section class="view on" id="v-mail"><div class="window">
+  <aside class="side">
+    <button class="btn primary" style="margin:0 4px 6px"><svg><use href="#i-pen"/></svg>Neue Mail</button>
+    <h4>anna@beispiel.de</h4>
+    <div class="nav sel"><svg><use href="#i-inbox"/></svg>Posteingang<span class="badge">3</span></div>
+    <div class="nav"><svg><use href="#i-file"/></svg>Entwürfe</div>
+    <div class="nav"><svg><use href="#i-send"/></svg>Gesendet</div>
+    <div class="nav"><svg><use href="#i-trash"/></svg>Papierkorb</div>
+    <div class="nav"><svg><use href="#i-folder"/></svg>Projekte</div>
+    <h4>buero@firma.example</h4>
+    <div class="nav"><svg><use href="#i-inbox"/></svg>Posteingang<span class="badge">1</span></div>
+    <div class="nav"><svg><use href="#i-send"/></svg>Gesendet</div>
+    <div class="bottom">
+      <div class="nav"><svg><use href="#i-device"/></svg>Geräte</div>
+      <div class="nav"><svg><use href="#i-gear"/></svg>Einstellungen</div>
+    </div>
+  </aside>
+  <div class="list">
+    <div class="listhead"><div class="search"><svg><use href="#i-search"/></svg>Suchen</div></div>
+    <div class="rows">
+      <div class="row sel unread"><i class="dot"></i><span class="from">Jonas Weber</span><span class="time"><svg><use href="#i-lock"/></svg><svg><use href="#i-clip"/></svg>10:02</span><span class="subj">Angebot für das Frühjahrsprojekt</span><span class="prev">Hallo Anna, anbei das überarbeitete Angebot. Die Zahlen auf Seite 2 …</span></div>
+      <div class="row unread"><i class="dot"></i><span class="from">Mira Okafor</span><span class="time">09:40</span><span class="subj">Termin am Donnerstag</span><span class="prev">Passt 14 Uhr noch? Ich bringe die Unterlagen mit.</span></div>
+      <div class="row unread"><i class="dot"></i><span class="from">Stadtbibliothek</span><span class="time">08:15</span><span class="subj">Erinnerung: Leihfrist endet bald</span><span class="prev">Zwei Medien sind bis zum 12.12. zurückzugeben.</span></div>
+      <div class="row"><i class="dot"></i><span class="from">Tobias Lindqvist</span><span class="time"><svg><use href="#i-lock"/></svg>Mo</span><span class="subj">Re: Schlüssel getauscht?</span><span class="prev">Ja, dein neuer Schlüssel ist angekommen. Test folgt gleich.</span></div>
+      <div class="row"><i class="dot"></i><span class="from">Hausverwaltung Nord</span><span class="time"><svg><use href="#i-clip"/></svg>Mo</span><span class="subj">Nebenkostenabrechnung 2025</span><span class="prev">Sehr geehrte Mieterin, im Anhang die Abrechnung für …</span></div>
+      <div class="row"><i class="dot"></i><span class="from">Lea Brandt</span><span class="time">So</span><span class="subj">Fotos vom Wochenende</span><span class="prev">Die besten habe ich schon aussortiert, schau mal rein!</span></div>
+      <div class="row"><i class="dot"></i><span class="from">Bahn-Service</span><span class="time">Fr</span><span class="subj">Ihre Buchungsbestätigung</span><span class="prev">Vielen Dank für Ihre Buchung. Ihr Ticket finden Sie …</span></div>
+    </div>
+  </div>
+  <div class="read">
+    <div class="toolbar">
+      <button class="btn"><svg><use href="#i-reply"/></svg>Antworten</button>
+      <button class="btn">Allen antworten</button>
+      <button class="btn"><svg><use href="#i-fwd"/></svg>Weiterleiten</button>
+      <span class="sp"></span>
+      <button class="btn ghost" title="Markieren"><svg><use href="#i-flag"/></svg></button>
+      <button class="btn ghost" title="Verschieben"><svg><use href="#i-folder"/></svg></button>
+      <button class="btn ghost danger" title="Löschen"><svg><use href="#i-trash"/></svg></button>
+    </div>
+    <div class="mailhead">
+      <h2>Angebot für das Frühjahrsprojekt</h2>
+      <div class="who"><div class="avatar">JW</div><div><b>Jonas Weber</b> <span class="muted">&lt;jonas@weber.example&gt;</span><br><span class="muted">an anna@beispiel.de · heute, 10:02</span></div></div>
+      <div class="notice ok"><svg><use href="#i-lock"/></svg>Verschlüsselt (PGP) · Signatur gültig</div>
+      <div class="notice warn">Externe Inhalte wurden nicht geladen.<button class="btn">Für diese Mail laden</button></div>
+    </div>
+    <div class="body">
+      <p>Hallo Anna,</p>
+      <p>anbei das überarbeitete Angebot. Die Zahlen auf Seite 2 habe ich wie besprochen angepasst; der Zeitplan verschiebt sich dadurch um eine Woche nach hinten.</p>
+      <p>Gib kurz Bescheid, ob das so passt – dann schicke ich die finale Fassung raus.</p>
+      <p>Viele Grüße<br>Jonas</p>
+      <div class="att"><svg><use href="#i-clip"/></svg>Angebot-Fruehjahr-v2.pdf <span class="muted">· 248 KB</span></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- Compose -->
+<section class="view" id="v-compose"><div class="window compose">
+  <div class="crow"><span class="l">Von</span>Anna Schmidt &lt;anna@beispiel.de&gt;</div>
+  <div class="crow"><span class="l">An</span><span class="chip"><svg><use href="#i-lock"/></svg>Jonas Weber</span><span class="chip"><svg><use href="#i-lock"/></svg>Tobias Lindqvist</span></div>
+  <div class="crow"><span class="l">Betreff</span><b>Re: Angebot für das Frühjahrsprojekt</b></div>
+  <div class="fmt">
+    <button class="btn ghost"><b>F</b></button><button class="btn ghost"><i>K</i></button><button class="btn ghost"><u>U</u></button>
+    <button class="btn ghost">Liste</button><button class="btn ghost">Link</button><button class="btn ghost">Zitat</button>
+    <button class="btn ghost"><svg><use href="#i-clip"/></svg>Anhang</button>
+  </div>
+  <div class="editor">
+    <p>Hallo Jonas,</p>
+    <p>danke, das passt so. Bitte die finale Fassung an uns beide schicken.</p>
+    <div class="att"><svg><use href="#i-clip"/></svg>Anmerkungen.pdf <span class="muted">· 96 KB</span></div>
+    <div class="sig">Anna Schmidt<br>Beispiel GmbH · Musterweg 3 · 12345 Musterstadt</div>
+  </div>
+  <div class="cfoot">
+    <button class="btn primary"><svg><use href="#i-send"/></svg>Senden</button>
+    <div class="notice ok" style="padding:5px 10px"><svg><use href="#i-lock"/></svg>Wird verschlüsselt und signiert (PGP) · alle Empfänger haben einen Schlüssel</div>
+    <span style="flex:1"></span>
+    <span class="muted">Entwurf gespeichert</span>
+    <button class="btn ghost danger">Verwerfen</button>
+  </div>
+</div></section>
+
+<!-- Sign-in -->
+<section class="view" id="v-signin"><div class="desktop">
+  <div class="smallwin"><div class="titlebar">Tabbymail<span>– ×</span></div><div class="form">
+    <div class="field"><label>Adresse des Dienstes</label><input class="input" value="https://mail.beispiel.de"></div>
+    <div class="field"><label>Benutzername</label><input class="input" value="anna"></div>
+    <div class="field"><label>Passwort</label><input class="input" type="password" value="geheimgeheim"></div>
+    <button class="btn primary" style="justify-content:center">Anmelden</button>
+  </div></div>
+</div></section>
+
+<!-- Web: My devices -->
+<section class="view" id="v-web"><div class="window web">
+  <div class="webnav">
+    <div class="brand"><i></i>Tabbymail</div>
+    <div class="nav">Mein Konto</div><div class="nav sel">Meine Geräte</div><div class="nav">Verwaltung</div>
+    <span style="flex:1"></span><span class="muted">anna</span><button class="btn ghost">Abmelden</button>
+  </div>
+  <div class="webmain">
+    <h2>Meine Geräte</h2>
+    <span class="muted">Ein entferntes Gerät löscht seine lokalen Daten, sobald es den Dienst wieder erreicht.</span>
+    <table>
+      <tr><th>Name</th><th>Art</th><th>Erste Anmeldung</th><th>Letzter Kontakt</th><th></th></tr>
+      <tr><td><b>Annas MacBook</b></td><td>Desktop-App</td><td>02.11.2026</td><td>gerade eben</td><td><button class="btn danger" data-remove>Entfernen</button></td></tr>
+      <tr><td><b>Büro-PC</b></td><td>Desktop-App</td><td>14.11.2026</td><td>gestern, 17:42</td><td><button class="btn danger" data-remove>Entfernen</button></td></tr>
+      <tr><td><b>Alter Laptop</b></td><td>Desktop-App</td><td>20.09.2026</td><td>03.10.2026</td><td><button class="btn danger" data-remove>Entfernen</button></td></tr>
+    </table>
+  </div>
+</div></section>
+
+</div>
+
+<script>
+// Draft switches only: set a data attribute on <html> or show a view.
+const root = document.documentElement;
+function apply(set, v) {
+  if (set === 'view') {
+    document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  } else {
+    root.dataset[set] = v;
+  }
+  document.querySelectorAll('.seg[data-set="' + set + '"] button')
+    .forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+}
+document.querySelectorAll('.seg').forEach(seg =>
+  seg.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b) apply(seg.dataset.set, b.dataset.v);
+  }));
+document.querySelectorAll('[data-remove]').forEach(b =>
+  b.addEventListener('click', () => b.closest('tr').remove()));
+apply('view', 'mail'); apply('accent', 'blue'); apply('theme', 'light'); apply('density', 'comfortable');
+</script>
+</body>
+</html>

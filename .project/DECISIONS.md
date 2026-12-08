@@ -1,0 +1,336 @@
+# DECISIONS
+
+Every decision Claude takes without asking, and every assumption, is recorded
+here, as long as it holds. Newest entries first.
+
+Format:
+
+## <date> <short title>
+
+- Type: decision | assumption | change | approval
+- Phase: idea | spec | phase <id> | change | feedback | upgrade
+- What: <one sentence>
+- Why: <one sentence>
+- Cost of change: low | medium | high
+- Replaces: <date> <title of the earlier entry>   (only if it replaces one)
+
+The cost is high when a later change needs a migration or breaks something
+others already use: data schema, file and save formats, public URLs and
+interfaces, authentication. Claude never takes such decisions alone. They are
+taken with the approval of the spec or by an answer from the user.
+
+An entry that revokes or changes an earlier one states in full what holds
+now, names the earlier entry under `Replaces:`, and the earlier entry is
+deleted, so this file holds only what is valid.
+
+Keep entries short and their titles telling: phases find the entries
+they need by their titles and do not read this file in full. Details belong
+in ARCHITECTURE.md or the plan.
+
+## 2026-12-08 Spec approved
+
+- Type: approval
+- Phase: spec
+- What: The user approved REQUIREMENTS.md, SPEC.md, ARCHITECTURE.md, ROADMAP.md and UI-SPEC.md, including every entry of phase spec with a high cost of change and the test levels.
+- Why: Approval at the end of the spec, after the summary and the first screen draft.
+- Cost of change: low
+
+## 2026-12-08 Stack: TypeScript with Electron as web shell
+
+- Type: decision
+- Phase: spec
+- What: One language, TypeScript on Node 24: service with Fastify, SQLite (better-sqlite3) and Kysely; interfaces with React, react-aria-components and i18next; desktop app on Electron 45; mail with ImapFlow, Nodemailer, postal-mime, OpenPGP.js and PKI.js; shared core with hash-wasm and the noble libraries; tests with Vitest and Playwright (versions in SPEC.md).
+- Why: Chosen by the user after a comparison. The user knows JavaScript; the key core must run in a browser anyway; Electron is the only shell with documented UI tests on Windows, Linux and macOS and one browser engine. A measurement on Windows (E1) showed Tauri with a Node sidecar uses the same memory as Electron (about 200 MB), has twice the processes and starts slower; only its download is smaller.
+- Rejected: Tauri with a Node sidecar (no memory gain on Windows, three browser engines, young third-party test plugin on macOS); Wails 3 and native Go toolkits (Go as second language, no real-window tests, no HTML display); Electrobun (immature, no Windows 10); React Native and .NET MAUI (no Linux); Kotlin Compose and Qt (bundle Chromium on desktop or Linux); Flutter (no S/MIME encryption library, community webviews on Linux); Avalonia (no real-window tests on Linux, core written twice, C#); native Rust as MailCraft and Flectar Mail show it (own HTML renderer, editor and S/MIME, Rust); one native code base per system (three interfaces); building on MailCraft (changes the idea, large foreign Rust code base).
+- Sources: nodejs.org/dist/index.json; releases.electronjs.org; playwright.dev/docs/api/class-electron; electronjs.org/docs/latest/tutorial/automated-testing; v2.tauri.app/develop/tests/webdriver; github.com/wailsapp/wails releases and docs; registries of npm, crates.io, pub.dev, NuGet read on 2026-12-08; docs.avaloniaui.net/docs/testing; docs.flutter.dev/reference/supported-platforms.
+- Cost of change: high
+
+## 2026-12-08 S/MIME in the first version: RSA, AES-256-CBC, no AES-GCM
+
+- Type: assumption
+- Phase: spec
+- What: S/MIME supports RSA certificates; the app encrypts with AES-256-CBC and RSA PKCS #1 v1.5 key transport, reads that and RSA-OAEP, and shows mail encrypted with AES-GCM as not decryptable. node-forge handles legacy PKCS #12 files and the PKCS #1 v1.5 key transport beside PKI.js.
+- Why: E5 showed PKI.js cannot do PKCS #1 v1.5 key transport or AES-GCM; PKCS #1 v1.5 with AES-CBC is what OpenSSL writes by default and what mail programs read most widely. Certificates with elliptic curves were not tested.
+- Cost of change: medium
+
+## 2026-12-08 Interface and mail engine are separated by a protocol
+
+- Type: decision
+- Phase: spec
+- What: The interface talks to the mail engine only through the engine protocol (requests, responses, events as JSON); the engine reaches the platform only through `platform` (store, keystore, mail transport, notifications).
+- Why: Asked for by the user so that mobile apps can be added later; the webmailer needs the same split. It also keeps mail work out of the window process.
+- Cost of change: high
+
+## 2026-12-08 Key hierarchy: password, account key, recovery code
+
+- Type: decision
+- Phase: spec
+- What: Argon2id (64 MiB, 3 passes) gives a master; HKDF splits it into an authentication key the service sees, a key that wraps the account key, and the seed of an offline unlock key pair. A random account key encrypts all sync entries and is stored wrapped under the password key and under the recovery code (160 bits, Base32). Every account also gets a key pair for later sharing. Details in ARCHITECTURE.md, "Keys".
+- Why: Follows decisions/password-recovery.md (password change and reset re-wrap, no re-encryption) and keeps proving identity apart from decrypting; the sharing pair avoids converting accounts later.
+- Cost of change: high
+
+## 2026-12-08 Sync entry format and collections
+
+- Type: decision
+- Phase: spec
+- What: A sync entry is a versioned envelope (XChaCha20-Poly1305, bound to account, item, collection and key generation) around JSON with a schema number; the collections are mailbox, mail-password, signature, setting, own-key and peer-key.
+- Why: The service must see only opaque bytes; the schema number and envelope version allow later changes without a break.
+- Cost of change: high
+
+## 2026-12-08 Local lock: device key at the service, offline unlock by key pair
+
+- Type: decision
+- Phase: spec
+- What: The local database is encrypted with a local data key that is stored twice: wrapped under a device key only the service holds, and sealed to a public key derived from the password. The device credential lies in the keystore of the operating system and decrypts nothing.
+- Why: A locked offline device cannot open without the password, by encryption; and a device can follow a password change without the password being typed on it, because it only needs the new public key.
+- Cost of change: high
+
+## 2026-12-08 Service API and data schema
+
+- Type: decision
+- Phase: spec
+- What: JSON API under /api/v1 with the endpoints, error format and authentication in ARCHITECTURE.md; web sessions by cookie, devices by bearer credential; the desktop app signs in through the API with the password typed in the app; the tables in ARCHITECTURE.md with numbered migrations; program kinds in a `clients` table with `desktop` built in.
+- Why: Interface and devices are built in parallel against it; the `clients` table lets a registered webmailer be added as a further kind.
+- Cost of change: high
+
+## 2026-12-08 Second-factor secret is encrypted with a server secret key
+
+- Type: decision
+- Phase: spec
+- What: The TOTP secret is stored encrypted (AES-256-GCM) with a server secret key: `TABBYMAIL_SECRET_KEY` if set, otherwise a file `secret.key` the service creates in its data folder at the first start. Its recovery codes are stored hashed.
+- Why: The service must read the secret to check codes. Creating the key itself keeps the installation to one step and a backup of the data folder complete; an operator who wants the key apart from the database sets the variable.
+- Cost of change: high
+
+## 2026-12-08 Second factor: TOTP parameters and replacement
+
+- Type: decision
+- Phase: spec
+- What: TOTP with SHA-1, 6 digits, 30-second step and a 160-bit secret; the service accepts one step before and after and each code once; 10 recovery codes, each valid once. A new second factor can be connected while one is on only in a session signed in with a recovery code; that replaces the secret and all recovery codes.
+- Why: These are the only parameters every authenticator app reads; the replacement path is what AUTH-04 promises.
+- Cost of change: high
+
+## 2026-12-08 Public addresses and configuration names of the service
+
+- Type: decision
+- Phase: spec
+- What: API under `/api/v1`, health request at `/healthz`, web interface at `/` with the mailed links `/invite/<token>`, `/reset/<token>` and `/confirm-address/<token>`, all below `TABBYMAIL_BASE_URL`; the service speaks plain HTTP behind a reverse proxy; the configuration variables are those listed in ARCHITECTURE.md.
+- Why: Links in sent mails, the address typed into the app and an operator's configuration must keep working across versions.
+- Cost of change: high
+
+## 2026-12-08 Paused devices: open their data, resume with the new password, first upload wins
+
+- Type: decision
+- Phase: spec
+- What: After a reset without the recovery code a paused device still gets its device key and opens its local data, but may only resume or sign out. After the new password was typed it takes the new account key; the first device to upload seeds the empty account, every later one discards its own sync entries and takes over that state.
+- Why: Without the device key a paused device could not read the state it is meant to bring back (REC-07); the service-side mark makes "the first wins" (REC-11) independent of device clocks.
+- Cost of change: high
+
+## 2026-12-08 Content of the sync collections
+
+- Type: decision
+- Phase: spec
+- What: The fields of mailbox, mail-password, signature, setting, own-key and peer-key are fixed in ARCHITECTURE.md: PGP keys ASCII-armoured without passphrase, S/MIME keys and certificates as Base64 DER, settings one entry per key with an item id derived from the key, unknown fields and setting keys kept untouched.
+- Why: Every device of an account reads what another wrote, also across versions; private keys need no passphrase of their own inside an entry the account key already encrypts.
+- Cost of change: high
+
+## 2026-12-08 Sync conflicts: the later arrival at the service wins
+
+- Type: decision
+- Phase: spec
+- What: Of two changes to the same entry, the one that reaches the service later wins; the service numbers accepted writes per account and devices follow that order.
+- Why: The user confirmed "the later change wins"; arrival order needs no trusted clocks on devices.
+- Cost of change: medium
+- Replaces: 2026-12-08 Sync conflicts: later change wins
+
+## 2026-12-08 Design is decided with screen drafts in phase 02
+
+- Type: decision
+- Phase: spec
+- What: UI-SPEC.md fixes only building blocks, view names and behaviour rules; colours, typography, layout, light and dark mode and shortcuts stay open until the user approved the screen drafts of phase 02.
+- Why: The user pointed out that no design decision was taken yet; IDEA.md asks for drafts before implementation.
+- Cost of change: low
+
+## 2026-12-08 Validity periods and recovery code confirmation
+
+- Type: assumption
+- Phase: spec
+- What: Invitation 7 days, reset link 1 hour, address confirmation 24 hours, web session 30 minutes without activity; the user confirms the recovery code by ticking a box and typing its last group.
+- Why: Open in IDEA.md; common values, short where a link opens an account.
+- Cost of change: low
+
+## 2026-12-08 The app keeps its local data open while it runs
+
+- Type: assumption
+- Phase: spec
+- What: The app does not close its local data again while running; it closes when the app quits.
+- Why: Open in IDEA.md; a mail program fetches in the background, and the sign-in to the operating system protects a running session.
+- Cost of change: low
+
+## 2026-12-08 Linux without a keyring service
+
+- Type: assumption
+- Phase: spec
+- What: Where Linux offers no keyring service, the device credential is stored with the weak protection Electron falls back to, and the operation guide says so.
+- Why: The credential decrypts nothing; a copied credential gives what IDEA.md already accepts for a lost device that is not locked yet.
+- Cost of change: low
+
+## 2026-12-08 Test levels: service and engine tests without a window are `unit`
+
+- Type: decision
+- Phase: spec
+- What: Tests that start the service in-process or run the mail engine against the local test mail server count as `unit`; `e2e` is only what needs a real browser or the app windows.
+- Why: They run in seconds; the walk-through on three systems stays small.
+- Cost of change: low
+
+## 2026-12-08 Licence identifier AGPL-3.0-only
+
+- Type: assumption
+- Phase: spec
+- What: The licence is recorded as AGPL-3.0-only.
+- Why: IDEA.md says AGPL-3.0 without "or later".
+- Cost of change: medium
+
+## 2026-12-08 Design basics chosen by the user before approval
+
+- Type: approval
+- Phase: spec
+- What: Mail view in three columns; light and dark mode following the system; one density, comfortable, with no compact setting in the first version; blue accent; font of the operating system; a style of its own; no product name inside the app windows and no frame around their content; sign-in as a small window with only the form; locking a device is called "Remove" and the device leaves the list; the usual shortcuts of desktop mail programs, fixed; German texts avoid addressing the user and use "du" where they must.
+- Why: Answers of the user to the design questions and to the first screen draft, before the approval of the spec.
+- Cost of change: low
+- Replaces: 2026-12-08 German interface uses the informal address
+
+## 2026-12-08 Password recovery: recovery code plus device rescue
+
+- Type: decision
+- Phase: idea
+- What: Reset link plus recovery code keeps all data; without the code the account starts empty and a paused device re-uploads only after the new password was typed on it (see decisions/password-recovery.md).
+- Why: Decided by the user in a clarification session; the link alone must never release data.
+- Cost of change: high
+
+## 2026-12-08 Sign-in with user name, separate contact address
+
+- Type: decision
+- Phase: idea
+- What: Users sign in with a fixed, freely chosen user name; the contact e-mail address is changeable after confirmation.
+- Why: Chosen by the user so the sign-in does not depend on the mail provider.
+- Cost of change: high
+
+## 2026-12-08 Administrator is a normal account with a right
+
+- Type: decision
+- Phase: idea
+- What: An administrator is a normal account with an additional right; the first is created by a server command.
+- Why: Chosen by the user in the interview.
+- Cost of change: medium
+
+## 2026-12-08 First version is service plus desktop app
+
+- Type: decision
+- Phase: idea
+- What: The first version covers the central service and the desktop app; calendar, webmailer, mobile apps and contacts follow.
+- Why: Chosen by the user; matches the success criterion.
+- Cost of change: medium
+
+## 2026-12-08 Second factor is TOTP in the first version
+
+- Type: assumption
+- Phase: idea
+- What: The second factor is a code from an authenticator app; hardware keys and passkeys are possible later.
+- Why: Works everywhere without extra hardware; confirmed by the user.
+- Cost of change: medium
+
+## 2026-12-08 Mail password sync can be switched off per mailbox
+
+- Type: assumption
+- Phase: idea
+- What: Syncing the mail password is on by default and can be switched off per mailbox.
+- Why: The success criterion speaks of mailboxes whose password is synced; confirmed by the user.
+- Cost of change: low
+
+## 2026-12-08 Desktop app keeps mail locally
+
+- Type: assumption
+- Phase: idea
+- What: Mail is kept locally behind the device lock so reading and search work offline.
+- Why: Offline use without time limit needs it; confirmed by the user.
+- Cost of change: medium
+
+## 2026-12-08 Deactivated and deleted accounts
+
+- Type: assumption
+- Phase: idea
+- What: Deactivated: no sign-in, devices get no key or data, server data stays, can be reactivated. Deleted: server data gone, devices keep local data until sign-out.
+- Why: Follows from 'sign out always works'; confirmed by the user.
+- Cost of change: medium
+
+## 2026-12-08 Installation size: up to a few hundred accounts
+
+- Type: assumption
+- Phase: idea
+- What: One installation serves a family, club or small company, up to a few hundred accounts.
+- Why: Self-hosting, no large hosted offering; confirmed by the user.
+- Cost of change: medium
+
+## 2026-12-08 Last administrator is protected
+
+- Type: assumption
+- Phase: idea
+- What: The last remaining administrator cannot be deleted, deactivated or demoted in the web interface.
+- Why: Prevents locking the administration out; confirmed by the user.
+- Cost of change: low
+
+## 2026-12-08 Project name Tabbymail
+
+- Type: assumption
+- Phase: idea
+- What: The project is called Tabbymail; the folder tabbymail stays.
+- Why: The user's idea and the folder already carry the name.
+- Cost of change: low
+
+## 2026-12-08 Tampered web interface is an accepted limit
+
+- Type: decision
+- Phase: idea
+- What: The protection covers stored data; an operator who tampers with the delivered web page could capture the password, which is accepted.
+- Why: Chosen by the user; keeps password handling in the web interface.
+- Cost of change: high
+
+## 2026-12-08 Sharing between accounts is possible later
+
+- Type: decision
+- Phase: idea
+- What: Nothing is shared in the first version, but accounts are prepared so sharing can be added without converting every account.
+- Why: Chosen by the user; cheap now, expensive to retrofit.
+- Cost of change: high
+
+## 2026-12-08 Password mailboxes only, entry prepared for OAuth
+
+- Type: decision
+- Phase: idea
+- What: The first version supports only password sign-in at mail providers; the synced mailbox entry allows several kinds of credentials.
+- Why: Chosen by the user; the two-week test needs no OAuth mailbox.
+- Cost of change: medium
+
+## 2026-12-08 Recipient suggestions from local mail
+
+- Type: decision
+- Phase: idea
+- What: The desktop app suggests recipient addresses from locally stored mail; nothing is synced.
+- Why: Chosen by the user; needed for daily use, adds nothing to the service.
+- Cost of change: low
+
+## 2026-12-08 Webmailer is registered by the administrator
+
+- Type: decision
+- Phase: idea
+- What: A webmailer connects only after an administrator registered it, belongs to one service, and the password is typed only on a page of the central service; sessions appear in the device list (see decisions/webmailer-relation.md).
+- Why: Decided by the user in a clarification session; the administrator can judge a foreign server better than each user.
+- Cost of change: high
+
+## 2026-12-08 Success criterion: systems and manual checks
+
+- Type: decision
+- Phase: idea
+- What: Automated tests run the walk-through on Windows, Linux and macOS with every build; the user runs it by hand once before the first version, and uses the app daily for two weeks on macOS and Windows (see decisions/success-criterion-systems.md).
+- Why: Decided by the user in a clarification session; the user has all three systems.
+- Cost of change: medium
