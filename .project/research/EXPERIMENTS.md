@@ -615,3 +615,31 @@ between received chunks. The global fetch cannot change it without an
 Consequence: the service sends a heartbeat comment every 25–30 s, which
 also keeps proxies from closing the idle connection; the client reconnects
 on this error like on any other drop.
+
+## E18 A small MIT library draws a QR code as SVG in the browser that a standard decoder reads
+
+- Result: confirmed
+- Checked on: 2026-12-08, Windows 11, Node 24.23.0, TypeScript 6.0.3
+- By: experiment
+- Status: valid
+
+How it was checked: lean-qr 2.7.4, uqr 0.1.3, qrcode-generator 2.0.4 and
+qrcode 1.5.4 each drew an SVG for an `otpauth://` link of 135 and of 218
+characters at error correction M; @resvg/resvg-js 2.6.2 rendered it to
+pixels at 400 px width and jsqr 1.4.0 decoded it.
+
+Observed: all eight codes decoded to the exact input (QR versions 8 to 11).
+All four are MIT and make no network calls. Browser bundle (min/gzip):
+lean-qr 7.7/4.2 KB, no dependencies, ESM, own types, release 2026-09-07;
+uqr 10.8/4.2 KB (before 1.0); qrcode-generator 20.9/7.6 KB; qrcode
+24.9/9.7 KB, CommonJS only, pulls in yargs and pngjs, no own types. No
+library uses inline `style=` attributes.
+
+Consequence: if a QR code is wanted, lean-qr fits best:
+`generate(uri, { minCorrectionLevel: correction.M })` and `toSvgPath(code)`
+from `lean-qr/extras/svg`, rendered as `<svg viewBox="-4 -4 {size+8}
+{size+8}"><path d=…/></svg>` in React (quiet zone of 4 modules; size it by
+CSS, since `toSvgSource` sets width and height to the module count).
+Keep the key and the link visible next to the code. A camera scan with a
+real authenticator app was not tried. A hand-written encoder (Reed-Solomon,
+version tables, masks) is not worth it.

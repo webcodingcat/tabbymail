@@ -7,7 +7,7 @@ STATUS: IN_PROGRESS
 <!-- One or two sentences per line; details belong in the phase folder. -->
 
 - Milestone: 1
-- Phase: 05 Second factor, password change and recovery, not started
+- Phase: 05 Second factor, password change and recovery, in progress
 - Base branch: wcc/milestone-1
 - Last done: phase 04 closed: devices register and sync encrypted entries
   live through the service; "My devices" in the web interface; all tests green

@@ -27,6 +27,174 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-08 QR code for the second factor (Q2)
+
+- Type: change
+- Phase: phase 05
+- What: The web interface draws the QR code of the `otpauth://` link with lean-qr 2.7 as SVG and shows key and link beside it.
+- Why: The user chose it (Q2), as in the approved draft; E18 shows it decodes.
+- Cost of change: low
+
+## 2026-12-08 Reset link mail is its own notice (Q3)
+
+- Type: change
+- Phase: phase 05
+- What: A requested reset link sends only the mail with the link, which also says that a reset was requested and that it can be ignored.
+- Why: The user chose it (Q3) over a second mail without a link.
+- Cost of change: low
+
+## 2026-12-08 Unfinished recovery sign-in asks for the recovery code again (Q4)
+
+- Type: change
+- Phase: phase 05
+- What: A sign-in with the recovery code sets "recovery sign-in open" until a new second factor is connected; meanwhile every sign-in needs the recovery code, while after a reset with the code the new password alone is enough.
+- Why: The user chose it (Q4) so that the password alone cannot connect a stranger's authenticator app.
+- Cost of change: high
+
+## 2026-12-08 Only the latest reset link works
+
+- Type: assumption
+- Phase: phase 05
+- What: A new reset link makes earlier ones invalid; the latest works once and for one hour.
+- Why: Accepted without a reply at the start of phase 05.
+- Cost of change: low
+
+## 2026-12-08 Reset request reveals no account
+
+- Type: assumption
+- Phase: phase 05
+- What: For an unknown, invited or deactivated account a reset request sends nothing, and the page always gives the same answer.
+- Why: Accepted without a reply at the start of phase 05.
+- Cost of change: low
+
+## 2026-12-08 Reset mails limited per account
+
+- Type: assumption
+- Phase: phase 05
+- What: At most 3 reset mails per account per hour; further requests get the same answer and send nothing.
+- Why: Accepted without a reply at the start of phase 05.
+- Cost of change: low
+
+## 2026-12-08 Wrong codes end a reset link
+
+- Type: assumption
+- Phase: phase 05
+- What: After 5 wrong recovery or second-factor codes on one reset link the link stops working.
+- Why: Accepted without a reply at the start of phase 05.
+- Cost of change: low
+
+## 2026-12-08 Wrong second-factor code counts as failed sign-in
+
+- Type: assumption
+- Phase: phase 05
+- What: A wrong second-factor code at sign-in counts under the existing sign-in limits.
+- Why: Accepted without a reply at the start of phase 05.
+- Cost of change: low
+
+## 2026-12-08 Authenticator entry label
+
+- Type: assumption
+- Phase: phase 05
+- What: The authenticator app shows issuer "Tabbymail" and the label "<user name> (<server host>)".
+- Why: Accepted without a reply at the start of phase 05.
+- Cost of change: low
+
+## 2026-12-08 Second factor is on only after a confirmed code
+
+- Type: assumption
+- Phase: phase 05
+- What: Switching on again before confirming replaces the unconfirmed key; the second factor is on only after a correct code.
+- Why: Accepted without a reply at the start of phase 05.
+- Cost of change: low
+
+## 2026-12-08 Each second-factor code works once
+
+- Type: assumption
+- Phase: phase 05
+- What: A code used once is refused again, also for a password change in the same 30 seconds.
+- Why: Accepted without a reply at the start of phase 05.
+- Cost of change: low
+
+## 2026-12-08 Confirming the new recovery code
+
+- Type: assumption
+- Phase: phase 05
+- What: After a recovery sign-in the user confirms the new code by ticking the box and typing its last group; after a reset it is only shown, then sign-in follows.
+- Why: Accepted without a reply at the start of phase 05.
+- Cost of change: low
+
+## 2026-12-08 Contact address change without password
+
+- Type: assumption
+- Phase: phase 05
+- What: Changing the contact address needs no password; a new request replaces a waiting one, and the current address is refused.
+- Why: Accepted without a reply at the start of phase 05.
+- Cost of change: low
+
+## 2026-12-08 Address confirmation link without sign-in
+
+- Type: assumption
+- Phase: phase 05
+- What: The confirmation link works without a session; the old address is notified when the new one is confirmed.
+- Why: Accepted without a reply at the start of phase 05.
+- Cost of change: low
+
+## 2026-12-08 Failed confirmation mail leaves nothing waiting
+
+- Type: assumption
+- Phase: phase 05
+- What: If the confirmation mail cannot be sent, the page says so and no change waits.
+- Why: Accepted without a reply at the start of phase 05.
+- Cost of change: low
+
+## 2026-12-08 Failed notification does not fail the action
+
+- Type: assumption
+- Phase: phase 05
+- What: If a notification mail cannot be sent, the action still succeeds and only the error code is logged.
+- Why: Accepted without a reply at the start of phase 05.
+- Cost of change: low
+
+## 2026-12-08 Which events send a notification
+
+- Type: assumption
+- Phase: phase 05
+- What: Password change, switching off the second factor, sign-in with the recovery code and both kinds of reset notify; switching on the second factor and a new recovery code do not.
+- Why: Accepted without a reply at the start of phase 05.
+- Cost of change: low
+
+## 2026-12-08 Notification mail content
+
+- Type: assumption
+- Phase: phase 05
+- What: Notifications are short and impersonal: what happened, when, and what to do if it was not the user, without links.
+- Why: Accepted without a reply at the start of phase 05.
+- Cost of change: low
+
+## 2026-12-08 Reset without recovery code keeps the second factor
+
+- Type: assumption
+- Phase: phase 05
+- What: After a reset without the recovery code the second factor stays as it was and connected devices are paused at once.
+- Why: Accepted without a reply at the start of phase 05.
+- Cost of change: low
+
+## 2026-12-08 Paused devices resume in phase 06
+
+- Type: assumption
+- Phase: phase 05
+- What: Resuming paused devices with the new password comes with the app in phase 06 (REC-07, REC-11); until then they stay paused.
+- Why: Accepted without a reply at the start of phase 05.
+- Cost of change: low
+
+## 2026-12-08 User guide pages for recovery and My account
+
+- Type: assumption
+- Phase: phase 05
+- What: The user guide gets a page "Forgot the password" and a page on My account.
+- Why: Accepted without a reply at the start of phase 05.
+- Cost of change: low
+
 ## 2026-12-08 SyncClient retries once after a network failure
 
 - Type: decision

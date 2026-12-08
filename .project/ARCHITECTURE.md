@@ -252,8 +252,9 @@ SQLite, one file in the data folder (`TABBYMAIL_DATA_DIR`). Tables:
   key, sharing public key, wrapped sharing private key, totp secret
   (encrypted with the server secret key), totp enabled, second factor
   setup required (set by a sign-in or reset with the recovery code while
-  the second factor was on, cleared when a new one is connected), sync
-  revision,
+  the second factor was on, cleared when a new one is connected),
+  recovery sign-in open (set by a sign-in with the recovery code, cleared
+  when a new second factor is connected), sync revision,
   seed open (set by a reset without the recovery code, cleared by the
   first accepted write)
 - `invitations`, `reset_tokens`, `address_changes`: token hash, account,
@@ -338,7 +339,10 @@ Sign-in and session (web)
   session: until it has stored a new recovery code (`PUT /me/recovery-code`)
   and connected a new second factor (`/me/totp/*`), every other route
   answers `403 second_factor_setup_required`. The old recovery code stays
-  valid until the new one is stored.
+  valid until the new one is stored. While "recovery sign-in open" is
+  set, a sign-in without `recoveryProof` answers `401
+  second_factor_required` as well; after a reset with the recovery code
+  the new password alone is enough.
 - `POST /auth/logout`
 
 Account setup and recovery (no session)

@@ -67,7 +67,7 @@ interface" the pages the service delivers.
 ### Mail the service sends (`NOTE`)
 
 - NOTE-01 The service sends its mail through a mail server the operator configures (goal 3) [unit]
-- NOTE-02 The user gets a notification after every recovery, every password change, every switching off of the second factor and every reset link requested; a notification contains no link that changes anything (goal 2) [unit]
+- NOTE-02 The user gets a notification after every recovery, every password change, every switching off of the second factor and every reset link requested (for a reset link, the mail with the link itself says that a reset was requested and that it can be ignored); a notification contains no link that changes anything (goal 2) [unit]
 - NOTE-03 Mail from the service is written in the language of the account, German or English (goal 3) [unit]
 
 ### Synced data (`SYNC`)

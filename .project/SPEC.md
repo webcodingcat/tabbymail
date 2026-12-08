@@ -38,6 +38,8 @@ Web interface and app interface
   project's own CSS)
 - i18next 27 for German and English
 - Tiptap 3.35 (MIT core extensions only) as editor for formatted mail
+- lean-qr 2.7 (MIT) draws the QR code of the second factor as SVG in
+  the web interface
 - DOMPurify 3.5 to clean HTML mail before display
 
 Desktop app
