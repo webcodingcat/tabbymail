@@ -27,6 +27,142 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-08 Client address behind a reverse proxy (Q1)
+
+- Type: change
+- Phase: phase 03
+- What: An optional setting `TABBYMAIL_TRUSTED_PROXIES` names the reverse proxy's addresses or ranges; only from them is `X-Forwarded-For` trusted, otherwise the direct address counts.
+- Why: The user chose it (Q1) so the per-address sign-in limit (AUTH-06) works behind a proxy and is safe by default.
+- Cost of change: low
+
+## 2026-12-08 Server command creates administrator invitations
+
+- Type: assumption
+- Phase: phase 03
+- What: The command `create-admin <user name> <contact address>` creates an invitation with the administrator right, prints the link and mails it if mail is configured, also when administrators exist.
+- Why: Planner's assumption for phase 03, accepted without a reply (Accept assumptions: yes).
+- Cost of change: low
+
+## 2026-12-08 Administrator tasks as server commands
+
+- Type: assumption
+- Phase: phase 03
+- What: Commands `invite`, `accounts`, `deactivate`, `reactivate`, `delete` (acts only with `--yes`), `grant-admin`, `revoke-admin` name accounts by user name.
+- Why: Planner's assumption for phase 03, accepted without a reply (Accept assumptions: yes).
+- Cost of change: medium
+
+## 2026-12-08 Invitation creates an invited account
+
+- Type: assumption
+- Phase: phase 03
+- What: An invitation creates the account in state Invited; re-inviting an invited name issues a new link and voids the old one; a set-up name is refused.
+- Why: Planner's assumption for phase 03, accepted without a reply (Accept assumptions: yes).
+- Cost of change: medium
+
+## 2026-12-08 Deleting an invited account withdraws the invitation
+
+- Type: assumption
+- Phase: phase 03
+- What: Deleting an invited account voids its link at once.
+- Why: Planner's assumption for phase 03, accepted without a reply (Accept assumptions: yes).
+- Cost of change: low
+
+## 2026-12-08 User name and contact address format
+
+- Type: assumption
+- Phase: phase 03
+- What: User names are 1 to 64 characters of a-z, 0-9, dot, dash and underscore, compared case-insensitively; contact addresses only need the form name@domain.
+- Why: Planner's assumption for phase 03, accepted without a reply (Accept assumptions: yes).
+- Cost of change: medium
+
+## 2026-12-08 Password rule: at least 10 characters
+
+- Type: assumption
+- Phase: phase 03
+- What: A new password needs at least 10 characters, no other rules, entered twice on the setup page.
+- Why: Planner's assumption for phase 03, accepted without a reply (Accept assumptions: yes).
+- Cost of change: low
+
+## 2026-12-08 Language of invitation mails
+
+- Type: assumption
+- Phase: phase 03
+- What: The invitation mail uses the language of the administrator's interface (command: `--language de|en`, default English); the account takes the setup page's language and later switches change its mail language.
+- Why: Planner's assumption for phase 03, accepted without a reply (Accept assumptions: yes).
+- Cost of change: low
+
+## 2026-12-08 Invitation without working mail
+
+- Type: assumption
+- Phase: phase 03
+- What: Without configured or reachable mail the invitation is still created, the link shown to copy with a notice; the service starts without mail settings and says so.
+- Why: Planner's assumption for phase 03, accepted without a reply (Accept assumptions: yes).
+- Cost of change: low
+
+## 2026-12-08 Sign-in limits
+
+- Type: assumption
+- Phase: phase 03
+- What: 5 wrong sign-ins per user name in 15 minutes lock that name for 15 minutes; 20 attempts per network address per 15 minutes; unknown names are counted the same way.
+- Why: Planner's assumption for phase 03, accepted without a reply (Accept assumptions: yes).
+- Cost of change: low
+
+## 2026-12-08 Ended session shows sign-in with notice
+
+- Type: assumption
+- Phase: phase 03
+- What: A page whose session ended (sign-out, 30 minutes idle, account deactivated or deleted) shows the sign-in page with a short notice.
+- Why: Planner's assumption for phase 03, accepted without a reply (Accept assumptions: yes).
+- Cost of change: low
+
+## 2026-12-08 Deactivating or deleting ends sessions
+
+- Type: assumption
+- Phase: phase 03
+- What: Deactivating or deleting an account ends its web sessions at once.
+- Why: Planner's assumption for phase 03, accepted without a reply (Accept assumptions: yes).
+- Cost of change: low
+
+## 2026-12-08 Administrators may act on their own account
+
+- Type: assumption
+- Phase: phase 03
+- What: An administrator may deactivate, demote or delete their own account while another active administrator remains; only active administrators count.
+- Why: Planner's assumption for phase 03, accepted without a reply (Accept assumptions: yes).
+- Cost of change: low
+
+## 2026-12-08 My account page in phase 03
+
+- Type: assumption
+- Phase: phase 03
+- What: After sign-in the user lands on My account with user name, contact address, language switch and Sign out; Administration shows only for administrators.
+- Why: Planner's assumption for phase 03, accepted without a reply (Accept assumptions: yes).
+- Cost of change: low
+
+## 2026-12-08 Forgot password link waits for phase 05
+
+- Type: assumption
+- Phase: phase 03
+- What: The sign-in page shows no Forgot password link until phase 05 builds it.
+- Why: Planner's assumption for phase 03, accepted without a reply (Accept assumptions: yes).
+- Cost of change: low
+
+## 2026-12-08 Recovery code alphabet
+
+- Type: assumption
+- Phase: phase 03
+- What: The recovery code uses A-Z and 2-7; typing ignores case, spaces and dashes.
+- Why: Planner's assumption for phase 03, accepted without a reply (Accept assumptions: yes).
+- Cost of change: high
+
+## 2026-12-08 Deleted accounts are overwritten in the database file
+
+- Type: assumption
+- Phase: phase 03
+- What: Account deletion overwrites the deleted data in the database file so it cannot be recovered from it.
+- Why: Planner's assumption for phase 03, accepted without a reply (Accept assumptions: yes).
+- Cost of change: low
+
 ## 2026-12-08 App window status names the Tabbymail server
 
 - Type: decision

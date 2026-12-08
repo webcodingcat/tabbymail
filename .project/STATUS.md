@@ -7,7 +7,7 @@ STATUS: IN_PROGRESS
 <!-- One or two sentences per line; details belong in the phase folder. -->
 
 - Milestone: 1
-- Phase: 03 Accounts and administration, not started
+- Phase: 03 Accounts and administration, in progress
 - Base branch: wcc/milestone-1
 - Last done: phase 02 closed after the user approved the screen drafts (APP-04)
   in four rounds; approved values written into UI-SPEC.md

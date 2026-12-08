@@ -272,6 +272,10 @@ Configuration, all by environment variable:
 - `TABBYMAIL_SMTP_HOST`, `TABBYMAIL_SMTP_PORT`, `TABBYMAIL_SMTP_SECURITY`
   (`starttls`, `tls` or `none`; default `starttls`), `TABBYMAIL_SMTP_USER`,
   `TABBYMAIL_SMTP_PASSWORD`, `TABBYMAIL_MAIL_FROM`
+- `TABBYMAIL_TRUSTED_PROXIES`: optional, comma-separated addresses or
+  ranges (CIDR) of the reverse proxy. Only from these does the service take
+  the client address out of `X-Forwarded-For`; without it the address of
+  the direct connection counts, for the per-address sign-in limit too.
 - `TABBYMAIL_SECRET_KEY`: the server secret key, 32 bytes as Base64;
   optional. Without it the service creates the key at its first start as
   the file `secret.key` in the data folder, readable only by its own user.
