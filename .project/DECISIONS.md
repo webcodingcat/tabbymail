@@ -27,6 +27,22 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-08 SyncClient retries once after a network failure
+
+- Type: decision
+- Phase: phase 04
+- What: When a sync round fails on the network, `SyncClient` runs push and pull once more; pushing twice is safe because the service overwrites the entry.
+- Why: After a service restart the first request on an old kept-alive connection fails with a reset.
+- Cost of change: low
+
+## 2026-12-08 Undecryptable entries stop the sync round
+
+- Type: decision
+- Phase: phase 04
+- What: If a pulled entry cannot be decrypted, `syncNow` throws and leaves the store untouched.
+- Why: Applying part of a round would skip the entry for good.
+- Cost of change: low
+
 ## 2026-12-08 Sync routes check the device before reading the body
 
 - Type: decision

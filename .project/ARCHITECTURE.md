@@ -40,7 +40,10 @@ All packages live in one pnpm workspace under `packages/`.
     calls of a device: `register`, `session`, `pullItems`, `pushItems`,
     `events`), both on one fetch wrapper and error mapping
     (`ServiceError`), and `SyncClient`
-    (pull, push, event stream, conflict rule)
+    (pull, push, event stream, conflict rule; `onStateLost` with
+    `device_locked`, `account_deactivated` or `unknown_device`) over a
+    `SyncStore` interface (revision, entries, pending changes);
+    `MemorySyncStore` serves tests, the engine brings its own store
   - `schemas`: the content schemas of the sync collections
 - Depends on: nothing in the workspace
 
