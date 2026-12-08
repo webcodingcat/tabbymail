@@ -1,5 +1,5 @@
 import "./mail.css";
-import { useState, type ReactElement } from "react";
+import { useState, useSyncExternalStore, type ReactElement } from "react";
 import {
   Badge,
   BusyIndicator,
@@ -171,23 +171,56 @@ function MessageRow(props: { message: SampleMessage }): ReactElement {
   );
 }
 
+const DARK_QUERY = "(prefers-color-scheme: dark)";
+
+function subscribeTheme(onChange: () => void): () => void {
+  const media = window.matchMedia(DARK_QUERY);
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-theme"],
+  });
+  media.addEventListener("change", onChange);
+  return () => {
+    observer.disconnect();
+    media.removeEventListener("change", onChange);
+  };
+}
+
+/** Dark when the bar says dark, or says system and the system is dark. */
+function isDark(): boolean {
+  const theme = document.documentElement.dataset.theme;
+  if (theme !== undefined) return theme === "dark";
+  return window.matchMedia(DARK_QUERY).matches;
+}
+
+/** Colours that turn a mail dark; image placeholders keep their own. */
+const DARK_CONTENT =
+  "body{color:#ecebe8;background:#211f1d}" +
+  "body *:not(.remote){color:inherit!important;background-color:transparent!important;border-color:#35322e!important}" +
+  "a{color:#7daaf5!important}";
+
 /** HTML mail in its own sandboxed frame: no scripts, nothing from the network until allowed. */
 function MailFrame(props: {
   body: string;
   allowRemote: boolean;
+  original: boolean;
 }): ReactElement {
   const { t } = useMailDraft();
+  const dark = useSyncExternalStore(subscribeTheme, isDark);
+  const adapted = dark && !props.original;
   const images = props.allowRemote
     ? ".remote{background:linear-gradient(135deg,#d9c3a0,#7d6a55);color:#fff}"
     : ".remote{background:#ece9e4;color:#a29d95}";
   const doc = `<!doctype html><html><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
 <style>body{margin:0;padding:16px 24px;font:14px/1.5 system-ui,sans-serif;color:#1f1d1a;background:#fff}
-.remote{display:grid;place-items:center;font:600 20px system-ui}${images}</style>
+.remote{display:grid;place-items:center;font:600 20px system-ui}${images}${adapted ? DARK_CONTENT : ""}</style>
 </head><body>${props.body}</body></html>`;
   return (
     <iframe
       className="mail-frame"
+      data-adapted={adapted ? "dark" : undefined}
       title={t("reading.content")}
       sandbox=""
       srcDoc={doc}
@@ -230,6 +263,8 @@ function Security(props: { message: SampleMessage }): ReactElement | null {
 
 function ReadingPane(props: {
   message: SampleMessage | undefined;
+  original: boolean;
+  onOriginalChange: (original: boolean) => void;
 }): ReactElement {
   const { t } = useMailDraft();
   const [allowRemote, setAllowRemote] = useState(false);
@@ -312,8 +347,15 @@ function ReadingPane(props: {
             ))}
           </div>
         ) : null}
+        <Switch isSelected={props.original} onChange={props.onOriginalChange}>
+          {t("reading.showOriginal")}
+        </Switch>
       </header>
-      <MailFrame body={m.body} allowRemote={allowRemote} />
+      <MailFrame
+        body={m.body}
+        allowRemote={allowRemote}
+        original={props.original}
+      />
     </section>
   );
 }
@@ -331,6 +373,8 @@ function MailWindow(props: {
 }): ReactElement {
   const { t } = useMailDraft();
   const [selectedId, setSelectedId] = useState(props.selectedId);
+  // The mail content choice holds while moving between mails (setting mailContentTheme).
+  const [original, setOriginal] = useState(false);
   const messages = props.messages === "busy" ? [] : props.messages;
   const selected = messages.find((m) => m.id === selectedId);
   return (
@@ -373,7 +417,12 @@ function MailWindow(props: {
             </List>
           )}
         </section>
-        <ReadingPane key={selected?.id ?? "none"} message={selected} />
+        <ReadingPane
+          key={selected?.id ?? "none"}
+          message={selected}
+          original={original}
+          onOriginalChange={setOriginal}
+        />
       </div>
     </div>
   );

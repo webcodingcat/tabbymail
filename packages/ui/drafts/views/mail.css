@@ -187,6 +187,9 @@
   border-radius: var(--tm-radius);
   background: #ffffff;
 }
+.mail-frame[data-adapted="dark"] {
+  background: #211f1d;
+}
 
 /* Compose */
 .mail-compose {
