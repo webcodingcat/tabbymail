@@ -9,6 +9,17 @@ export const en = {
     hide: "Hide password",
   },
   busy: "Working…",
+  dialog: {
+    close: "Close",
+    cancel: "Cancel",
+    lost: "This will be lost:",
+  },
+  recoveryCode: {
+    heading: "Recovery code",
+    copy: "Copy",
+    copied: "Copied",
+    print: "Print",
+  },
 } as const;
 
 export const de: Messages<typeof en> = {
@@ -20,4 +31,15 @@ export const de: Messages<typeof en> = {
     hide: "Passwort verbergen",
   },
   busy: "Wird ausgeführt…",
+  dialog: {
+    close: "Schließen",
+    cancel: "Abbrechen",
+    lost: "Dabei geht verloren:",
+  },
+  recoveryCode: {
+    heading: "Wiederherstellungscode",
+    copy: "Kopieren",
+    copied: "Kopiert",
+    print: "Drucken",
+  },
 };

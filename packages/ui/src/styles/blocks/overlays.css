@@ -1,0 +1,220 @@
+/* Overlays and feedback: dialogs, notices, empty state, recovery code. */
+
+/* Dialog and confirmation dialog */
+.tm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: var(--tm-space-4);
+  background: rgb(0 0 0 / 0.35);
+}
+.tm-overlay[data-entering] {
+  animation: tm-fade 0.15s ease-out;
+}
+.tm-overlay[data-exiting] {
+  animation: tm-fade 0.1s ease-in reverse;
+}
+@keyframes tm-fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tm-overlay[data-entering],
+  .tm-overlay[data-exiting] {
+    animation: none;
+  }
+}
+.tm-modal {
+  width: min(480px, 100%);
+  max-height: calc(100vh - var(--tm-space-8));
+  overflow: auto;
+  border: 1px solid var(--tm-color-border);
+  border-radius: var(--tm-radius);
+  background: var(--tm-color-surface);
+  box-shadow: 0 12px 40px var(--tm-color-shadow);
+}
+.tm-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tm-space-4);
+  padding: var(--tm-space-6);
+  outline: none;
+}
+.tm-dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--tm-space-3);
+}
+.tm-dialog-header .tm-button[data-variant="icon"] {
+  margin: calc(var(--tm-space-2) * -1) calc(var(--tm-space-2) * -1) 0 0;
+}
+.tm-dialog-title {
+  margin: 0;
+  font-size: var(--tm-text-title);
+  font-weight: 600;
+}
+.tm-dialog-body > :first-child {
+  margin-top: 0;
+}
+.tm-dialog-body > :last-child {
+  margin-bottom: 0;
+}
+.tm-dialog-lost {
+  padding: var(--tm-space-3);
+  border-radius: var(--tm-radius);
+  background: var(--tm-color-error-soft);
+}
+.tm-dialog-lost-label {
+  margin: 0 0 var(--tm-space-1);
+  color: var(--tm-color-error);
+  font-weight: 600;
+}
+.tm-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--tm-space-2);
+}
+
+/* Notice */
+.tm-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--tm-space-3);
+  padding: var(--tm-space-3) var(--tm-space-4);
+  border: 1px solid currentColor;
+  border-radius: var(--tm-radius);
+}
+.tm-notice[data-kind="info"] {
+  color: var(--tm-color-accent);
+  background: var(--tm-color-selection);
+}
+.tm-notice[data-kind="warning"] {
+  color: var(--tm-color-warning);
+  background: var(--tm-color-warning-soft);
+}
+.tm-notice[data-kind="error"] {
+  color: var(--tm-color-error);
+  background: var(--tm-color-error-soft);
+}
+.tm-notice[data-kind="success"] {
+  color: var(--tm-color-success);
+  background: var(--tm-color-success-soft);
+}
+.tm-notice[data-banner] {
+  border-width: 0 0 1px;
+  border-radius: 0;
+  padding: var(--tm-space-2) var(--tm-space-4);
+  align-items: center;
+}
+.tm-notice-icon {
+  flex: none;
+  margin-top: 1px;
+}
+.tm-notice-content {
+  flex: 1;
+  min-width: 0;
+  color: var(--tm-color-text);
+}
+.tm-notice-title {
+  margin: 0;
+  font-weight: 600;
+}
+.tm-notice-text > :first-child {
+  margin-top: 0;
+}
+.tm-notice-text > :last-child {
+  margin-bottom: 0;
+}
+.tm-notice-action {
+  flex: none;
+  color: var(--tm-color-text);
+}
+
+/* Empty state */
+.tm-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--tm-space-2);
+  padding: var(--tm-space-8) var(--tm-space-4);
+  text-align: center;
+  color: var(--tm-color-muted);
+}
+.tm-empty-title {
+  margin: 0;
+  font-size: var(--tm-text-heading);
+  font-weight: 600;
+  color: var(--tm-color-text);
+}
+.tm-empty-text > :first-child {
+  margin-top: 0;
+}
+.tm-empty-text > :last-child {
+  margin-bottom: 0;
+}
+.tm-empty-action {
+  margin-top: var(--tm-space-2);
+}
+
+/* Recovery code display */
+.tm-recovery {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tm-space-3);
+  padding: var(--tm-space-4);
+  border: 1px solid var(--tm-color-border);
+  border-radius: var(--tm-radius);
+  background: var(--tm-color-surface-raised);
+}
+.tm-recovery-heading {
+  margin: 0;
+  font-size: var(--tm-text-small);
+  color: var(--tm-color-muted);
+}
+.tm-recovery-code {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tm-space-2) var(--tm-space-3);
+  margin: 0;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+  font-size: var(--tm-text-title);
+  letter-spacing: 0.08em;
+}
+.tm-recovery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tm-space-2);
+}
+
+/* Printing a recovery code shows only its heading and the code. */
+@media print {
+  html[data-tm-print="recovery-code"] body * {
+    visibility: hidden;
+  }
+  html[data-tm-print="recovery-code"] .tm-recovery[data-printing],
+  html[data-tm-print="recovery-code"] .tm-recovery[data-printing] * {
+    visibility: visible;
+  }
+  html[data-tm-print="recovery-code"] .tm-recovery[data-printing] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border: none;
+    background: none;
+    color: #000;
+  }
+  html[data-tm-print="recovery-code"]
+    .tm-recovery[data-printing]
+    .tm-recovery-heading {
+    color: #000;
+    font-size: 16px;
+  }
+  html[data-tm-print="recovery-code"] .tm-recovery-actions {
+    display: none;
+  }
+}
