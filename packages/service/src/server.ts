@@ -105,6 +105,7 @@ export async function buildServer(
   const devices = createDevices({ db, clock, limits });
   const events = createEventHub({
     db,
+    clock,
     heartbeatMs: options.heartbeatMs ?? HEARTBEAT_MS,
   });
   // Open streams would keep close() waiting.

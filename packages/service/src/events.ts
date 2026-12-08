@@ -1,7 +1,8 @@
 import type { ServerResponse } from "node:http";
 import type { Kysely } from "kysely";
 import type { DatabaseSchema } from "./db.js";
-import { deviceRefusal, type AuthenticatedDevice } from "./devices.js";
+import { serveDevice, type AuthenticatedDevice } from "./devices.js";
+import type { Clock } from "./types.js";
 
 /** The open `GET /sync/events` streams of the service. */
 export interface EventHub {
@@ -45,14 +46,15 @@ function event(name: string, data: unknown): string {
 
 /**
  * A registry of open event streams per account. The heartbeat writes a
- * comment to every stream and ends the streams of devices that may no
- * longer be served (a change made by a server command in another process).
+ * comment to every stream, counts it as the device's contact, and ends the
+ * streams of devices that may no longer be served (a change made by a
+ * server command in another process).
  */
 export function createEventHub(deps: {
   db: Kysely<DatabaseSchema>;
+  clock: Clock;
   heartbeatMs: number;
 }): EventHub {
-  const { db } = deps;
   const byAccount = new Map<string, Set<Stream>>();
 
   const all = (): Stream[] =>
@@ -71,7 +73,7 @@ export function createEventHub(deps: {
     beating = true;
     try {
       for (const stream of all()) {
-        if ((await deviceRefusal(db, stream.device.id)) !== null) end(stream);
+        if ((await serveDevice(deps, stream.device.id)) !== null) end(stream);
         else write(stream, ": ping\n\n");
       }
     } catch {

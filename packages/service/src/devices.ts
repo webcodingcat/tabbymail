@@ -80,6 +80,35 @@ function refusalOf(row: {
   return null;
 }
 
+/** Counts as the device's contact at most once a minute. */
+async function touchContact(
+  deps: { db: Kysely<DatabaseSchema>; clock: Clock },
+  row: { id: string; last_contact: number },
+): Promise<void> {
+  const now = deps.clock.now();
+  if (now - row.last_contact < CONTACT_INTERVAL_MS) return;
+  await deps.db
+    .updateTable("devices")
+    .set({ last_contact: now })
+    .where("id", "=", row.id)
+    .execute();
+}
+
+/**
+ * Why a device may no longer be served, or null; a device that may be
+ * served gets its contact touched like by a request (an open event stream).
+ */
+export async function serveDevice(
+  deps: { db: Kysely<DatabaseSchema>; clock: Clock },
+  deviceId: string,
+): Promise<DeviceRefusal | null> {
+  const row = await findDevice(deps.db, deviceId);
+  if (!row) return "unknown_device";
+  const refusal = refusalOf(row);
+  if (refusal === null) await touchContact(deps, row);
+  return refusal;
+}
+
 /** Why a device may no longer be served, or null. */
 export async function deviceRefusal(
   db: Kysely<DatabaseSchema>,
@@ -115,14 +144,7 @@ export function requireDevice(deps: {
     }
     const refusal = refusalOf(row);
     if (refusal) throw REFUSALS[refusal]();
-    const now = clock.now();
-    if (now - row.last_contact >= CONTACT_INTERVAL_MS) {
-      await db
-        .updateTable("devices")
-        .set({ last_contact: now })
-        .where("id", "=", row.id)
-        .execute();
-    }
+    await touchContact({ db, clock }, row);
     request.device = {
       id: row.id,
       accountId: row.account_id,
