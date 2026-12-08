@@ -307,7 +307,8 @@ cookie `tabbymail_session` plus the header `X-CSRF-Token`, whose value
 `Authorization: Bearer <deviceId>.<credential>`.
 
 Error codes used so far (status, code): 400 `validation_error`,
-`invalid_username`, `invalid_address`; 401 `invalid_credentials`,
+`invalid_username`, `invalid_address`, `bad_request`; 413 `body_too_large`;
+415 `unsupported_media_type`; 500 `internal_error`; 401 `invalid_credentials`,
 `not_signed_in`; 403 `csrf_failed`, `account_deactivated` (right key of a
 deactivated account), `forbidden`; 404 `invalid_invitation`, `not_found`;
 409 `username_taken`, `last_administrator`; 429 `too_many_attempts`.
