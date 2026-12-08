@@ -7,6 +7,7 @@ import { createRoot } from "react-dom/client";
 import { createWebTranslator } from "./language.js";
 import { AccountPage } from "./pages/account.js";
 import { AdminPage } from "./pages/admin.js";
+import { ConfirmAddressPage } from "./pages/confirm-address.js";
 import { DevicesPage } from "./pages/devices.js";
 import { ForgotPasswordPage } from "./pages/forgot-password.js";
 import { LoginPage } from "./pages/login.js";
@@ -23,9 +24,7 @@ function redirectOf(
   isAdmin: boolean,
 ): string | null {
   switch (page) {
-    // The address confirmation is rendered as sign-in until its page exists.
     case "login":
-    case "confirmAddress":
       return signedIn ? "/account" : null;
     case "account":
     case "devices":
@@ -36,6 +35,7 @@ function redirectOf(
     case "invite":
     case "forgotPassword":
     case "reset":
+    case "confirmAddress":
       return null;
   }
 }
@@ -52,10 +52,12 @@ function Pages(): ReactElement {
     if (redirect !== null) navigate(redirect, { replace: true });
   }, [redirect, navigate]);
 
-  // Account setup and password reset need no session and do not wait for one.
+  // Account setup, password reset and address confirmation need no session
+  // and do not wait for one.
   if (route.name === "invite") return <SetupPage />;
   if (route.name === "forgotPassword") return <ForgotPasswordPage />;
   if (route.name === "reset") return <ResetPage />;
+  if (route.name === "confirmAddress") return <ConfirmAddressPage />;
   if (loading || redirect !== null) {
     return (
       <main className="page">
@@ -65,9 +67,7 @@ function Pages(): ReactElement {
   }
   // Steps a recovery sign-in left open come before every other page.
   if (me !== null && me.requiredSteps.length > 0) return <RecoverySetupPage />;
-  if (route.name === "login" || route.name === "confirmAddress") {
-    return <LoginPage />;
-  }
+  if (route.name === "login") return <LoginPage />;
   if (route.name === "devices") return <DevicesPage />;
   if (route.name === "admin") return <AdminPage />;
   return <AccountPage />;

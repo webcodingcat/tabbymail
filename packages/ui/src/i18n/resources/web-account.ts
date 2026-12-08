@@ -12,7 +12,6 @@ export const en = {
   busy: "Loading",
   account: {
     userName: "User name",
-    contactAddress: "Contact address",
   },
   password: {
     title: "Password",
@@ -33,6 +32,10 @@ export const en = {
     save: "Change address",
     pending:
       "A confirmation link went to {{address}}. It is valid for 24 hours; the address counts once it is confirmed.",
+    invalidAddress: "Enter the new address in the form name@domain.",
+    sameAddress: "This is already the current address. Enter a different one.",
+    mailNotSent:
+      "The confirmation mail could not be sent. The address stays as it is; try again later.",
   },
   factor: {
     title: "Second factor",
@@ -123,7 +126,6 @@ export const de: Messages<typeof en> = {
   busy: "Wird geladen",
   account: {
     userName: "Benutzername",
-    contactAddress: "Kontaktadresse",
   },
   password: {
     title: "Passwort",
@@ -145,6 +147,11 @@ export const de: Messages<typeof en> = {
     save: "Adresse ändern",
     pending:
       "Ein Bestätigungslink ging an {{address}}. Er gilt 24 Stunden; die Adresse zählt erst nach der Bestätigung.",
+    invalidAddress: "Die neue Adresse in der Form name@domain eingeben.",
+    sameAddress:
+      "Das ist schon die aktuelle Adresse. Bitte eine andere eingeben.",
+    mailNotSent:
+      "Die Bestätigungsmail konnte nicht gesendet werden. Die Adresse bleibt, wie sie ist; bitte später erneut versuchen.",
   },
   factor: {
     title: "Zweiter Faktor",
