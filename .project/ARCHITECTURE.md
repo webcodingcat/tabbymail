@@ -25,7 +25,9 @@ All packages live in one pnpm workspace under `packages/`.
     { authKey, kek, offlineSeed }`
   - `createAccountKeys()`, `wrapKey(key, kek)`, `unwrapKey(wrapped, kek)`
   - `recoveryCode.generate()`, `recoveryCode.parse(text)`,
-    `recoveryCode.derive(code) → { recoveryKek, recoveryProof }`
+    `recoveryCode.format(bytes)`, `recoveryCode.lastGroup(text)`,
+    `recoveryCode.derive(bytes) → { recoveryKek, recoveryProof }` (the
+    20 bytes `parse` returns)
   - `sealForOffline(key, offlinePublicKey)`, `openOffline(sealed,
     offlineSeed)`
   - `encryptItem(item, accountKey, context)`, `decryptItem(envelope,
@@ -80,8 +82,9 @@ All packages live in one pnpm workspace under `packages/`.
   the commands of CLI-01 and CLI-02; configuration through `TABBYMAIL_*`
   variables.
 - Depends on: none of the client packages; it treats all key material as
-  opaque bytes. It shares only the request and response types with core
-  (exported from `core/api-types`).
+  opaque bytes. It shares the request and response types with core
+  (exported from `core/api-types`) and takes `DEFAULT_KDF` from core, so
+  the stable fake prelogin answer for unknown names matches real ones.
 
 ### web (`@tabbymail/web`)
 
@@ -244,9 +247,9 @@ SQLite, one file in the data folder (`TABBYMAIL_DATA_DIR`). Tables:
   seed open (set by a reset without the recovery code, cleared by the
   first accepted write)
 - `invitations`, `reset_tokens`, `address_changes`: token hash, account,
-  expiry, used
-- `sessions`: token hash, account, last activity, signed in with the
-  recovery code (web sessions)
+  created, expiry, used
+- `sessions`: token hash, account, CSRF token, created, last activity,
+  signed in with the recovery code (web sessions)
 - `clients`: id, kind, name, sign-in method; one built-in row of kind
   `desktop` with sign-in method `password`. A registered webmailer becomes
   a further row with a sign-in method of its own.

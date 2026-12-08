@@ -27,6 +27,22 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-08 Service uses DEFAULT_KDF from core
+
+- Type: decision
+- Phase: phase 03
+- What: The service imports `DEFAULT_KDF` from core at runtime for the fake prelogin answer to unknown names.
+- Why: The fake answer must match the real defaults, or unknown names become detectable (AUTH-08).
+- Cost of change: low
+
+## 2026-12-08 Truthful server command results
+
+- Type: decision
+- Phase: phase 03
+- What: `deactivate` on an invited account and `reactivate` on an account that is not deactivated change nothing, say so on stderr and exit 1; the web routes still answer 204.
+- Why: The commands printed success although nothing changed.
+- Cost of change: low
+
 ## 2026-12-08 Administration page reloads after each change
 
 - Type: decision
