@@ -310,6 +310,34 @@
 .tm-switch[data-selected] .tm-switch-thumb {
   transform: translateX(14px);
 }
+/* Switch with icons: a larger thumb shows the icon of the current state. */
+.tm-switch[data-icons] .tm-switch-track {
+  width: 44px;
+  height: 24px;
+  border-radius: 12px;
+}
+.tm-switch[data-icons] .tm-switch-thumb {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  color: var(--tm-color-muted);
+}
+.tm-switch[data-icons][data-selected] .tm-switch-thumb {
+  transform: translateX(20px);
+  color: var(--tm-color-accent);
+}
+.tm-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
 
 /* Badge */
 .tm-badge {

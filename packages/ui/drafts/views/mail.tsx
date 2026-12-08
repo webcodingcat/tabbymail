@@ -10,8 +10,10 @@ import {
   List,
   ListRow,
   MenuButton,
+  MoonIcon,
   Notice,
   SelectField,
+  SunIcon,
   Switch,
   TextField,
   Toolbar,
@@ -355,6 +357,9 @@ function ReadingPane(props: {
         <Switch
           isSelected={dark}
           onChange={(on) => props.onContentThemeChange(on ? "dark" : "light")}
+          offIcon={<SunIcon />}
+          onIcon={<MoonIcon />}
+          hideLabel
         >
           {t("reading.contentDark")}
         </Switch>

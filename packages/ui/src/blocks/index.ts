@@ -5,8 +5,10 @@ export {
   Checkbox,
   IconButton,
   LanguageSelect,
+  MoonIcon,
   PasswordField,
   SelectField,
+  SunIcon,
   Switch,
   TextField,
 } from "./controls.js";

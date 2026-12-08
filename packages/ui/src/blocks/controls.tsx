@@ -259,20 +259,75 @@ export function Checkbox(props: {
   );
 }
 
+/**
+ * A switch; with `offIcon` and `onIcon` the thumb shows the icon of the
+ * current state. `hideLabel` hides the label visually; it stays the
+ * accessible name.
+ */
 export function Switch(props: {
   children: ReactNode;
   isSelected?: boolean;
   onChange?: (selected: boolean) => void;
   isDisabled?: boolean;
+  offIcon?: ReactNode;
+  onIcon?: ReactNode;
+  hideLabel?: boolean;
 }): ReactElement {
-  const { children, ...rest } = props;
+  const { children, offIcon, onIcon, hideLabel = false, ...rest } = props;
+  const withIcons = offIcon !== undefined && onIcon !== undefined;
   return (
-    <RacSwitch {...rest} className="tm-switch">
-      <span className="tm-switch-track" aria-hidden="true">
-        <span className="tm-switch-thumb" />
-      </span>
-      <span>{children}</span>
+    <RacSwitch
+      {...rest}
+      className="tm-switch"
+      data-icons={withIcons ? "" : undefined}
+    >
+      {({ isSelected }) => (
+        <>
+          <span className="tm-switch-track" aria-hidden="true">
+            <span className="tm-switch-thumb">
+              {withIcons ? (isSelected ? onIcon : offIcon) : null}
+            </span>
+          </span>
+          <span className={hideLabel ? "tm-visually-hidden" : undefined}>
+            {children}
+          </span>
+        </>
+      )}
     </RacSwitch>
+  );
+}
+
+/** A sun, for the light side of a switch. */
+export function SunIcon(): ReactElement {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="14"
+      height="14"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="4.5" />
+      <path d="M12 1.5v2.5M12 20v2.5M1.5 12h2.5M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8" />
+    </svg>
+  );
+}
+
+/** A crescent moon, for the dark side of a switch. */
+export function MoonIcon(): ReactElement {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="14"
+      height="14"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <path d="M15.5 3a9 9 0 1 0 5.5 13.6A7.5 7.5 0 0 1 15.5 3z" />
+    </svg>
   );
 }
 

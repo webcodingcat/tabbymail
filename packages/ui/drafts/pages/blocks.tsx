@@ -12,10 +12,12 @@ import {
   List,
   ListRow,
   MenuButton,
+  MoonIcon,
   Notice,
   PasswordField,
   RecoveryCodeDisplay,
   SelectField,
+  SunIcon,
   Switch,
   Tabs,
   TextField,
@@ -96,6 +98,7 @@ function Fields(): ReactElement {
   const [theme, setTheme] = useState<"system" | "light" | "dark">("system");
   const [checked, setChecked] = useState(true);
   const [on, setOn] = useState(true);
+  const [dark, setDark] = useState(false);
   return (
     <>
       <h2>Fields</h2>
@@ -153,6 +156,15 @@ function Fields(): ReactElement {
         </Switch>
         <Switch>Notifications</Switch>
         <Switch isDisabled>Disabled</Switch>
+        <Switch
+          isSelected={dark}
+          onChange={setDark}
+          offIcon={<SunIcon />}
+          onIcon={<MoonIcon />}
+          hideLabel
+        >
+          Show mail dark
+        </Switch>
       </div>
       <h3>Badge and busy indicator</h3>
       <div className="drafts-row">
