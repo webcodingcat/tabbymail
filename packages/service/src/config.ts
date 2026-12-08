@@ -59,13 +59,7 @@ function parseListen(value: string): { host: string; port: number } {
   const host = value.slice(0, colon).replace(/^\[(.*)\]$/, "$1");
   const portText = value.slice(colon + 1);
   const port = Number(portText);
-  if (
-    colon <= 0 ||
-    !host ||
-    !/^\d+$/.test(portText) ||
-    !Number.isInteger(port) ||
-    port > 65535
-  ) {
+  if (colon <= 0 || !host || !/^\d+$/.test(portText) || port > 65535) {
     throw new ConfigError(
       `TABBYMAIL_LISTEN must be <host>:<port>, for example 0.0.0.0:8080: ${value}`,
     );
