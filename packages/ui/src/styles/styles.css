@@ -1,3 +1,4 @@
 /* Global stylesheet of the building blocks; only the entries import it. */
 @import "./tokens.css";
 @import "./blocks/controls.css";
+@import "./blocks/overlays.css";

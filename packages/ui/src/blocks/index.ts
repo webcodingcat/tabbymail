@@ -10,3 +10,10 @@ export {
   Switch,
   TextField,
 } from "./controls.js";
+export {
+  ConfirmDialog,
+  Dialog,
+  EmptyState,
+  Notice,
+  RecoveryCodeDisplay,
+} from "./overlays.js";
