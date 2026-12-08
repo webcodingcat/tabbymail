@@ -27,6 +27,38 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-08 Mail errors carry only a code
+
+- Type: decision
+- Phase: phase 03
+- What: A failed send is rethrown as `MailError` with only the transport's error code.
+- Why: No server reply or credentials reach logs or answers.
+- Cost of change: low
+
+## 2026-12-08 Invitation mail wording
+
+- Type: decision
+- Phase: phase 03
+- What: German and English invitation mails are impersonal like the drafts and name the user, the link and that it works once and for 7 days.
+- Why: Matches the tone of the approved drafts.
+- Cost of change: low
+
+## 2026-12-08 Argon2id cost for the stored authKey
+
+- Type: decision
+- Phase: phase 03
+- What: The service stores authKey as an Argon2id PHC string (m=19456 KiB, t=2, p=1) and compares in constant time; the recovery proof is stored as SHA-256.
+- Why: authKey is already 32 random bytes, so a lower cost suffices.
+- Cost of change: medium
+
+## 2026-12-08 Session cookie without expiry
+
+- Type: decision
+- Phase: phase 03
+- What: The session cookie lasts the browser session; the 30-minute idle limit is enforced on the server.
+- Why: A cookie expiry would cut active sessions off.
+- Cost of change: low
+
 ## 2026-12-08 Web interface language stays local at sign-in
 
 - Type: decision
