@@ -27,6 +27,30 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-08 ServiceClient addresses and client-side error codes
+
+- Type: decision
+- Phase: phase 03
+- What: ServiceClient calls `<baseUrl>/api/v1<path>`; a failed connection becomes `ServiceError(0, "network_error")` and an answer outside the error format `ServiceError(status, "unexpected_response")`.
+- Why: Callers handle every failure through one error type.
+- Cost of change: low
+
+## 2026-12-08 Random bytes in core from one source
+
+- Type: decision
+- Phase: phase 03
+- What: core takes all random bytes, the KDF salt included, from `randomBytes` of @noble/hashes.
+- Why: One place to trust for randomness; the salt format is unchanged.
+- Cost of change: low
+
+## 2026-12-08 Testkit keeps the service environment internally
+
+- Type: decision
+- Phase: phase 03
+- What: `runCommand` finds the service's environment through an internal WeakMap in testkit, so `RunningService` keeps its documented shape.
+- Why: Interfaces stay as planned.
+- Cost of change: low
+
 ## 2026-12-08 API error codes of phase 03
 
 - Type: decision

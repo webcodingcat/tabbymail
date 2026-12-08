@@ -495,11 +495,11 @@ export async function startTestService(
       method: "POST",
       path: "/auth/login",
       body: { username, authKey },
-      remoteAddress,
+      ...(remoteAddress === undefined ? {} : { remoteAddress }),
     });
 
   return {
-    server,
+    server: built,
     db,
     clock,
     config,
