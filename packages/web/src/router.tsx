@@ -104,6 +104,8 @@ export function useRouter(): Router {
 export function Link(props: {
   to: string;
   className?: string;
+  /** Marks the link of the page that is open. */
+  current?: boolean;
   children: ReactNode;
 }): ReactElement {
   const { navigate } = useRouter();
@@ -115,7 +117,12 @@ export function Link(props: {
     navigate(props.to);
   }
   return (
-    <a href={props.to} className={props.className} onClick={onClick}>
+    <a
+      href={props.to}
+      className={props.className}
+      onClick={onClick}
+      {...(props.current === true ? { "aria-current": "page" as const } : {})}
+    >
       {props.children}
     </a>
   );
