@@ -58,6 +58,7 @@ export const en = {
     withCodeIntro:
       "With the recovery code all mail settings, signatures and keys stay as they are.",
     reset: "Set new password",
+    useAuthenticator: "Use a code from the authenticator app instead",
     noCode: "I don't have the recovery code",
     withoutCodeTitle: "Reset without recovery code",
     withoutCodeText:
@@ -138,6 +139,8 @@ export const de: Messages<typeof en> = {
     withCodeIntro:
       "Mit dem Wiederherstellungscode bleiben alle Mail-Einstellungen, Signaturen und Schlüssel erhalten.",
     reset: "Neues Passwort setzen",
+    useAuthenticator:
+      "Stattdessen einen Code aus der Authenticator-App verwenden",
     noCode: "Wiederherstellungscode nicht zur Hand",
     withoutCodeTitle: "Zurücksetzen ohne Wiederherstellungscode",
     withoutCodeText:

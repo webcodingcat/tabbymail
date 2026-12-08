@@ -250,10 +250,18 @@ function ForgotPassword(props: { state: string }): ReactElement {
         </WebPage>
       );
     case "with-code":
-      return <ResetWithCode t={t} />;
+    case "with-code-recovery":
+      return <ResetWithCode t={t} recovery={state === "with-code-recovery"} />;
     case "without-code":
+    case "without-code-recovery":
     case "confirm-without":
-      return <ResetWithoutCode t={t} confirm={state === "confirm-without"} />;
+      return (
+        <ResetWithoutCode
+          t={t}
+          recovery={state === "without-code-recovery"}
+          confirm={state === "confirm-without"}
+        />
+      );
     case "done":
       return (
         <WebPage title={t("forgot.doneTitle")}>
@@ -293,26 +301,37 @@ function ForgotPassword(props: { state: string }): ReactElement {
   }
 }
 
-/** New password and, as the sample account has it on, the second factor. */
-function NewPasswordFields(props: { t: T }): ReactElement {
+/**
+ * New password and, as the sample account has it on, the second factor: a
+ * code from the authenticator app or one of the second factor's recovery codes.
+ */
+function NewPasswordFields(props: { t: T; recovery: boolean }): ReactElement {
   const { t } = props;
+  const [recovery, setRecovery] = useState(props.recovery);
   return (
     <>
       <PasswordField label={t("newPassword")} isRequired />
       <PasswordField label={t("repeatPassword")} isRequired />
-      <TextField label={t("secondFactorCode")} isRequired />
+      <TextField
+        key={recovery ? "recovery" : "code"}
+        label={recovery ? t("secondFactorRecovery") : t("secondFactorCode")}
+        isRequired
+      />
+      <Button onPress={() => setRecovery((r) => !r)}>
+        {recovery ? t("forgot.useAuthenticator") : t("signIn.useRecovery")}
+      </Button>
     </>
   );
 }
 
-function ResetWithCode(props: { t: T }): ReactElement {
+function ResetWithCode(props: { t: T; recovery: boolean }): ReactElement {
   const { t } = props;
   return (
     <WebPage title={t("forgot.resetTitle")}>
       <p>{t("forgot.withCodeIntro")}</p>
       <Form>
         <TextField label={t("recoveryCode")} isRequired autoFocus />
-        <NewPasswordFields t={t} />
+        <NewPasswordFields t={t} recovery={props.recovery} />
         <Button variant="primary" type="submit">
           {t("forgot.reset")}
         </Button>
@@ -324,14 +343,18 @@ function ResetWithCode(props: { t: T }): ReactElement {
   );
 }
 
-function ResetWithoutCode(props: { t: T; confirm: boolean }): ReactElement {
+function ResetWithoutCode(props: {
+  t: T;
+  recovery: boolean;
+  confirm: boolean;
+}): ReactElement {
   const { t } = props;
   const [open, setOpen] = useState(props.confirm);
   return (
     <WebPage title={t("forgot.withoutCodeTitle")}>
       <Notice kind="warning">{t("forgot.withoutCodeText")}</Notice>
       <Form>
-        <NewPasswordFields t={t} />
+        <NewPasswordFields t={t} recovery={props.recovery} />
         <Button variant="destructive" onPress={() => setOpen(true)}>
           {t("forgot.resetEmpty")}
         </Button>
@@ -395,7 +418,9 @@ export const views: readonly DraftView[] = [
       "default",
       "sent",
       "with-code",
+      "with-code-recovery",
       "without-code",
+      "without-code-recovery",
       "confirm-without",
       "done",
       "expired",
