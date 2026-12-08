@@ -191,6 +191,12 @@ importers:
       '@playwright/test':
         specifier: ~1.65.2
         version: 1.65.2
+      '@tabbymail/engine':
+        specifier: workspace:*
+        version: link:packages/engine
+      '@tabbymail/testkit':
+        specifier: workspace:*
+        version: link:packages/testkit
       '@types/node':
         specifier: ^24.19.4
         version: 24.19.4
