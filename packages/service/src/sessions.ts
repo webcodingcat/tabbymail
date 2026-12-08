@@ -1,4 +1,5 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import type { RequiredStep } from "@tabbymail/core/api-types";
 import type { FastifyRequest } from "fastify";
 import type { Kysely } from "kysely";
 import type { DatabaseSchema } from "./db.js";
@@ -14,6 +15,10 @@ export interface ActiveSession {
   csrfToken: string;
   /** The cookie value, to end this session. */
   token: string;
+  /** The session was opened with the recovery code and has not stored a new one. */
+  withRecoveryCode: boolean;
+  /** What the session has to do before anything else, in this order. */
+  requiredSteps: RequiredStep[];
 }
 
 declare module "fastify" {
@@ -25,11 +30,16 @@ declare module "fastify" {
 
 /** Web sessions; tokens are stored only as SHA-256. */
 export interface SessionStore {
-  create(accountId: string): Promise<ActiveSession>;
+  create(
+    accountId: string,
+    options?: { withRecoveryCode?: boolean },
+  ): Promise<ActiveSession>;
   /** The session of a token, unless unknown or idle too long; touches it. */
   resolve(token: string): Promise<ActiveSession | undefined>;
   end(token: string): Promise<void>;
   endAll(accountId: string): Promise<void>;
+  /** Ends every session of the account except `keepToken`. */
+  endOthers(accountId: string, keepToken: string): Promise<void>;
 }
 
 function hashToken(token: string): Uint8Array {
@@ -42,7 +52,8 @@ export function createSessionStore(deps: {
 }): SessionStore {
   const { db, clock } = deps;
   return {
-    async create(accountId) {
+    async create(accountId, options = {}) {
+      const withRecoveryCode = options.withRecoveryCode ?? false;
       const token = randomBytes(32).toString("base64url");
       const csrfToken = randomBytes(32).toString("base64url");
       const now = clock.now();
@@ -54,16 +65,38 @@ export function createSessionStore(deps: {
           csrf_token: csrfToken,
           created_at: now,
           last_activity: now,
+          with_recovery_code: withRecoveryCode ? 1 : 0,
         })
         .execute();
-      return { accountId, csrfToken, token };
+      const setup = await db
+        .selectFrom("accounts")
+        .select("second_factor_setup_required")
+        .where("id", "=", accountId)
+        .executeTakeFirst();
+      return {
+        accountId,
+        csrfToken,
+        token,
+        withRecoveryCode,
+        requiredSteps: requiredSteps(
+          withRecoveryCode,
+          setup?.second_factor_setup_required === 1,
+        ),
+      };
     },
     async resolve(token) {
       const tokenHash = hashToken(token);
       const row = await db
         .selectFrom("sessions")
-        .select(["account_id", "csrf_token", "last_activity"])
-        .where("token_hash", "=", tokenHash)
+        .innerJoin("accounts", "accounts.id", "sessions.account_id")
+        .select([
+          "sessions.account_id",
+          "sessions.csrf_token",
+          "sessions.last_activity",
+          "sessions.with_recovery_code",
+          "accounts.second_factor_setup_required",
+        ])
+        .where("sessions.token_hash", "=", tokenHash)
         .executeTakeFirst();
       if (!row) return undefined;
       const now = clock.now();
@@ -79,7 +112,17 @@ export function createSessionStore(deps: {
         .set({ last_activity: now })
         .where("token_hash", "=", tokenHash)
         .execute();
-      return { accountId: row.account_id, csrfToken: row.csrf_token, token };
+      const withRecoveryCode = row.with_recovery_code === 1;
+      return {
+        accountId: row.account_id,
+        csrfToken: row.csrf_token,
+        token,
+        withRecoveryCode,
+        requiredSteps: requiredSteps(
+          withRecoveryCode,
+          row.second_factor_setup_required === 1,
+        ),
+      };
     },
     async end(token) {
       await db
@@ -93,7 +136,24 @@ export function createSessionStore(deps: {
         .where("account_id", "=", accountId)
         .execute();
     },
+    async endOthers(accountId, keepToken) {
+      await db
+        .deleteFrom("sessions")
+        .where("account_id", "=", accountId)
+        .where("token_hash", "!=", hashToken(keepToken))
+        .execute();
+    },
   };
+}
+
+function requiredSteps(
+  withRecoveryCode: boolean,
+  setupRequired: boolean,
+): RequiredStep[] {
+  const steps: RequiredStep[] = [];
+  if (withRecoveryCode) steps.push("recoveryCode");
+  if (setupRequired) steps.push("secondFactor");
+  return steps;
 }
 
 function sameToken(a: string, b: string): boolean {
@@ -104,9 +164,14 @@ function sameToken(a: string, b: string): boolean {
 
 /**
  * A preHandler hook: the request needs a valid session cookie, and a
- * request other than GET/HEAD also the session's CSRF token.
+ * request other than GET/HEAD also the session's CSRF token. A session
+ * with required steps is refused with 403 `second_factor_setup_required`
+ * unless `duringSetup` lets it through.
  */
-export function requireSession(sessions: SessionStore) {
+export function requireSession(
+  sessions: SessionStore,
+  options: { duringSetup?: boolean } = {},
+) {
   return async (request: FastifyRequest): Promise<void> => {
     const token = request.cookies[SESSION_COOKIE];
     const session = token ? await sessions.resolve(token) : undefined;
@@ -122,6 +187,13 @@ export function requireSession(sessions: SessionStore) {
           "CSRF token missing or wrong",
         );
       }
+    }
+    if (session.requiredSteps.length > 0 && options.duringSetup !== true) {
+      throw new AccountError(
+        403,
+        "second_factor_setup_required",
+        "Store a new recovery code and connect a second factor first",
+      );
     }
     request.session = session;
   };

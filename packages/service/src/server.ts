@@ -8,6 +8,7 @@ import { createAdministration } from "./administration.js";
 import { createDevices } from "./devices.js";
 import { createEventHub } from "./events.js";
 import { createInvitations } from "./invitations.js";
+import { createNotifier } from "./notifications.js";
 import { SignInLimits } from "./rate-limit.js";
 import { adminRoutes } from "./routes/admin.js";
 import { authRoutes } from "./routes/auth.js";
@@ -15,6 +16,7 @@ import { deviceRoutes } from "./routes/devices.js";
 import { invitationRoutes } from "./routes/invitations.js";
 import { meRoutes } from "./routes/me.js";
 import { syncRoutes } from "./routes/sync.js";
+import { createSecondFactor } from "./second-factor.js";
 import { createSessionStore } from "./sessions.js";
 import { createSync } from "./sync.js";
 import { AccountError, systemClock, type Clock, type Mailer } from "./types.js";
@@ -102,7 +104,27 @@ export async function buildServer(
   });
   // Web sign-in and device registration count against the same limits.
   const limits = new SignInLimits(clock);
-  const devices = createDevices({ db, clock, limits });
+  const secondFactor = createSecondFactor({
+    db,
+    secretKey: options.secretKey,
+    clock,
+    host: config.baseUrl.hostname,
+  });
+  const notifier = createNotifier({
+    db,
+    mailer: options.mailer ?? null,
+    clock,
+    log: (code) => {
+      app.log.warn({ code }, "notification mail not sent");
+    },
+  });
+  const devices = createDevices({
+    db,
+    clock,
+    limits,
+    secondFactor,
+    notifier,
+  });
   const events = createEventHub({
     db,
     clock,
@@ -119,6 +141,8 @@ export async function buildServer(
           db,
           sessions,
           limits,
+          secondFactor,
+          notifier,
           secretKey: options.secretKey,
           secureCookie: config.baseUrl.protocol === "https:",
         }),

@@ -14,8 +14,7 @@ import type {
 import type { FastifyRequest } from "fastify";
 import type { Kysely } from "kysely";
 import type { AccountRow, DatabaseSchema } from "./db.js";
-import type { SignInLimits } from "./rate-limit.js";
-import { kdfOf, verifySignIn } from "./sign-in.js";
+import { kdfOf, verifySignIn, type SignInDeps } from "./sign-in.js";
 import { AccountError, type Clock } from "./types.js";
 
 /** The device of a request that passed `requireDevice`. */
@@ -173,12 +172,8 @@ export interface Devices {
   lock(accountId: string, deviceId: string): Promise<void>;
 }
 
-export function createDevices(deps: {
-  db: Kysely<DatabaseSchema>;
-  clock: Clock;
-  limits: SignInLimits;
-}): Devices {
-  const { db, clock, limits } = deps;
+export function createDevices(deps: SignInDeps & { clock: Clock }): Devices {
+  const { db, clock } = deps;
   return {
     async register(input, address) {
       const client = await db
@@ -194,10 +189,13 @@ export function createDevices(deps: {
           "This kind of client cannot register here",
         );
       }
-      const account = await verifySignIn(
-        { db, limits },
-        { username: input.username, authKey: input.authKey, address },
-      );
+      const { account } = await verifySignIn(deps, {
+        username: input.username,
+        authKey: input.authKey,
+        address,
+        totp: input.totp,
+        allowRecovery: false,
+      });
       const keys = accountKeys(account);
       const deviceId = randomUUID();
       const credential = randomBytes(32);

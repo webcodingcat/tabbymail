@@ -7,6 +7,7 @@ import type { FastifyInstance } from "fastify";
 import type { Kysely } from "kysely";
 import type { DatabaseSchema } from "../db.js";
 import { requireDevice, type Devices } from "../devices.js";
+import { TOTP_CODE_SCHEMA } from "../sign-in.js";
 import type { Clock } from "../types.js";
 
 const registerSchema = {
@@ -22,6 +23,7 @@ const registerSchema = {
       name: { type: "string", minLength: 1, maxLength: 100 },
       // 32 bytes as Base64url without padding.
       deviceKey: { type: "string", pattern: "^[A-Za-z0-9_-]{43}$" },
+      totp: TOTP_CODE_SCHEMA,
     },
   },
 };
