@@ -1,0 +1,32 @@
+/* Layout of the placeholder page: one centred column that fits a phone. */
+.page {
+  box-sizing: border-box;
+  max-width: 28rem;
+  margin: 0 auto;
+  padding: var(--tm-space-8) var(--tm-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--tm-space-6);
+}
+
+.page h1 {
+  margin: 0;
+  font-size: var(--tm-text-title);
+}
+
+.page-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--tm-space-4);
+}
+
+.page-form > .tm-field {
+  align-self: stretch;
+}
+
+.page-status {
+  margin: 0;
+  min-height: 1.5em;
+  overflow-wrap: anywhere;
+}

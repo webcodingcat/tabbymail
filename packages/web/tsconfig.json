@@ -9,5 +9,12 @@
     "types": ["node", "vite/client"]
   },
   "include": ["src", "vite.config.ts"],
-  "references": [{ "path": "../core" }]
+  "references": [
+    {
+      "path": "../core"
+    },
+    {
+      "path": "../ui"
+    }
+  ]
 }

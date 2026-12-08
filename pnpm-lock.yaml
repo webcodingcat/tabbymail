@@ -353,6 +353,9 @@ importers:
       '@tabbymail/core':
         specifier: workspace:*
         version: link:../core
+      '@tabbymail/ui':
+        specifier: workspace:*
+        version: link:../ui
       react:
         specifier: ^19.2.0
         version: 19.3.1
