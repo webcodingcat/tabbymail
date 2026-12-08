@@ -4,9 +4,10 @@ import type {
   InvitationInfo,
   Language,
 } from "@tabbymail/core/api-types";
-import type { Kysely } from "kysely";
+import { sql, type Kysely } from "kysely";
 import { hashAuthKey } from "./auth-hash.js";
 import type { DatabaseSchema } from "./db.js";
+import { invitationMail } from "./mail-texts.js";
 import { AccountError, type Clock, type Mailer } from "./types.js";
 
 /** An invitation link is valid for 7 days. */
@@ -30,6 +31,12 @@ function hashToken(token: string): Uint8Array {
 function bytes(value: string): Uint8Array {
   return Buffer.from(value, "base64url");
 }
+
+// User names: 1-64 lower-case letters, digits, dot, dash, underscore.
+const USERNAME = /^[a-z0-9._-]{1,64}$/;
+// Contact addresses only need the form name@domain.
+const ADDRESS = /^[^\s@]+@[^\s@]+$/;
+const ADDRESS_MAX = 254;
 
 const invalidInvitation = () =>
   new AccountError(
@@ -74,36 +81,100 @@ export function createInvitations(deps: {
 
   return {
     async invite(input) {
-      const accountId = randomUUID();
+      const username = input.username.toLowerCase();
+      if (!USERNAME.test(username)) {
+        throw new AccountError(
+          400,
+          "invalid_username",
+          "User names have 1 to 64 lower-case letters, digits, dots, dashes or underscores",
+        );
+      }
+      const contactAddress = input.contactAddress.trim();
+      if (
+        contactAddress.length > ADDRESS_MAX ||
+        !ADDRESS.test(contactAddress)
+      ) {
+        throw new AccountError(
+          400,
+          "invalid_address",
+          "The contact address must have the form name@domain",
+        );
+      }
       const token = randomBytes(32).toString("base64url");
       const now = clock.now();
-      await db.transaction().execute(async (trx) => {
-        await trx
-          .insertInto("accounts")
-          .values({
-            id: accountId,
-            username: input.username,
-            contact_address: input.contactAddress,
-            language: input.language,
-            state: "invited",
-            is_admin: input.isAdmin ? 1 : 0,
-            created_at: now,
-          })
-          .execute();
+      const accountId = await db.transaction().execute(async (trx) => {
+        const existing = await trx
+          .selectFrom("accounts")
+          .select(["id", "state"])
+          .where(sql<string>`lower(username)`, "=", username)
+          .executeTakeFirst();
+        let id: string;
+        if (existing === undefined) {
+          id = randomUUID();
+          await trx
+            .insertInto("accounts")
+            .values({
+              id,
+              username,
+              contact_address: contactAddress,
+              language: input.language,
+              state: "invited",
+              is_admin: input.isAdmin ? 1 : 0,
+              created_at: now,
+            })
+            .execute();
+        } else if (existing.state === "invited") {
+          // Re-inviting issues a new link and voids the old one.
+          id = existing.id;
+          await trx
+            .updateTable("accounts")
+            .set({
+              contact_address: contactAddress,
+              language: input.language,
+              is_admin: input.isAdmin ? 1 : 0,
+            })
+            .where("id", "=", id)
+            .execute();
+          await trx
+            .deleteFrom("invitations")
+            .where("account_id", "=", id)
+            .execute();
+        } else {
+          throw new AccountError(
+            409,
+            "username_taken",
+            "An account with this user name exists",
+          );
+        }
         await trx
           .insertInto("invitations")
           .values({
             token_hash: hashToken(token),
-            account_id: accountId,
+            account_id: id,
             created_at: now,
             expires_at: now + INVITATION_VALID_MS,
           })
           .execute();
+        return id;
       });
       const base = baseUrl.href.endsWith("/")
         ? baseUrl.href
         : `${baseUrl.href}/`;
-      return { accountId, link: `${base}invite/${token}`, mailSent: false };
+      const link = `${base}invite/${token}`;
+      let mailSent = false;
+      if (deps.mailer) {
+        try {
+          await deps.mailer.send({
+            to: contactAddress,
+            ...invitationMail(input.language, username, link),
+          });
+          mailSent = true;
+        } catch {
+          // The invitation stands; the caller shows the link to pass on.
+          mailSent = false;
+        }
+      }
+      return { accountId, link, mailSent };
     },
 
     async get(token) {

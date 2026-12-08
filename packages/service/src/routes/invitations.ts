@@ -4,12 +4,14 @@ import type { Invitations } from "../invitations.js";
 
 const base64url = { type: "string", pattern: "^[A-Za-z0-9_-]{1,512}$" };
 
+const tokenParams = {
+  type: "object",
+  required: ["token"],
+  properties: { token: { type: "string", maxLength: 128 } },
+};
+
 const acceptSchema = {
-  params: {
-    type: "object",
-    required: ["token"],
-    properties: { token: { type: "string", maxLength: 128 } },
-  },
+  params: tokenParams,
   body: {
     type: "object",
     additionalProperties: false,
@@ -52,6 +54,12 @@ const acceptSchema = {
 /** Account setup through an invitation link (no session). */
 export function invitationRoutes(invitations: Invitations) {
   return async (app: FastifyInstance): Promise<void> => {
+    app.get<{ Params: { token: string } }>(
+      "/invitations/:token",
+      { schema: { params: tokenParams } },
+      async (request) => invitations.get(request.params.token),
+    );
+
     app.post<{ Params: { token: string }; Body: AcceptInvitationRequest }>(
       "/invitations/:token/accept",
       { schema: acceptSchema },
