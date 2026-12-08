@@ -65,6 +65,13 @@ command or the **Administration** page) to pass on by hand. The same
 happens when a configured SMTP server refuses a mail: the invitation is
 created, and the link is shown with a note that the mail was not sent.
 
+The other mails need mail as well: without it a request for a password
+reset link sends nothing (the page answers as always), a change of the
+contact address is refused with a note that the confirmation mail could
+not be sent, and the notices about password changes, resets and the
+second factor are left out. A notice the SMTP server refuses does not
+stop the action; the service logs a warning with the error code only.
+
 ### `TABBYMAIL_SMTP_HOST`
 
 Host name or address of the SMTP server. Setting it turns mail on and
@@ -117,7 +124,9 @@ file `secret.key` in the data folder (on Linux and macOS readable only by
 its owner) and uses
 it from then on. Set the variable to keep the key outside the data folder,
 for example in your secret store; it then takes precedence over the file.
-Keep the key when you move or restore the service. A value that is not 32
+Keep the key when you move or restore the service: it also encrypts the
+keys of the users' second factors in the database, and with another key
+nobody with the second factor on can sign in with a code. A value that is not 32
 bytes in Base64 is refused:
 
 ```

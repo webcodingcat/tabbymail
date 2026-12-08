@@ -10,6 +10,7 @@ const ROOT = resolve(import.meta.dirname, "../../..");
 const BUILT_WORKFLOWS: readonly string[] = [
   "set-up-account",
   "remove-a-device",
+  "forgot-password",
 ];
 
 function read(path: string): string {

@@ -34,8 +34,10 @@ The sign-in page opens.
 ## Sign in to the web interface
 
 In the **Sign-in** view, enter your **User name** and **Password** and
-press **Sign in**. The **My account** view opens; it shows your user name,
-your contact address and the **Language** switch. **My devices** at the
+press **Sign in**. If your second factor is on, the page then asks for the
+code from the authenticator app. The **My account** view opens, where you
+change your password, contact address, second factor and recovery code
+(see [My account](my-account.md)). **My devices** at the
 top lists the devices signed in to your account (see
 [Remove a device](remove-a-device.md)). Administrators also see
 **Administration** at the top (see [Administration](administration.md)).
@@ -51,6 +53,9 @@ If sign-in fails:
   it.
 - **Too many attempts, try again later.** After several wrong passwords
   the account is blocked for sign-in for up to 15 minutes.
+
+If you forgot the password, press **Forgot password?** (see
+[Forgot the password](forgot-password.md)).
 
 ## Language
 

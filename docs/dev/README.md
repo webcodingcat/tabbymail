@@ -32,18 +32,22 @@ operators in the [operation guide](../operations/installation.md).
 
 `packages/service/src/` is split by concern:
 
-| Module                                                                           | What it does                                                                                                                    |
-| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `config.ts`                                                                      | Reads and validates the environment; `CONFIG_VARIABLES` lists every name it reads                                               |
-| `commands.ts`, `program.ts`, `cli.ts`                                            | `COMMANDS` (the source of the help), `runProgram` (runs one command, returns the exit code), the entry point                    |
-| `server.ts`                                                                      | `buildServer`: Fastify with strict JSON schemas, one error handler, the API, `/healthz` and the web interface                   |
-| `db.ts`, `migrations/`                                                           | SQLite (WAL, foreign keys, `secure_delete`) and the numbered migrations run at start                                            |
-| `invitations.ts`, `administration.ts`, `sessions.ts`                             | Account logic: invite and accept, list and change accounts, sessions with idle expiry and CSRF tokens                           |
-| `sign-in.ts`, `auth-hash.ts`, `rate-limit.ts`, `secret.ts`                       | Checking an authentication key under the sign-in limits (web and devices), its Argon2id hash, the limits, the server secret key |
-| `devices.ts`                                                                     | Device registration, `requireDevice` (bearer check), `deviceRefusal`, the device list and locking                               |
-| `sync.ts`, `events.ts`                                                           | Pulling and pushing sync entries with revisions; `createEventHub`, the open event streams                                       |
-| `mail.ts`, `mail-texts.ts`                                                       | `createMailer` over Nodemailer, the invitation mail in German and English                                                       |
-| `routes/auth.ts`, `invitations.ts`, `me.ts`, `admin.ts`, `devices.ts`, `sync.ts` | The HTTP routes under `/api/v1`                                                                                                 |
+| Module                                                     | What it does                                                                                                                                                              |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `config.ts`                                                | Reads and validates the environment; `CONFIG_VARIABLES` lists every name it reads                                                                                         |
+| `commands.ts`, `program.ts`, `cli.ts`                      | `COMMANDS` (the source of the help), `runProgram` (runs one command, returns the exit code), the entry point                                                              |
+| `server.ts`                                                | `buildServer`: Fastify with strict JSON schemas, one error handler, the API, `/healthz` and the web interface                                                             |
+| `db.ts`, `migrations/`                                     | SQLite (WAL, foreign keys, `secure_delete`) and the numbered migrations run at start                                                                                      |
+| `invitations.ts`, `administration.ts`, `sessions.ts`       | Account logic: invite and accept, list and change accounts, sessions with idle expiry, CSRF tokens and required steps                                                     |
+| `sign-in.ts`, `auth-hash.ts`, `rate-limit.ts`, `secret.ts` | Checking an authentication key, a second-factor code or a recovery proof under the sign-in limits (web and devices), the Argon2id hash, the limits, the server secret key |
+| `second-factor.ts`                                         | `createSecondFactor`: TOTP keys sealed with AES-256-GCM under the server secret key; start, confirm, check (each code once), drop                                         |
+| `account-security.ts`                                      | `createAccountSecurity`: password change, new recovery code and switching off the second factor of the signed-in user                                                     |
+| `password-reset.ts`, `address-changes.ts`                  | Reset links (keep or start empty) and contact address changes with their mailed links                                                                                     |
+| `notifications.ts`                                         | `createNotifier`: the notification mails about an account; a mail that cannot be sent is logged by its code only                                                          |
+| `devices.ts`                                               | Device registration, `requireDevice` (bearer check), `deviceRefusal`, the device list, locking and pausing                                                                |
+| `sync.ts`, `events.ts`                                     | Pulling and pushing sync entries with revisions; `createEventHub`, the open event streams                                                                                 |
+| `mail.ts`, `mail-texts.ts`                                 | `createMailer` over Nodemailer; every mail in German and English                                                                                                          |
+| `routes/*.ts`                                              | The HTTP routes under `/api/v1`, one file per area                                                                                                                        |
 
 `buildServer` takes the database, the secret key, an optional `Mailer`, an
 optional `Clock` and an optional `heartbeatMs` (25 s by default), so tests
@@ -52,7 +56,10 @@ waiting.
 
 The migration `0002_devices` adds the tables `clients` (the kinds of
 program that may register; seeded with `desktop`), `devices` and `items`;
-devices and items go with their account when it is deleted.
+devices and items go with their account when it is deleted. The migration
+`0003_recovery` adds `reset_tokens` and `address_changes` (only the hash of
+a mailed token is stored) and, on `accounts`, the last accepted TOTP step
+and whether a sign-in with the recovery code is still open.
 
 ### HTTP API
 
@@ -60,19 +67,25 @@ All routes live under `/api/v1` and speak JSON. Binary values travel as
 Base64url strings. Every error is `{ "error": { "code", "message" } }`;
 clients act on `code`.
 
-| Route                                                                                                          | Purpose                                                                |
-| -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `POST /auth/prelogin`                                                                                          | KDF parameters of a user name (stable made-up ones for unknown names)  |
-| `POST /auth/login`, `POST /auth/logout`                                                                        | Sign in with the derived authentication key; sign out                  |
-| `GET /me`, `PUT /me/language`                                                                                  | The signed-in account; its language                                    |
-| `GET /invitations/:token`, `POST /invitations/:token/accept`                                                   | Check an invitation; set up the account with keys made in the browser  |
-| `GET /admin/accounts`, `POST /admin/invitations`                                                               | List accounts; invite (administrators only)                            |
-| `POST /admin/accounts/:id/deactivate`, `activate`, `grant-admin`, `revoke-admin`, `DELETE /admin/accounts/:id` | Change or delete an account; refused for the last active administrator |
-| `GET /me/devices`, `POST /me/devices/:id/lock`                                                                 | The account's devices that are not locked; lock (remove) one           |
-| `POST /devices`                                                                                                | Register a device with user name, authentication key, kind and name    |
-| `GET /device/session`                                                                                          | The registered device's state, keys and the account's revision         |
-| `GET /sync/items?since=<revision>`, `PUT /sync/items`                                                          | Pull the entries changed after a revision; push entries                |
-| `GET /sync/events`                                                                                             | Server-sent events: `changed` with the new revision, `state` `locked`  |
+| Route                                                                                                            | Purpose                                                                                                                              |
+| ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `POST /auth/prelogin`                                                                                            | KDF parameters of a user name (stable made-up ones for unknown names)                                                                |
+| `POST /auth/login`, `POST /auth/logout`                                                                          | Sign in with the derived authentication key, and `totp` or `recoveryProof` as the second step; sign out                              |
+| `GET /me`, `PUT /me/language`                                                                                    | The signed-in account with `secondFactorOn` and `requiredSteps`; its language                                                        |
+| `GET /me/keys`                                                                                                   | The account's KDF parameters and wrapped keys, to re-wrap them in the browser                                                        |
+| `PUT /me/password`, `PUT /me/recovery-code`                                                                      | Store keys re-wrapped under a new password or a new recovery code (old password, and code when on)                                   |
+| `POST /me/totp/start`, `POST /me/totp/confirm`, `DELETE /me/totp`                                                | Second factor: a new key and its `otpauth://` URI; switch on with a code; switch off with password and code                          |
+| `POST /me/contact-address`, `POST /contact-address/confirm`                                                      | Mail a confirmation link to a new address; confirm it with the token (no session)                                                    |
+| `POST /password-reset/request`                                                                                   | Mail a reset link; always 204                                                                                                        |
+| `GET /password-reset/:token`, `POST /password-reset/:token/recovery-key`, `POST /password-reset/:token/complete` | Check a reset link; get the account key wrapped under the recovery code for its proof; store the new keys (`mode` `keep` or `empty`) |
+| `GET /invitations/:token`, `POST /invitations/:token/accept`                                                     | Check an invitation; set up the account with keys made in the browser                                                                |
+| `GET /admin/accounts`, `POST /admin/invitations`                                                                 | List accounts; invite (administrators only)                                                                                          |
+| `POST /admin/accounts/:id/deactivate`, `activate`, `grant-admin`, `revoke-admin`, `DELETE /admin/accounts/:id`   | Change or delete an account; refused for the last active administrator                                                               |
+| `GET /me/devices`, `POST /me/devices/:id/lock`                                                                   | The account's devices that are not locked; lock (remove) one                                                                         |
+| `POST /devices`                                                                                                  | Register a device with user name, authentication key, kind, name and, when on, `totp`                                                |
+| `GET /device/session`                                                                                            | The registered device's state (`active` or `paused`), keys and the account's revision                                                |
+| `GET /sync/items?since=<revision>`, `PUT /sync/items`                                                            | Pull the entries changed after a revision; push entries                                                                              |
+| `GET /sync/events`                                                                                               | Server-sent events: `changed` with the new revision, `state` `locked` or `paused`                                                    |
 
 The password never reaches the service: `ServiceClient` in `core` asks for
 the KDF parameters, derives the authentication key locally and sends only
@@ -83,11 +96,36 @@ CSRF token that every changing request repeats in the header
 `packages/core/src/api-types.ts` (`@tabbymail/core/api-types`), shared by
 the service and its clients.
 
+When the second factor is on, `POST /auth/login` with the right key but no
+code answers 401 `second_factor_required`; the client asks for the code and
+signs in again with `totp`, or with `recoveryProof`, the proof of a
+recovery code. A sign-in with the recovery code ends the second factor and
+gives a session whose `requiredSteps` lists `recoveryCode` and
+`secondFactor`: until both are done (`PUT /me/recovery-code`, then
+`POST /me/totp/start` and `confirm`) every other route answers 403
+`second_factor_setup_required`, and devices cannot register. The TOTP key
+is stored sealed with the server secret key; `createSecondFactor` checks a
+code and stores its step in one transaction, so each code works once.
+
+A password change, a new recovery code and both kinds of reset never send
+a password or recovery code: the browser unwraps the account key with the
+old secret and sends the keys wrapped under the new one, together with the
+new authentication key. A password change ends the account's other web
+sessions; a reset ends all of them. A reset with `mode` `empty` gives the
+account a new account key, deletes all its sync entries and sets its
+devices to `paused`.
+
+`createNotifier` sends the notices about a password change, switching off
+the second factor, a sign-in with the recovery code, a reset and a changed
+contact address (to the old address). A notice that cannot be sent never
+fails the action; the service logs only the error code.
+
 The routes of a device (`/device/...`, `/sync/...`) do not use the cookie:
 they take `Authorization: Bearer <deviceId>.<credential>`, the credential
 `POST /devices` returned once. `requireDevice` answers 401
-`unknown_device`, 403 `device_locked` or 403 `account_deactivated`, in
-that order, and records the device's last contact at most once a minute.
+`unknown_device`, 403 `device_locked`, 403 `account_deactivated` or, for a
+paused device outside `GET /device/session`, 403 `device_paused`, in that
+order, and records the device's last contact at most once a minute.
 Device registration counts against the same sign-in limits as the web
 sign-in.
 
@@ -108,8 +146,10 @@ arrival at the service wins.
 After every accepted upload the event hub writes `event: changed` with
 `{"revision":n}` to every open `GET /sync/events` stream of the account.
 Locking a device writes `event: state` with `{"state":"locked"}` to its
-streams and ends them; deactivating or deleting an account in the web
-interface ends its streams at once. Every 25 s the hub writes a comment
+streams and ends them; a reset that starts empty writes
+`{"state":"paused"}` to all streams of the account and ends them;
+deactivating or deleting an account in the web interface ends its streams
+at once. Every 25 s the hub writes a comment
 line as a heartbeat and ends the streams of devices that may no longer be
 served, which covers changes made by server commands in another process.
 
@@ -203,17 +243,47 @@ The second device prints, within moments:
   The content types per collection are in `packages/core/src/schemas.ts`.
 
 `ServiceClient` gained `listDevices` and `lockDevice` for the web
-interface's **My devices** page.
+interface's **My devices** page. `register` takes `totp` when the account's
+second factor is on.
+
+## Account keys in core
+
+A password change, a new recovery code and a reset with the recovery code
+keep the account key, so synced data stays readable; only its wrapping
+changes. `packages/core/src/account-keys.ts` prepares the request bodies:
+
+- `preparePasswordChange(old, new, keys)`: opens the account key with the
+  old password (`WrongSecretError` if wrong) and wraps it under the new
+  one, with new KDF parameters and authentication key.
+- `prepareRecoveryCode(password, keys)`: a new recovery code and the
+  account key wrapped under it.
+- `prepareResetKeep` and `prepareResetEmpty`: the keys of a reset with
+  the old recovery code, or with a new, empty account key; both return a
+  new recovery code.
+- `recoveryProofOf(code)`: the proof of a typed recovery code that the
+  service compares, never the code itself.
+
+`ServiceClient` makes the matching calls: `keys`, `changePassword`,
+`setRecoveryCode`, `startTotp`, `confirmTotp`, `disableTotp`,
+`changeContactAddress`, `confirmContactAddress`, `requestPasswordReset`,
+`getPasswordReset`, `resetRecoveryKey` and `completePasswordReset`.
+`signIn` takes a fourth argument, `{ totp }` or `{ recoveryCode }`, for the
+second step.
 
 ## Web interface
 
 `packages/web/src/` is a single-page React app that the service serves for
 every path outside the API. `router.tsx` maps `/login`, `/account`,
-`/devices`, `/admin` and `/invite/<token>` to the pages in `pages/`; `session.tsx`
-holds the one `ServiceClient` and the signed-in account and sends the
-browser to `/login` when a session has ended. Key derivation and account
-setup run in a web worker (`kdf.worker.ts`), so the page stays responsive
-while Argon2id works.
+`/devices`, `/admin`, `/forgot-password` and the pages of mailed links,
+`/invite/<token>`, `/reset/<token>` and `/confirm-address/<token>`, to the
+pages in `pages/`; `session.tsx` holds the one `ServiceClient` and the
+signed-in account and sends the browser to `/login` when a session has
+ended. While the account has `requiredSteps`, every page of a signed-in
+user shows `pages/recovery-setup.tsx` instead. Key derivation and every
+preparation of keys from `core` run in a web worker (`kdf.worker.ts`,
+called through `kdf.ts`), so the page stays responsive while Argon2id
+works. `qr-code.tsx` draws the QR code of the authenticator app with
+lean-qr.
 
 ## Engine protocol
 

@@ -17,8 +17,10 @@ far:
   this is in the `core` package, while the desktop app does not use it
   yet;
 - the web interface the service delivers: set up an invited account with a
-  password and a recovery code, sign in, see your account and your
-  devices and remove one, and, for administrators, invite people and
+  password and a recovery code, sign in, optionally with a second factor
+  from an authenticator app, change the password, contact address and
+  recovery code, reset a forgotten password through a mailed link, see
+  your devices and remove one, and, for administrators, invite people and
   manage the accounts;
 - a desktop app with a placeholder window that asks the mail engine to
   check the Tabbymail server at an address, and its installers for
@@ -32,7 +34,9 @@ far:
 ## Guides
 
 - User guide: [set up your account](docs/user/set-up-account.md) and sign
-  in, [remove a device](docs/user/remove-a-device.md),
+  in, [my account](docs/user/my-account.md),
+  [forgot the password](docs/user/forgot-password.md),
+  [remove a device](docs/user/remove-a-device.md),
   [administration](docs/user/administration.md)
 - [Operation guide](docs/operations/installation.md): install, configure
   and run the service ([configuration](docs/operations/configuration.md),
