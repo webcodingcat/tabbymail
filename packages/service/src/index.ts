@@ -16,6 +16,8 @@ export {
   type InvitationsTable,
   type SessionsTable,
 } from "./db.js";
+export { createMailer, MailError } from "./mail.js";
+export { invitationMail } from "./mail-texts.js";
 export { loadSecretKey } from "./secret.js";
 export { buildServer, type BuildServerOptions } from "./server.js";
 export {
