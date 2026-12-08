@@ -27,6 +27,22 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-08 Web interface language stays local at sign-in
+
+- Type: decision
+- Phase: phase 03
+- What: The web interface keeps its locally picked language at sign-in; switching it while signed in also stores it on the account for mail.
+- Why: Nothing asks the account language to drive the interface.
+- Cost of change: low
+
+## 2026-12-08 Session-ended notice only after a lost session
+
+- Type: decision
+- Phase: phase 03
+- What: A first visit without a session goes to the sign-in page without a notice; the notice appears when a call answers `not_signed_in`.
+- Why: A first visit has no session that could have ended.
+- Cost of change: low
+
 ## 2026-12-08 Service shared types in one module
 
 - Type: decision
