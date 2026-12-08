@@ -5,6 +5,7 @@ import { sql, type Kysely } from "kysely";
 import type { ServiceConfig } from "./config.js";
 import type { DatabaseSchema } from "./db.js";
 import { createAccountSecurity } from "./account-security.js";
+import { createAddressChanges } from "./address-changes.js";
 import { createAdministration } from "./administration.js";
 import { createDevices } from "./devices.js";
 import { createEventHub } from "./events.js";
@@ -14,6 +15,7 @@ import { createPasswordResets } from "./password-reset.js";
 import { SignInLimits } from "./rate-limit.js";
 import { adminRoutes } from "./routes/admin.js";
 import { authRoutes } from "./routes/auth.js";
+import { contactAddressRoutes } from "./routes/contact-address.js";
 import { deviceRoutes } from "./routes/devices.js";
 import { invitationRoutes } from "./routes/invitations.js";
 import { meRoutes } from "./routes/me.js";
@@ -185,6 +187,21 @@ export async function buildServer(
             limits,
             secondFactor,
             notifier,
+          }),
+        }),
+      );
+      await api.register(
+        contactAddressRoutes({
+          sessions,
+          changes: createAddressChanges({
+            db,
+            mailer: options.mailer ?? null,
+            baseUrl: config.baseUrl,
+            clock,
+            notifier,
+            log: (code) => {
+              app.log.warn({ code }, "address confirmation mail not sent");
+            },
           }),
         }),
       );

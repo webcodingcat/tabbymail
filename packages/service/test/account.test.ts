@@ -333,6 +333,8 @@ describe("account", () => {
       const service = await startTestService({ mailer });
       const alice = await service.activeAccount("alice");
       const session = await service.signIn("alice");
+      // Only the mails of the address change count, not the invitation.
+      mailer.messages.splice(0);
 
       const response = await requestAddress(service, session, NEW);
       expect(response.statusCode, response.body).toBe(204);
@@ -346,16 +348,18 @@ describe("account", () => {
       );
 
       const used = await arrange(service, session, mailer, token);
-      const before = await contactAddressOf(service, session);
+      // A fresh session: the first one ends after 30 idle minutes.
+      const reader = await service.signIn("alice");
+      const before = await contactAddressOf(service, reader);
       const answer = await confirmAddress(service, used);
 
       if (confirmed) {
         expect(answer.statusCode, answer.body).toBe(200);
         expect(answer.json()).toEqual({ address: NEW });
-        expect(await contactAddressOf(service, session)).toBe(NEW);
+        expect(await contactAddressOf(service, reader)).toBe(NEW);
       } else {
         expectError(answer, 404, "invalid_address_link");
-        expect(await contactAddressOf(service, session)).toBe(before);
+        expect(await contactAddressOf(service, reader)).toBe(before);
       }
     });
   });
@@ -396,6 +400,7 @@ describe("account", () => {
       const service = await startTestService({ mailer });
       const alice = await service.activeAccount("alice");
       const session = await service.signIn("alice");
+      mailer.messages.splice(0);
 
       expectError(
         await requestAddress(service, session, address),
@@ -417,6 +422,7 @@ describe("account", () => {
     const service = await startTestService({ mailer });
     const alice = await service.activeAccount("alice");
     const session = await service.signIn("alice");
+    mailer.messages.splice(0);
     const response = await requestAddress(service, session, NEW);
     expect(response.statusCode, response.body).toBe(204);
     const token = confirmToken(mailer.messages[0]);

@@ -38,6 +38,11 @@ const USERNAME = /^[a-z0-9._-]{1,64}$/;
 const ADDRESS = /^[^\s@]+@[^\s@]+$/;
 const ADDRESS_MAX = 254;
 
+/** True for a contact address of the form name@domain (already trimmed). */
+export function isContactAddress(address: string): boolean {
+  return address.length <= ADDRESS_MAX && ADDRESS.test(address);
+}
+
 const invalidInvitation = () =>
   new AccountError(
     404,
@@ -90,10 +95,7 @@ export function createInvitations(deps: {
         );
       }
       const contactAddress = input.contactAddress.trim();
-      if (
-        contactAddress.length > ADDRESS_MAX ||
-        !ADDRESS.test(contactAddress)
-      ) {
+      if (!isContactAddress(contactAddress)) {
         throw new AccountError(
           400,
           "invalid_address",
