@@ -36,6 +36,40 @@ in ARCHITECTURE.md or the plan.
 - Cost of change: low
 - Replaces: 2026-12-08 Text contract for tests
 
+## 2026-12-08 One recovery code for data and second factor
+
+- Type: change
+- Phase: phase 02
+- What: Each account has one recovery code, which keeps the data at a reset and replaces a lost second factor; there are no separate recovery codes of the second factor.
+- Why: Two codes with one name confused the user at the manual check of phase 02, and one sheet of paper is simpler for the target group.
+- Cost of change: high
+- Replaces: 2026-12-08 Second factor recovery codes are called backup codes
+
+## 2026-12-08 Reset with the recovery code replaces the second factor
+
+- Type: change
+- Phase: phase 02
+- What: With the second factor on, a reset with the recovery code needs no code of the second factor and leaves the account to connect a new one; the empty restart without the recovery code still requires the code of the second factor.
+- Why: Decided by the user; the recovery code stands for "everything lost but this sheet", and the empty restart must not let someone with access to the mailbox pause the devices.
+- Cost of change: high
+
+## 2026-12-08 Sign-in with the recovery code only in the web interface
+
+- Type: change
+- Phase: phase 02
+- What: Only the web interface accepts the recovery code instead of the second factor's code; the session first stores a new recovery code and connects a new second factor, the old code stays valid until the new one is stored, and no device can sign in until the new second factor is connected.
+- Why: Decided by the user; renewing the code and connecting a second factor are functions of My account.
+- Cost of change: high
+
+## 2026-12-08 Second factor: TOTP parameters
+
+- Type: decision
+- Phase: spec
+- What: TOTP with SHA-1, 6 digits, 30-second step and a 160-bit secret; the service accepts one step before and after and each code once; a new second factor is connected only while none is on, after switching it off or after a sign-in or reset with the recovery code.
+- Why: These are the only parameters every authenticator app reads; the replacement path is what AUTH-04 promises.
+- Cost of change: high
+- Replaces: 2026-12-08 Second factor: TOTP parameters and replacement
+
 ## 2026-12-08 The central service is called Tabbymail server in the interface
 
 - Type: change
@@ -58,14 +92,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: phase 02
 - What: The content of a mail follows the app's dark mode, adapted to dark, and a switch in the reading pane shows the original; the choice is the synced setting `mailContentTheme` (`adapted`, `original`).
 - Why: Asked for by the user at the manual check of phase 02, as eM Client does it.
-- Cost of change: low
-
-## 2026-12-08 Second factor recovery codes are called backup codes
-
-- Type: change
-- Phase: phase 02
-- What: The ten single-use codes of the second factor are "backup codes" ("Ersatzcodes") in the interface and user documentation, the account's code stays the "recovery code"; API and storage names are unchanged.
-- Why: Two things with one name confused the user at the manual check of phase 02.
 - Cost of change: low
 
 ## 2026-12-08 App window opens at 1024 x 700
@@ -554,16 +580,8 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: spec
-- What: The TOTP secret is stored encrypted (AES-256-GCM) with a server secret key: `TABBYMAIL_SECRET_KEY` if set, otherwise a file `secret.key` the service creates in its data folder at the first start. Its recovery codes are stored hashed.
+- What: The TOTP secret is stored encrypted (AES-256-GCM) with a server secret key: `TABBYMAIL_SECRET_KEY` if set, otherwise a file `secret.key` the service creates in its data folder at the first start.
 - Why: The service must read the secret to check codes. Creating the key itself keeps the installation to one step and a backup of the data folder complete; an operator who wants the key apart from the database sets the variable.
-- Cost of change: high
-
-## 2026-12-08 Second factor: TOTP parameters and replacement
-
-- Type: decision
-- Phase: spec
-- What: TOTP with SHA-1, 6 digits, 30-second step and a 160-bit secret; the service accepts one step before and after and each code once; 10 recovery codes, each valid once. A new second factor can be connected while one is on only in a session signed in with a recovery code; that replaces the secret and all recovery codes.
-- Why: These are the only parameters every authenticator app reads; the replacement path is what AUTH-04 promises.
 - Cost of change: high
 
 ## 2026-12-08 Public addresses and configuration names of the service

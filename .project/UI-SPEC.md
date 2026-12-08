@@ -60,7 +60,7 @@ is open until the drafts.
   lost
 - Notice: information, warning, error, success; inline and as a banner
 - List row, tree row, toolbar, menu, tab, badge
-- Code display for recovery codes: groups of four characters, with copy
+- Code display for the recovery code: groups of four characters, with copy
   and print
 - Empty state, busy indicator
 
@@ -80,9 +80,9 @@ user).
   name, password and the button; the window grows in height with what it
   shows (an error, the second step). After "Sign in" the code of the
   second factor is asked for in a second step, only when the second
-  factor is on, with "No access to the authenticator app? Use a backup
-  code" as the alternative; the main window opens after sign-in (decided
-  by the user)
+  factor is on; "No access to the authenticator app?" says to sign in to
+  the web interface with the recovery code; the main window opens after
+  sign-in (decided by the user)
 - Unlock: Tabbymail password for an offline start, "Sign out from this
   computer"
 - Paused: asks for the new password after a reset without recovery code
@@ -108,8 +108,10 @@ Web interface
 - Account setup (from an invitation), with the recovery code
 - Sign-in: user name and password first; the code of the second factor
   in a second step after "Sign in", only when the second factor is on,
-  with "No access to the authenticator app? Use a backup code" as the
-  alternative (decided by the user)
+  with "No access to the authenticator app? Use the recovery code" as the
+  alternative; after a sign-in with the recovery code a new recovery code
+  is shown and a new second factor is connected before anything else
+  (decided by the user)
 - My account: password, contact address, second factor, recovery code,
   language switch
 - Confirm contact address (from the link sent to the new address)
@@ -144,6 +146,6 @@ Web interface
   exists. The same thing has the same name everywhere ("device", "mailbox",
   "recovery code"). The central service is called "Tabbymail server"
   ("Tabbymail Server" in German) everywhere in the interface and the user
-  documentation. The recovery code of the account is the "recovery code"
-  ("Wiederherstellungscode"); the ten single-use codes of the second
-  factor are "backup codes" ("Ersatzcodes") (decided by the user).
+  documentation (decided by the user). There is one "recovery code"
+  ("Wiederherstellungscode") per account; it also replaces a lost second
+  factor (decided by the user).

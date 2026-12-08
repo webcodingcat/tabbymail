@@ -53,7 +53,8 @@
       Depends on: 04.
       Success criteria:
       1. A user switches on the second factor and needs it to sign in; a
-         user who lost it gets back in with one of its recovery codes.
+         user who lost it gets back in with the recovery code and connects
+         a new one.
       2. A user changes the password and signs in with the new one; the
          synced entries are still readable.
       3. A user who forgot the password gets a reset link; with the

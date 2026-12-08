@@ -41,9 +41,9 @@ interface" the pages the service delivers.
 ### Sign-in and second factor (`AUTH`)
 
 - AUTH-01 A user signs in to the web interface with user name and password; the password itself never reaches the service (goal 2) [unit]
-- AUTH-02 A user can switch on a second factor (code from an authenticator app) and gets its 10 recovery codes once; signing in then requires a code (goal 2) [unit]
+- AUTH-02 A user can switch on a second factor (code from an authenticator app); signing in then requires a code (goal 2) [unit]
 - AUTH-03 A user can switch the second factor off with the password and a current code (goal 2) [unit]
-- AUTH-04 A user who lost the second factor can sign in with one of its recovery codes, each valid once, and connect a new second factor (goal 2) [unit]
+- AUTH-04 A user who lost the second factor signs in to the web interface with the password and the recovery code instead of the code; the old second factor ends, a new recovery code is shown, and the user has to connect a new second factor before anything else; until then no device can sign in (goal 2) [unit]
 - AUTH-05 A user can change the password in the web interface with the old password, and the second factor if it is on; the synced data stays readable (goal 2) [unit]
 - AUTH-06 Sign-in attempts are limited per account and per network address (goal 2) [unit]
 - AUTH-07 A web session ends when the user signs out or after 30 minutes without activity (goal 2) [unit]
@@ -56,7 +56,7 @@ interface" the pages the service delivers.
 - REC-02 A user can have a reset link sent to the contact address; it works once and for 1 hour (goal 1) [unit]
 - REC-03 With the reset link and the recovery code the user sets a new password, and all synced data stays readable (goal 1) [unit]
 - REC-04 With the reset link alone the account starts empty at the service (goal 2) [unit]
-- REC-05 With the second factor on, the reset link requires it, or one of its recovery codes, with and without the recovery code (goal 2) [unit]
+- REC-05 With the second factor on, a reset with the recovery code needs no code of the second factor, which then has to be connected anew at the next sign-in; a reset without the recovery code requires the code of the second factor (goal 2) [unit]
 - REC-06 A user can create a new recovery code in the web interface with the password, and the second factor if it is on; the old code expires (goal 2) [unit]
 - REC-07 A paused device uploads its state only after the new password was typed on it (goal 1) [unit]
 - REC-08 A recovery code works once; after every reset the web sessions end and a new recovery code is shown (goal 2) [unit]
