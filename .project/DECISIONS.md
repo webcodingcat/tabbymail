@@ -27,6 +27,70 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-08 HKDF input of the key split
+
+- Type: decision
+- Phase: phase 01
+- What: `splitMaster` uses the master as HKDF input key, no salt, and the label as info.
+- Why: ARCHITECTURE.md named only distinct labels; this is the standard use of HKDF on a uniformly random input.
+- Cost of change: medium (free until phase 03 stores the first accounts, then a migration of all keys)
+
+## 2026-12-08 Engine method group system
+
+- Type: decision
+- Phase: phase 01
+- What: The engine protocol gets `system.check`, and `EngineConnection` is typed in engine-api for ui and desktop.
+- Why: The app window needs the engine version and the service's health answer; it extends the protocol without changing it.
+- Cost of change: low
+
+## 2026-12-08 Binary content over the engine port by copy
+
+- Type: decision
+- Phase: phase 01
+- What: Binary content goes over the engine port as `Uint8Array` by structured clone, never in a transfer list.
+- Why: A transferred buffer arrives as `null` on Electron's port (E11).
+- Cost of change: low
+
+## 2026-12-08 Fixed text contracts for window and documents
+
+- Type: decision
+- Phase: phase 01
+- What: The app window has a "Service address" field, a "Check" button and a status element; documents name variables as `TABBYMAIL_*` in backticks and views as `**<name>** view`.
+- Why: Tests and documentation checks find them without reading code.
+- Cost of change: low
+
+## 2026-12-08 Service serves the built web package
+
+- Type: decision
+- Phase: phase 01
+- What: The server program serves the web interface from the built `@tabbymail/web` package, listed as its dependency.
+- Why: One program delivers API and interface.
+- Cost of change: low
+
+## 2026-12-08 Engine system check times out after 5 seconds
+
+- Type: decision
+- Phase: phase 01
+- What: `system.check` gives up after 5 seconds and reports the service as an error.
+- Why: The window must not hang on an unreachable address.
+- Cost of change: low
+
+## 2026-12-08 Key derivation page checked by review
+
+- Type: decision
+- Phase: phase 01
+- What: Success criterion 2 of phase 01 gets no test row; the review of the web plan checks it by opening the built page.
+- Why: No requirement of this phase promises it.
+- Cost of change: low
+
+## 2026-12-08 Documentation checks read service exports
+
+- Type: decision
+- Phase: phase 01
+- What: The DOC tests in testkit read `COMMANDS` and `CONFIG_VARIABLES` from the service package.
+- Why: Tests must not parse source files.
+- Cost of change: low
+
 ## 2026-12-08 Health answer of the service
 
 - Type: assumption

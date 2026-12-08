@@ -110,7 +110,8 @@ from the start.
 - Master: `Argon2id(password, salt)`, 64 bytes; parameters stored per
   account (`m` = 64 MiB, `t` = 3, `p` = 1, 32-byte salt), so they can be
   raised later.
-- From the master, by HKDF-SHA256 with distinct labels:
+- From the master, by HKDF-SHA256 (the master as input key, no salt, the
+  label as info) with distinct labels:
   - `authKey` (32 bytes, label `tabbymail/auth/v1`): proves identity. Sent
     to the service, which stores only an Argon2id hash of it.
   - `kek` (32 bytes, label `tabbymail/kek/v1`): never leaves the client;
@@ -411,12 +412,14 @@ Health (outside `/api/v1`)
 
 Requests `{ id, method, params }`, responses `{ id, result }` or
 `{ id, error: { code, message } }`, events `{ event, data }`. All values
-are JSON; binary content (attachments, raw mail) is passed as transferable
-bytes where the transport allows, otherwise Base64. The transport is not
-part of the protocol: Electron message port in the first version.
+are JSON; binary content (attachments, raw mail) is passed as `Uint8Array`
+by copy (structured clone), never in a transfer list: on the Electron port
+a transferred buffer arrives as `null` (EXPERIMENTS E11). The transport is
+not part of the protocol: Electron message port in the first version.
 
 Method groups (the full list with types is `engine-api`):
 
+- `system.*`: `check` (engine version and the service's health answer)
 - `session.*`: `state`, `signIn`, `unlockOffline`, `resume`, `signOut`,
   `devices`, `lockDevice`
 - `mailboxes.*`: `list`, `test`, `add`, `update`, `remove`, `setPassword`
