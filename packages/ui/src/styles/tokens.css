@@ -117,11 +117,20 @@ textarea {
 
 /*
  * Fields draw their own ring on the element carrying the radius (controls.css),
- * so the global ring skips them and the wrapper of the password field.
+ * so the global ring skips them and the wrappers react-aria marks as well: the
+ * field roots (text field, select), the password group and the checkbox and
+ * switch labels, whose box or track carries the ring.
  */
 :focus-visible:not(:where(.tm-input, .tm-select-trigger)),
 [data-focus-visible]:not(
-  :where(.tm-input, .tm-input-group, .tm-select-trigger)
+  :where(
+    .tm-input,
+    .tm-input-group,
+    .tm-select-trigger,
+    .tm-field,
+    .tm-checkbox,
+    .tm-switch
+  )
 ) {
   outline: var(--tm-focus-ring);
   outline-offset: var(--tm-focus-offset);

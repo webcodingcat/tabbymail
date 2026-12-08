@@ -57,12 +57,12 @@
 .tm-button[data-variant="destructive"][data-hovered] {
   border-color: color-mix(
     in srgb,
-    var(--tm-color-error) 80%,
+    var(--tm-color-error) 60%,
     var(--tm-color-text)
   );
   background: color-mix(
     in srgb,
-    var(--tm-color-error) 80%,
+    var(--tm-color-error) 60%,
     var(--tm-color-text)
   );
 }
