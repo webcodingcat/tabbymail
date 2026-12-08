@@ -14,14 +14,14 @@ written in TypeScript and export their build output from `dist/`.
 | `@tabbymail/core`       | Key derivation: Argon2id (`deriveMaster`) and the split into authentication key, key-encryption key and offline seed (`splitMaster`). Runs in the browser, Node and Electron. |
 | `@tabbymail/engine-api` | Types only: the protocol between an interface and the mail engine.                                                                                                            |
 | `@tabbymail/engine`     | The mail engine: `createEngine(platform)` answers protocol requests.                                                                                                          |
-| `@tabbymail/ui`         | The React interface of the app: `<App engine={connection} />`.                                                                                                                |
+| `@tabbymail/ui`         | The React interface of the app (`<App engine={connection} />`), the building blocks, the stylesheet, the texts in both languages and the screen drafts.                       |
 | `@tabbymail/service`    | The central service (Fastify, SQLite through Kysely) and its program `tabbymail`.                                                                                             |
-| `@tabbymail/web`        | The web interface the service delivers (React, built with Vite).                                                                                                              |
+| `@tabbymail/web`        | The web interface the service delivers (React, built with Vite, from the building blocks of `ui`).                                                                            |
 | `@tabbymail/desktop`    | The Electron shell and its installers.                                                                                                                                        |
 | `@tabbymail/testkit`    | Shared test helpers.                                                                                                                                                          |
 
 Dependencies point one way: `engine` uses `engine-api`; `ui` uses
-`engine-api`; `desktop` puts `engine` and `ui` together; `web` uses `core`;
+`engine-api`; `desktop` puts `engine` and `ui` together; `web` uses `core` and `ui`;
 `service` uses none of the client packages, only the built files of `web`.
 
 The service, its configuration and its program are described for
@@ -70,6 +70,118 @@ The protocol does not depend on its transport. In the desktop app:
 `TABBYMAIL_APP_DATA_DIR` sets the app's data folder; separate folders let
 several app instances run side by side, which the end-to-end tests use.
 
+## Interface package
+
+`@tabbymail/ui` serves the app and the web interface alike. It has three
+entry points and a stylesheet:
+
+| Import                     | What it gives                                          |
+| -------------------------- | ------------------------------------------------------ |
+| `@tabbymail/ui`            | `<App>`, the app window                                |
+| `@tabbymail/ui/blocks`     | The building blocks                                    |
+| `@tabbymail/ui/i18n`       | Languages, the translator, `I18nRoot` and `useI18n`    |
+| `@tabbymail/ui/styles.css` | The one global stylesheet, served from `src/` as it is |
+
+### Building blocks
+
+`packages/ui/src/blocks/` holds the controls every view is made of, built
+on [react-aria-components](https://react-spectrum.adobe.com/react-aria/)
+for keyboard use and accessibility:
+
+- `controls.tsx`: `Button`, `IconButton`, `TextField`, `PasswordField`
+  (with show and hide), `SelectField`, `Checkbox`, `Switch`, `Badge`,
+  `BusyIndicator`, `LanguageSelect`
+- `overlays.tsx`: `Dialog`, `ConfirmDialog` (destructive confirmations
+  name what is lost), `Notice` (info, warning, error, success; inline or
+  as a banner), `EmptyState`, `RecoveryCodeDisplay` (groups of four, copy,
+  print)
+- `collections.tsx`: `List` and `ListRow`, `Tree` and `TreeRow`,
+  `Toolbar`, `MenuButton`, `Tabs`
+
+Variants are set as `data-variant`; states are styled in CSS through the
+`data-*` attributes react-aria sets (`data-hovered`, `data-pressed`,
+`data-focus-visible`, `data-disabled` and so on).
+
+### Stylesheet and tokens
+
+`src/styles/styles.css` holds no rules of its own: it imports
+`tokens.css` and one file per block group under `src/styles/blocks/`.
+`tokens.css` defines the colours as CSS variables by role (background,
+surface, text, muted text, accent, selection, error, warning, success,
+border), the type sizes (12, 14, 16 and 20 px), the spacing base of 4 px
+and the focus ring. The colours follow the system's light or dark mode;
+`data-theme="light"` or `"dark"` on `<html>` overrides it.
+
+Nothing inside `packages/ui/src` imports CSS. Only the entries do: the web
+page (`packages/web/src/main.tsx`), the app window
+(`packages/desktop/renderer/main.tsx`) and the drafts. Layout rules of the
+real window and page live beside their entry (`renderer/window.css`,
+`packages/web/src/page.css`).
+
+### Texts and languages
+
+Every text the user sees is in German and English. The texts live in
+`packages/ui/src/i18n/resources/`, one file per group, each exporting
+`en` and `de`:
+
+```ts
+export const en = { check: "Check" /* ... */ } as const;
+export const de: Messages<typeof en> = { check: "Prüfen" /* ... */ };
+```
+
+`Messages<typeof en>` demands the same keys, so a text missing in one
+language fails `pnpm build`. `resources/index.ts` assembles the groups into
+the namespaces `blocks` (texts of the blocks themselves), `app` and `web`;
+a new group is added there. A component reads its texts with
+`useI18n("<namespace>")`, which gives `t`, the current `language` and
+`setLanguage`; the tree is wrapped in `I18nRoot` with a translator from
+`createTranslator`.
+
+The first language is German when the primary subtag of
+`navigator.language` is `de`, and English otherwise. A language picked in
+`LanguageSelect` is stored in `localStorage` under `tabbymail.language`
+and wins from then on.
+
+### Screen drafts
+
+`pnpm drafts` starts Vite on `packages/ui/drafts/`, a page of its own that
+imports the ui sources directly; it is type checked by `pnpm build` but
+never built into the app or the service. Each module in `drafts/views/`
+and `drafts/pages/` exports `views`, a list of `DraftView`:
+
+```ts
+{
+  id: "app-mail",          // also the address: #app-mail/empty
+  name: "Mail",            // the view's name in the product
+  surface: "app",          // "app", "app-small", "web" or "sheet"
+  states: ["default", "remote-content", "bad-signature", "empty", "busy", "error"],
+  render: (state) => <Mail state={state} />,
+}
+```
+
+`drafts/registry.ts` collects all modules with `import.meta.glob`, so a new
+file appears in the bar without touching a shared list. Texts of a draft
+module sit beside it in `<group>.texts.ts` (`en` and `de` as above) and
+are read with `useDraftTexts("<group>", texts)` from `drafts/texts.ts`.
+Sample data sits in `<group>.sample.ts`. The bar itself
+(`drafts/bar.tsx`) is English only.
+
+### The app window's content security policy
+
+The app window allows styles only from its own files plus one inline
+`<style>` that react-aria injects for pressable elements, allowed by its
+hash in `packages/desktop/src/main.ts`. After every upgrade of
+react-aria-components, check that the injected text is unchanged: the
+hash of the current text is
+
+```sh
+node -e "console.log(require('crypto').createHash('sha256').update('@layer {\n  [data-react-aria-pressable] {\n    touch-action: pan-x pan-y pinch-zoom;\n  }\n}').digest('base64'))"
+```
+
+which prints `38RhXrc7EdReTKsOm23ZPOCUgniTUUcjky8QOOrQx6o=`. If the
+window's developer console reports a `style-src` violation, compute the
+hash of the new text the same way and replace it in the policy.
+
 ## Build
 
 `pnpm build` runs `tsc -b` over the workspace, then each package's
@@ -102,7 +214,9 @@ This gives an unsigned per-user NSIS installer on Windows
 The end-to-end tests install the app from the installer in
 `packages/desktop/release/`, so run `pnpm build` and
 `pnpm --filter @tabbymail/desktop dist` before them. On Linux they need a
-display (`xvfb-run pnpm test:e2e`).
+display (`xvfb-run pnpm test:e2e`). `launchApp` starts the app with
+`--lang=en-US` (on Linux also `LC_ALL=en_US.UTF-8`), so the tests find the
+English labels whatever the language of the machine.
 
 The documentation is checked by fast tests in
 `packages/testkit/test/docs.test.ts`: every command and option of the
