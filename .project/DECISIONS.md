@@ -27,6 +27,22 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-08 Administration actions on accounts in other states
+
+- Type: decision
+- Phase: phase 03
+- What: Deactivate changes only an active account and reactivate only a deactivated one; otherwise they change nothing and answer 204; an unknown account gives 404 `not_found`.
+- Why: Simplest behaviour; no requirement names those cases.
+- Cost of change: low
+
+## 2026-12-08 Account list order and action answers
+
+- Type: decision
+- Phase: phase 03
+- What: The account list is sorted by user name; actions and delete answer 204, the invitation route answers 200 `{ link, mailSent }` with a non-administrator invitation.
+- Why: Stable order; administrator invitations come from the server command.
+- Cost of change: low
+
 ## 2026-12-08 User names are stored in lower case
 
 - Type: decision
