@@ -35,7 +35,11 @@ All packages live in one pnpm workspace under `packages/`.
     collection, keyGeneration), `settingItemId(accountKey, key)`,
     `newItemId()`, `COLLECTIONS` and the content types per collection
     (`ItemContent`, `MailboxContent`, …)
-  - `ServiceClient` (typed calls to the API below) and `SyncClient`
+  - `ServiceClient` (typed calls to the API below for the web interface,
+    with `listDevices` and `lockDevice`), `DeviceClient` (the bearer
+    calls of a device: `register`, `session`, `pullItems`, `pushItems`,
+    `events`), both on one fetch wrapper and error mapping
+    (`ServiceError`), and `SyncClient`
     (pull, push, event stream, conflict rule)
   - `schemas`: the content schemas of the sync collections
 - Depends on: nothing in the workspace
