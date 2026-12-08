@@ -128,7 +128,7 @@ export async function buildServer(
       await api.register(
         syncRoutes({ db, clock, sync: createSync({ db }), events }),
       );
-      await api.register(meRoutes({ db, sessions }));
+      await api.register(meRoutes({ db, sessions, devices, events }));
       await api.register(
         adminRoutes({
           db,

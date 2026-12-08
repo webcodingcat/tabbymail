@@ -1,7 +1,13 @@
-import type { MeResponse, SetLanguageRequest } from "@tabbymail/core/api-types";
+import type {
+  MeResponse,
+  MyDevicesResponse,
+  SetLanguageRequest,
+} from "@tabbymail/core/api-types";
 import type { FastifyInstance } from "fastify";
 import type { Kysely } from "kysely";
 import type { DatabaseSchema } from "../db.js";
+import type { Devices } from "../devices.js";
+import type { EventHub } from "../events.js";
 import { requireSession, type SessionStore } from "../sessions.js";
 import { AccountError } from "../types.js";
 
@@ -14,12 +20,22 @@ const languageSchema = {
   },
 };
 
+const deviceParams = {
+  params: {
+    type: "object",
+    required: ["id"],
+    properties: { id: { type: "string", maxLength: 64 } },
+  },
+};
+
 /** The signed-in user's own account. */
 export function meRoutes(deps: {
   db: Kysely<DatabaseSchema>;
   sessions: SessionStore;
+  devices: Devices;
+  events: EventHub;
 }) {
-  const { db, sessions } = deps;
+  const { db, sessions, devices, events } = deps;
   return async (app: FastifyInstance): Promise<void> => {
     app.put<{ Body: SetLanguageRequest }>(
       "/me/language",
@@ -64,6 +80,24 @@ export function meRoutes(deps: {
           isAdmin: account.is_admin === 1,
           csrfToken: session.csrfToken,
         };
+      },
+    );
+
+    app.get(
+      "/me/devices",
+      { preHandler: requireSession(sessions) },
+      async (request): Promise<MyDevicesResponse> => ({
+        devices: await devices.listForAccount(request.session?.accountId ?? ""),
+      }),
+    );
+
+    app.post<{ Params: { id: string } }>(
+      "/me/devices/:id/lock",
+      { preHandler: requireSession(sessions), schema: deviceParams },
+      async (request, reply) => {
+        await devices.lock(request.session?.accountId ?? "", request.params.id);
+        events.deviceLocked(request.params.id);
+        return reply.code(204).send();
       },
     );
   };

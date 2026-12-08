@@ -6,6 +6,7 @@ import {
 } from "node:crypto";
 import type {
   AccountKeys,
+  DeviceInfo,
   DeviceSessionResponse,
   RegisterDeviceRequest,
   RegisterDeviceResponse,
@@ -187,6 +188,13 @@ export interface Devices {
   ): Promise<RegisterDeviceResponse>;
   /** What an authenticated device gets from `GET /device/session`. */
   session(device: AuthenticatedDevice): Promise<DeviceSessionResponse>;
+  /** The account's devices that are not locked, newest last contact first. */
+  listForAccount(accountId: string): Promise<DeviceInfo[]>;
+  /**
+   * Locks a device of the account; 404 `not_found` for an unknown device or
+   * one of another account; a locked device stays as it is.
+   */
+  lock(accountId: string, deviceId: string): Promise<void>;
 }
 
 export function createDevices(deps: {
@@ -258,6 +266,48 @@ export function createDevices(deps: {
         keyGeneration: keys.keyGeneration,
         revision: row.sync_revision,
       };
+    },
+
+    async listForAccount(accountId) {
+      const rows = await db
+        .selectFrom("devices")
+        .innerJoin("clients", "clients.id", "devices.client_id")
+        .select([
+          "devices.id",
+          "devices.name",
+          "clients.kind",
+          "devices.first_sign_in",
+          "devices.last_contact",
+        ])
+        .where("devices.account_id", "=", accountId)
+        .where("devices.state", "!=", "locked")
+        .orderBy("devices.last_contact", "desc")
+        .execute();
+      return rows.map((row) => ({
+        id: row.id,
+        name: row.name,
+        kind: row.kind,
+        firstSignIn: new Date(row.first_sign_in).toISOString(),
+        lastContact: new Date(row.last_contact).toISOString(),
+      }));
+    },
+
+    async lock(accountId, deviceId) {
+      const row = await db
+        .selectFrom("devices")
+        .select("state")
+        .where("id", "=", deviceId)
+        .where("account_id", "=", accountId)
+        .executeTakeFirst();
+      if (!row) {
+        throw new AccountError(404, "not_found", "No such device");
+      }
+      if (row.state === "locked") return;
+      await db
+        .updateTable("devices")
+        .set({ state: "locked" })
+        .where("id", "=", deviceId)
+        .execute();
     },
   };
 }
