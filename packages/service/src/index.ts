@@ -20,6 +20,7 @@ export {
 export { createMailer, MailError } from "./mail.js";
 export { invitationMail } from "./mail-texts.js";
 export { createInvitations, type Invitations } from "./invitations.js";
+export { runProgram, type ProgramIo } from "./program.js";
 export { loadSecretKey } from "./secret.js";
 export { buildServer, type BuildServerOptions } from "./server.js";
 export {
