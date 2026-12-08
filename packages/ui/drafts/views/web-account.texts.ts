@@ -39,19 +39,12 @@ export const en = {
     code: "Code from the authenticator app",
     confirm: "Confirm",
     done: "The second factor is on.",
-    codesTitle: "Recovery codes of the second factor",
-    codesText:
-      "Each code works once, if the authenticator app is lost. They are shown only now.",
     switchOff: "Switch off",
-    replaceTitle: "Signed in with a recovery code of the second factor",
-    replaceText:
-      "Connect a new authenticator app now. This replaces the old second factor and all its recovery codes.",
-    replace: "Replace",
     offNeeds: "Switching off needs the password and a current code.",
   },
   recovery: {
     title: "Recovery code",
-    text: "With the recovery code a new password keeps your synced data readable. A new code replaces the old one.",
+    text: "With the recovery code a new password keeps your synced data readable, and it replaces a lost second factor. A new code replaces the old one.",
     create: "Create new recovery code",
     created: "New recovery code. The old one no longer works.",
   },
@@ -62,7 +55,7 @@ export const en = {
     lastContact: "Last contact {{date}}",
     remove: "Remove",
     confirmTitle: "Remove {{name}}?",
-    lost: "The device gets no more keys or data and deletes its local mail and settings the next time it reaches the service. To use it again, sign in there anew.",
+    lost: "The device gets no more keys or data and deletes its local mail and settings the next time it reaches the Tabbymail server. To use it again, sign in there anew.",
     empty: "No devices",
     emptyText: "Devices appear here after signing in with the app.",
     error: "The devices could not be loaded.",
@@ -90,7 +83,7 @@ export const en = {
       "The account can no longer sign in, and its devices get neither keys nor data until it is reactivated.",
     deleteTitle: "Delete {{name}}?",
     deleteLost:
-      "Everything the service stores for this account is removed for good: synced data, devices and keys. Its devices keep their local data until signed out there.",
+      "Everything the Tabbymail server stores for this account is removed for good: synced data, devices and keys. Its devices keep their local data until signed out there.",
     revokeTitle: "Remove the administrator right of {{name}}?",
     invite: "Invite",
     userName: "User name",
@@ -145,21 +138,13 @@ export const de: Messages<typeof en> = {
     code: "Code aus der Authenticator-App",
     confirm: "Bestätigen",
     done: "Der zweite Faktor ist an.",
-    codesTitle: "Wiederherstellungscodes des zweiten Faktors",
-    codesText:
-      "Jeder Code funktioniert einmal, falls die Authenticator-App verloren geht. Sie werden nur jetzt angezeigt.",
     switchOff: "Ausschalten",
-    replaceTitle:
-      "Mit einem Wiederherstellungscode des zweiten Faktors angemeldet",
-    replaceText:
-      "Jetzt eine neue Authenticator-App verbinden. Das ersetzt den alten zweiten Faktor und alle seine Wiederherstellungscodes.",
-    replace: "Ersetzen",
     offNeeds:
       "Zum Ausschalten werden das Passwort und ein aktueller Code gebraucht.",
   },
   recovery: {
     title: "Wiederherstellungscode",
-    text: "Mit dem Wiederherstellungscode bleiben die synchronisierten Daten nach einem neuen Passwort lesbar. Ein neuer Code ersetzt den alten.",
+    text: "Mit dem Wiederherstellungscode bleiben die synchronisierten Daten nach einem neuen Passwort lesbar, und er ersetzt einen verlorenen zweiten Faktor. Ein neuer Code ersetzt den alten.",
     create: "Neuen Wiederherstellungscode erstellen",
     created: "Neuer Wiederherstellungscode. Der alte gilt nicht mehr.",
   },
@@ -170,7 +155,7 @@ export const de: Messages<typeof en> = {
     lastContact: "Letzter Kontakt {{date}}",
     remove: "Entfernen",
     confirmTitle: "{{name}} entfernen?",
-    lost: "Das Gerät bekommt keine Schlüssel und Daten mehr und löscht seine lokalen Mails und Einstellungen, sobald es den Dienst das nächste Mal erreicht. Zur weiteren Nutzung ist dort eine neue Anmeldung nötig.",
+    lost: "Das Gerät bekommt keine Schlüssel und Daten mehr und löscht seine lokalen Mails und Einstellungen, sobald es den Tabbymail Server das nächste Mal erreicht. Zur weiteren Nutzung ist dort eine neue Anmeldung nötig.",
     empty: "Keine Geräte",
     emptyText: "Geräte erscheinen hier nach der Anmeldung in der App.",
     error: "Die Geräte konnten nicht geladen werden.",
@@ -203,7 +188,7 @@ export const de: Messages<typeof en> = {
       "Das Konto kann sich nicht mehr anmelden, und seine Geräte bekommen bis zur Reaktivierung weder Schlüssel noch Daten.",
     deleteTitle: "{{name}} löschen?",
     deleteLost:
-      "Alles, was der Dienst für dieses Konto speichert, wird endgültig entfernt: synchronisierte Daten, Geräte und Schlüssel. Die Geräte behalten ihre lokalen Daten bis zur Abmeldung dort.",
+      "Alles, was der Tabbymail Server für dieses Konto speichert, wird endgültig entfernt: synchronisierte Daten, Geräte und Schlüssel. Die Geräte behalten ihre lokalen Daten bis zur Abmeldung dort.",
     revokeTitle: "Administratorrecht von {{name}} entziehen?",
     invite: "Einladen",
     userName: "Benutzername",

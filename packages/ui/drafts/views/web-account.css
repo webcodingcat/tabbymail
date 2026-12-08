@@ -97,15 +97,6 @@
   color: var(--tm-color-muted);
 }
 
-.wa-codes {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
-  gap: var(--tm-space-2) var(--tm-space-6);
-  align-self: stretch;
-  margin: 0;
-  padding-left: var(--tm-space-6);
-}
-
 .wa-box {
   border: 1px solid var(--tm-color-border);
   border-radius: var(--tm-radius);

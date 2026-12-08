@@ -84,24 +84,11 @@ function Section(props: {
 // ---- My account -----------------------------------------------------------
 
 const FACTOR_KEY = "JBSW Y3DP EHPK 3PXP";
-const FACTOR_CODES = [
-  "7KQ2-M9XD",
-  "P4TZ-8RWA",
-  "C3NH-V6JE",
-  "W8YB-2FLQ",
-  "D5GS-K7UM",
-  "R2VX-9HTC",
-  "N6AE-4QZP",
-  "H9MW-3DKS",
-  "B7UF-5LYR",
-  "T4JC-8XGN",
-];
 
 function MyAccount(props: { state: string }): ReactElement {
   const t = useTexts();
   const { state } = props;
-  const replacing = state === "second-factor-replace";
-  const factorOn = state === "second-factor-on" || replacing;
+  const factorOn = state === "second-factor-on";
   return (
     <Shell page="account" title={t("nav.myAccount")}>
       <Section title={t("password.title")}>
@@ -146,13 +133,8 @@ function MyAccount(props: { state: string }): ReactElement {
           </Badge>
         }
       >
-        {state === "second-factor-setup" || replacing ? (
+        {state === "second-factor-setup" ? (
           <div className="wa-form">
-            {replacing ? (
-              <Notice kind="info" title={t("factor.replaceTitle")}>
-                {t("factor.replaceText")}
-              </Notice>
-            ) : null}
             <div className="wa-qr" role="img" aria-label={t("factor.qr")}>
               {t("factor.qr")}
             </div>
@@ -160,23 +142,11 @@ function MyAccount(props: { state: string }): ReactElement {
               {t("factor.scan")} <code className="wa-code">{FACTOR_KEY}</code>
             </p>
             <TextField label={t("factor.code")} />
-            <Button variant="primary">
-              {replacing ? t("factor.replace") : t("factor.confirm")}
-            </Button>
+            <Button variant="primary">{t("factor.confirm")}</Button>
           </div>
         ) : factorOn ? (
           <div className="wa-form">
-            <Notice kind="success" title={t("factor.done")}>
-              {t("factor.codesText")}
-            </Notice>
-            <h3>{t("factor.codesTitle")}</h3>
-            <ol className="wa-codes">
-              {FACTOR_CODES.map((code) => (
-                <li key={code}>
-                  <code className="wa-code">{code}</code>
-                </li>
-              ))}
-            </ol>
+            <Notice kind="success">{t("factor.done")}</Notice>
             <p className="wa-muted">{t("factor.offNeeds")}</p>
             <PasswordField label={t("password.current")} />
             <TextField label={t("factor.code")} />
@@ -567,7 +537,6 @@ export const views: readonly DraftView[] = [
       "contact-pending",
       "second-factor-setup",
       "second-factor-on",
-      "second-factor-replace",
       "recovery-code",
       "error",
     ],
