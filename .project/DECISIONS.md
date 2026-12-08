@@ -27,6 +27,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-08 End-to-end limits kept until the first macOS run
+
+- Type: decision
+- Phase: phase 01
+- What: The end-to-end limits stay at 120 s per test and 20 min per run, and Playwright also writes an HTML report that CI uploads on failure.
+- Why: The full local run takes about 17 s, but the first macOS run is still unknown.
+- Cost of change: low
+
 ## 2026-12-08 Fuses set by electron-builder
 
 - Type: decision
