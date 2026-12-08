@@ -8,6 +8,7 @@
   --tm-color-surface: #ffffff;
   --tm-color-surface-raised: #faf9f7;
   --tm-color-hover: #f0eeea;
+  --tm-color-button-hover: #e6e3dd;
   --tm-color-text: #1f1d1a;
   --tm-color-muted: #6b665f;
   --tm-color-border: #e3e0db;
@@ -51,6 +52,7 @@
     --tm-color-surface: #211f1d;
     --tm-color-surface-raised: #1b1a18;
     --tm-color-hover: #2a2825;
+    --tm-color-button-hover: #3a3733;
     --tm-color-text: #ecebe8;
     --tm-color-muted: #a29d95;
     --tm-color-border: #35322e;
@@ -73,6 +75,7 @@
   --tm-color-surface: #211f1d;
   --tm-color-surface-raised: #1b1a18;
   --tm-color-hover: #2a2825;
+  --tm-color-button-hover: #3a3733;
   --tm-color-text: #ecebe8;
   --tm-color-muted: #a29d95;
   --tm-color-border: #35322e;
@@ -112,8 +115,14 @@ textarea {
   color: inherit;
 }
 
-:focus-visible,
-[data-focus-visible] {
+/*
+ * Fields draw their own ring on the element carrying the radius (controls.css),
+ * so the global ring skips them and the wrapper of the password field.
+ */
+:focus-visible:not(:where(.tm-input, .tm-select-trigger)),
+[data-focus-visible]:not(
+  :where(.tm-input, .tm-input-group, .tm-select-trigger)
+) {
   outline: var(--tm-focus-ring);
   outline-offset: var(--tm-focus-offset);
 }
