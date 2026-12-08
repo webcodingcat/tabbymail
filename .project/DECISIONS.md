@@ -27,6 +27,22 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-08 Contact address change: atomic confirm and failed mail
+
+- Type: decision
+- Phase: phase 05
+- What: Confirm marks the link used in one conditional UPDATE inside the transaction that sets the address; a request voids the waiting change, stores the new one and deletes it again with 503 `mail_unavailable` if the mail cannot be handed over or no mail server is configured; the same address is compared case-insensitively.
+- Why: One-time links must hold against parallel requests, and nothing may wait for a mail that was never sent.
+- Cost of change: low
+
+## 2026-12-08 Pending address notice only in the requesting browser
+
+- Type: decision
+- Phase: phase 05
+- What: The "waiting for confirmation" notice in My account shows only in the browser session that asked and is gone after a reload, and the contact address appears only in its own section.
+- Why: `GET /me` carries no pending address; showing it always would need a new API field.
+- Cost of change: low
+
 ## 2026-12-08 Reset link attempts are reserved atomically
 
 - Type: decision
