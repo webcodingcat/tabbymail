@@ -166,7 +166,9 @@ reader keeps fields it does not know and writes them back):
   first 16 bytes of `HMAC-SHA256(HKDF(accountKey, label
   tabbymail/setting-id/v1), key)`, written as a UUID. Keys of the first
   version: `language` (`de`, `en`), `theme` (`system`, `light`, `dark`),
-  `remoteContent` (`ask`, `always`), `notifications` (`true`, `false`).
+  `remoteContent` (`ask`, `always`), `notifications` (`true`, `false`),
+  `mailContentTheme` (`adapted`, `original`: mail content follows the
+  app's dark mode adapted, or is shown as sent).
   Entries with a key a program does not know are kept untouched.
 - `own-key`: `{ kind, addresses, ... }`. For `kind: "pgp"`:
   `{ secretKey, publicKey }`, both ASCII-armoured, the secret key without
@@ -349,8 +351,10 @@ Programs
 - `POST /devices` `{ username, authKey, totp?, totpRecoveryCode?, kind,
   name, deviceKey }` → `{ deviceId, credential, keys }`; `400
   unknown_client_kind` for a kind without a `clients` row or with another
-  sign-in method than `password`. The app asks `POST /auth/prelogin` for
-  the KDF parameters first.
+  sign-in method than `password`; `401 second_factor_required` if the
+  second factor is on and neither code is given, as for `/auth/login`, so
+  the app asks for the code in a second step. The app asks
+  `POST /auth/prelogin` for the KDF parameters first.
 - `GET /device/session` → `{ state, deviceKey, kdf, offlinePublicKey,
   keyGeneration, revision }`; `state` is `active` or `paused`. Every other
   case is an error, see the rules below.
@@ -460,7 +464,10 @@ The engine parses the message and hands the interface the HTML part with
 inline images resolved to data. The interface cleans it with DOMPurify and
 shows it in an `iframe` with the `sandbox` attribute (no scripts, no same
 origin) under a content security policy that allows no network. "Load
-remote content" for one mail relaxes only image loading.
+remote content" for one mail relaxes only image loading. With the setting
+`mailContentTheme` `adapted` and the app in dark mode, the interface adapts
+the mail's colours to dark inside that frame; `original` shows it as
+sent.
 
 ## Signed and encrypted mail
 

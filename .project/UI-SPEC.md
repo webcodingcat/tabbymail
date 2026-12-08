@@ -76,13 +76,22 @@ fills the window to the edge without a frame of its own (decided by the
 user).
 
 - Sign-in: a small, narrow window of its own that holds only the form:
-  address of the service, user name, password, second factor, and the
-  button; the main window opens after sign-in (decided by the user)
+  address of the Tabbymail server (no description under the field), user
+  name, password and the button; the window grows in height with what it
+  shows (an error, the second step). After "Sign in" the code of the
+  second factor is asked for in a second step, only when the second
+  factor is on, with "No access to the authenticator app? Use a backup
+  code" as the alternative; the main window opens after sign-in (decided
+  by the user)
 - Unlock: Tabbymail password for an offline start, "Sign out from this
   computer"
 - Paused: asks for the new password after a reset without recovery code
 - Mail: three columns: folder pane on the left, message list in the
-  middle, reading pane on the right (decided by the user)
+  middle, reading pane on the right (decided by the user). The content of
+  a mail follows the app's light or dark mode, adapted to dark in the dark
+  mode; a switch in the reading pane shows the original instead. The
+  choice holds for all mails until changed and is kept as a setting
+  (decided by the user)
 - Compose: recipients, subject, editor, attachments, signature, signing
   and encryption state
 - Search results
@@ -97,7 +106,10 @@ user).
 Web interface
 
 - Account setup (from an invitation), with the recovery code
-- Sign-in
+- Sign-in: user name and password first; the code of the second factor
+  in a second step after "Sign in", only when the second factor is on,
+  with "No access to the authenticator app? Use a backup code" as the
+  alternative (decided by the user)
 - My account: password, contact address, second factor, recovery code,
   language switch
 - Confirm contact address (from the link sent to the new address)
@@ -120,7 +132,8 @@ Web interface
   be changed and there are no single-key shortcuts (decided by the user).
   The full list is fixed with the drafts.
 - HTML mail is shown in its own frame and never changes the look of the
-  app.
+  app; only its own colours follow the light or dark choice of the
+  reading pane.
 
 ## Language of the interface
 
@@ -129,4 +142,8 @@ Web interface
   "du" (decided by the user).
 - Short, plain sentences; no technical terms where an everyday word
   exists. The same thing has the same name everywhere ("device", "mailbox",
-  "recovery code").
+  "recovery code"). The central service is called "Tabbymail server"
+  ("Tabbymail Server" in German) everywhere in the interface and the user
+  documentation. The recovery code of the account is the "recovery code"
+  ("Wiederherstellungscode"); the ten single-use codes of the second
+  factor are "backup codes" ("Ersatzcodes") (decided by the user).

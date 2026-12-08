@@ -12,7 +12,8 @@ STATUS: MANUAL_CHECK
 - Base branch: wcc/milestone-1
 - Last done: phase 02 built (building blocks, languages, screen drafts); unit tests, lint
   and APP_01 green; CI of phase 01 green on all three systems
-- Next: /wcc:report (walks through APP-04), then /wcc:phase closes phase 02
+- Next: /wcc:phase (builds the 8 findings of the APP-04 check on wcc/phase-02 and
+  asks the check again)
 
 ## Open manual checks
 

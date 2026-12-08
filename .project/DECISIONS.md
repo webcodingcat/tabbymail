@@ -27,6 +27,47 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-08 Text contract for tests
+
+- Type: decision
+- Phase: phase 02
+- What: `blocks:languageSelect.label` is "Language"/"Sprache", `app:window.serviceAddress` is "Tabbymail server"/"Tabbymail Server" and `app:window.check` "Check"/"Prüfen", `web:page.deriveKeys` is "Derive keys"/"Schlüssel ableiten".
+- Why: Tests find these texts without reading code; the field follows the user's naming of the server.
+- Cost of change: low
+- Replaces: 2026-12-08 Text contract for tests
+
+## 2026-12-08 The central service is called Tabbymail server in the interface
+
+- Type: change
+- Phase: phase 02
+- What: The interface and the user documentation call the central service "Tabbymail server" ("Tabbymail Server"); the sign-in field has no description.
+- Why: Asked for by the user at the manual check of phase 02.
+- Cost of change: low
+
+## 2026-12-08 Second factor asked in a second sign-in step
+
+- Type: change
+- Phase: phase 02
+- What: App and web sign-in ask for user name and password first and for the second factor's code in a second step, only when it is on; `POST /devices` answers `401 second_factor_required` like `/auth/login`.
+- Why: Asked for by the user at the manual check of phase 02.
+- Cost of change: low
+
+## 2026-12-08 Mail content follows the dark mode with a switch to the original
+
+- Type: change
+- Phase: phase 02
+- What: The content of a mail follows the app's dark mode, adapted to dark, and a switch in the reading pane shows the original; the choice is the synced setting `mailContentTheme` (`adapted`, `original`).
+- Why: Asked for by the user at the manual check of phase 02, as eM Client does it.
+- Cost of change: low
+
+## 2026-12-08 Second factor recovery codes are called backup codes
+
+- Type: change
+- Phase: phase 02
+- What: The ten single-use codes of the second factor are "backup codes" ("Ersatzcodes") in the interface and user documentation, the account's code stays the "recovery code"; API and storage names are unchanged.
+- Why: Two things with one name confused the user at the manual check of phase 02.
+- Cost of change: low
+
 ## 2026-12-08 App window opens at 1024 x 700
 
 - Type: decision
@@ -65,14 +106,6 @@ in ARCHITECTURE.md or the plan.
 - Phase: phase 02
 - What: `<App engine={EngineConnection} />` keeps its signature and creates its translator from `navigator.language` and localStorage; the web page gets a small `createWebTranslator`.
 - Why: The interface in ARCHITECTURE.md stays unchanged.
-- Cost of change: low
-
-## 2026-12-08 Text contract for tests
-
-- Type: decision
-- Phase: phase 02
-- What: `blocks:languageSelect.label` is "Language"/"Sprache", `app:window.serviceAddress` and `app:window.check` keep the English labels of phase 01 ("Adresse des Dienstes"/"Prüfen" in German), `web:page.deriveKeys` is "Derive keys"/"Schlüssel ableiten".
-- Why: Tests find these texts without reading code.
 - Cost of change: low
 
 ## 2026-12-08 Language rule tested once in ui
@@ -319,7 +352,7 @@ in ARCHITECTURE.md or the plan.
 
 - Type: decision
 - Phase: phase 01
-- What: The app window has a "Service address" field, a "Check" button and a status element; documents name variables as `TABBYMAIL_*` in backticks and views as `**<name>** view`.
+- What: The app window has a "Tabbymail server" field, a "Check" button and a status element; documents name variables as `TABBYMAIL_*` in backticks and views as `**<name>** view`.
 - Why: Tests and documentation checks find them without reading code.
 - Cost of change: low
 
