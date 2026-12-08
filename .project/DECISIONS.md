@@ -27,6 +27,78 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-08 Phase 04 builds the service side of sync, not the app
+
+- Type: assumption
+- Phase: phase 04
+- What: This phase builds the service and the shared sync logic in core, checked by tests acting as two devices; app sign-in and device views follow in phase 06.
+- Why: The roadmap puts the app's sign-in, lock and device list into phase 06.
+- Cost of change: low
+
+## 2026-12-08 My devices page in the web interface
+
+- Type: assumption
+- Phase: phase 04
+- What: The web interface lists signed-in devices with name, kind, first sign-in and last contact, newest contact first, with "Remove" behind a confirmation dialog, as in the approved draft.
+- Why: UI-SPEC.md and the approved draft define the view.
+- Cost of change: low
+
+## 2026-12-08 Live sync connection ends on removal, deactivation and deletion
+
+- Type: assumption
+- Phase: phase 04
+- What: A removed device, or one of an account deactivated or deleted in the web interface, loses its live connection at once; after a server command it ends within about 30 s, and every further request is refused at once.
+- Why: Server commands run in a separate process, so the service notices them at its next periodic check.
+- Cost of change: low
+
+## 2026-12-08 Live connection heartbeat and reconnect
+
+- Type: assumption
+- Phase: phase 04
+- What: The service sends a heartbeat every 25 s on the live connection; a device reconnects after 1 s, backing off to 30 s, and fetches what it missed.
+- Why: Node's fetch ends a silent body after 300 s and proxies cut idle connections (E17).
+- Cost of change: low
+
+## 2026-12-08 Deactivated accounts keep their devices
+
+- Type: assumption
+- Phase: phase 04
+- What: Devices of a deactivated account stay registered and continue without a new sign-in after reactivation.
+- Why: Deactivation is meant to be reversible without effort for the user.
+- Cost of change: medium
+
+## 2026-12-08 Device sign-in shares the sign-in attempt limits
+
+- Type: assumption
+- Phase: phase 04
+- What: Signing in a device counts against the same attempt limits as web sign-in, per user name and per network address.
+- Why: One limit per name and address is what protects against guessing.
+- Cost of change: low
+
+## 2026-12-08 Size limits for devices and sync entries
+
+- Type: assumption
+- Phase: phase 04
+- What: A device name has at most 100 characters, one encrypted sync entry at most 256 KiB, one upload at most 4 MiB.
+- Why: Enough for a signature with a small image while bounding memory per request.
+- Cost of change: medium
+
+## 2026-12-08 Deleted sync entries leave a marker
+
+- Type: assumption
+- Phase: phase 04
+- What: A deleted entry leaves a content-free marker at the service until the account is deleted, so offline devices learn of the deletion.
+- Why: Without it a device that was offline would never remove the entry.
+- Cost of change: high
+
+## 2026-12-08 Last contact of a device
+
+- Type: assumption
+- Phase: phase 04
+- What: A device's last contact is updated by its requests at most once a minute, and an open live connection counts as contact.
+- Why: Writing on every request would load the database for no visible gain.
+- Cost of change: low
+
 ## 2026-12-08 Service uses DEFAULT_KDF from core
 
 - Type: decision

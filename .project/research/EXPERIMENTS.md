@@ -528,3 +528,90 @@ normally, never kill it. A future permission handler must allow
 `window.print` in the page and asserting the call, or the print
 stylesheet with `emulateMedia({ media: 'print' })`; never by opening the
 real dialog.
+
+## E15 Fastify serves server-sent events, closes cleanly, and limits bodies per route
+
+- Result: confirmed; `inject` reads streams only with `payloadAsStream`
+- Checked on: 2026-12-08, Windows 11, Fastify 5.12.8, light-my-request
+  6.8.1, Node 24.23.0
+- By: experiment
+- Status: valid
+
+How it was checked: a minimal Fastify app with a bearer `preHandler`, a
+hijacked `text/event-stream` route and a `PUT` route with its own
+`bodyLimit`, read through `inject` and through a real socket with `fetch`
+and `http.get`, closed with streams open.
+
+Observed: `reply.hijack()` then `reply.raw.writeHead(200, {Content-Type:
+text/event-stream; charset=utf-8, Cache-Control: no-cache, no-transform,
+Connection: keep-alive, X-Accel-Buffering: no})` and `reply.raw.write(...)`
+streams each event as its own chunk; after the hijack, error handler and
+onSend/onResponse hooks no longer run. A `preHandler` that throws still
+yields the normal 401 JSON error, because the hijack happens only in the
+handler. Client disconnect fires `reply.raw` 'close'
+(writableFinished=false) then `request.raw` 'close'; `reply.raw.end()`
+ends the stream cleanly on the client. With a stream open, `app.close()`
+hangs by default (no return in 3 s); a `preClose` hook calling
+`reply.raw.end()` on all open streams makes it return in 1 ms with a clean
+end, while `forceCloseConnections: true` resets clients (ECONNRESET). Route
+option `bodyLimit: 1048576` overrides the global 64 KiB; over the limit
+Fastify answers 413 (mapped to `body_too_large`). Plain `inject` never
+returns on an open stream; `inject({ payloadAsStream: true })` returns at
+once and `res.stream()` yields chunks as they come, but destroying it does
+not fire 'close' on the server.
+
+Consequence: the events route hijacks after auth, keeps a registry of open
+streams, removes entries on `reply.raw` 'close', ends them with
+`reply.raw.end()` on lock, deactivation, deletion and in a `preClose`
+hook; handler code after the hijack catches its own errors. `PUT
+/sync/items` uses a route `bodyLimit`. Stream tests use `inject` with
+`payloadAsStream: true`; only the client-disconnect test listens on port 0
+with a real HTTP client.
+
+## E16 Node's global fetch reads server-sent events incrementally, and aborts and failures can be told apart
+
+- Result: confirmed
+- Checked on: 2026-12-08, Windows 11, Node 24.23.0 (undici 7.30.2), global
+  `fetch`, `node:http` server
+- By: experiment
+- Status: valid
+
+How it was checked: `fetch` with an AbortSignal, the body read through
+`pipeThrough(new TextDecoderStream()).getReader()`, split on blank lines;
+the server sent a heartbeat right after the headers, timed events, one
+event split over two writes, a gzip variant, then `res.end()`,
+`socket.destroy()`, client `abort()` and `reader.cancel()`.
+
+Observed: each write arrived 0–4 ms after it was sent, gzip included; the
+split event was reassembled; `fetch()` resolves once headers are flushed.
+`res.end()` gives `{done: true}`. `socket.destroy()` makes `read()` reject
+with `TypeError: terminated`, cause code `UND_ERR_SOCKET`. `abort()` makes
+`read()` reject with an `AbortError`, `abort(reason)` with the reason; the
+server sees the close within 8 ms. A refused connection makes `fetch()`
+reject with `TypeError: fetch failed`, cause code `ECONNREFUSED`; ports 1
+and 9 give "bad port" instead.
+
+Consequence: the engine reads the event stream with the injected `fetch`
+and a small parser that keeps partial blocks (and a trailing `\r`) between
+chunks. It tells its own abort apart by `signal.aborted`, and treats every
+other `read()` or `fetch()` error and `done` as "connection lost,
+reconnect".
+
+## E17 Node's global fetch ends a silent response body after 300 s
+
+- Result: confirmed (a limit the design must respect)
+- Checked on: 2026-12-08, Windows 11, Node 24.23.0 (undici 7.30.2)
+- By: experiment
+- Status: valid
+
+How it was checked: the server sent event-stream headers and then nothing;
+the client blocked on `reader.read()`.
+
+Observed: after 305.2 s the read rejected with `TypeError: terminated`,
+cause code `UND_ERR_BODY_TIMEOUT`: undici's default `bodyTimeout` of 300 s
+between received chunks. The global fetch cannot change it without an
+`Agent` from the `undici` package.
+
+Consequence: the service sends a heartbeat comment every 25–30 s, which
+also keeps proxies from closing the idle connection; the client reconnects
+on this error like on any other drop.
