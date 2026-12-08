@@ -151,7 +151,8 @@ export async function verifySignIn(
   return { account, withRecoveryCode: false };
 }
 
-function proofMatches(account: AccountRow, proof: string): boolean {
+/** Whether `proof` (Base64url) is the proof of the account's recovery code. */
+export function proofMatches(account: AccountRow, proof: string): boolean {
   const stored = account.recovery_proof_hash;
   if (!stored) return false;
   const presented = createHash("sha256")

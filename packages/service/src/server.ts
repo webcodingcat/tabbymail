@@ -10,12 +10,14 @@ import { createDevices } from "./devices.js";
 import { createEventHub } from "./events.js";
 import { createInvitations } from "./invitations.js";
 import { createNotifier } from "./notifications.js";
+import { createPasswordResets } from "./password-reset.js";
 import { SignInLimits } from "./rate-limit.js";
 import { adminRoutes } from "./routes/admin.js";
 import { authRoutes } from "./routes/auth.js";
 import { deviceRoutes } from "./routes/devices.js";
 import { invitationRoutes } from "./routes/invitations.js";
 import { meRoutes } from "./routes/me.js";
+import { passwordResetRoutes } from "./routes/password-reset.js";
 import { syncRoutes } from "./routes/sync.js";
 import { createSecondFactor } from "./second-factor.js";
 import { createSessionStore } from "./sessions.js";
@@ -149,6 +151,23 @@ export async function buildServer(
         }),
       );
       await api.register(invitationRoutes(invitations));
+      await api.register(
+        passwordResetRoutes(
+          createPasswordResets({
+            db,
+            mailer: options.mailer ?? null,
+            baseUrl: config.baseUrl,
+            clock,
+            sessions,
+            secondFactor,
+            notifier,
+            events,
+            log: (code) => {
+              app.log.warn({ code }, "reset mail not sent");
+            },
+          }),
+        ),
+      );
       await api.register(deviceRoutes({ db, clock, devices }));
       await api.register(
         syncRoutes({ db, clock, sync: createSync({ db }), events }),
