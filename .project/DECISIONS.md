@@ -27,6 +27,46 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-08 Service shared types in one module
+
+- Type: decision
+- Phase: phase 03
+- What: `Clock`, `systemClock`, `Mailer`, `MailMessage` and `AccountError(status, code, message)` live in packages/service/src/types.ts.
+- Why: Mail, invitations and administration share them without cycles.
+- Cost of change: low
+
+## 2026-12-08 secret.key holds Base64 text
+
+- Type: decision
+- Phase: phase 03
+- What: The file `secret.key` holds the server secret key as Base64 text, the format of `TABBYMAIL_SECRET_KEY`.
+- Why: An operator can copy it into the variable.
+- Cost of change: high
+
+## 2026-12-08 SMTP port defaults by security
+
+- Type: decision
+- Phase: phase 03
+- What: The SMTP port defaults to 587 for starttls, 465 for tls and 25 for none; a user without a password sends an empty password.
+- Why: Usual ports for each mode.
+- Cost of change: low
+
+## 2026-12-08 Request limits and generic error codes
+
+- Type: decision
+- Phase: phase 03
+- What: The body limit is 64 KiB; framework client errors map to `validation_error` (400), `body_too_large` (413), `unsupported_media_type` (415) or `bad_request`; 5xx answer `internal_error` with a generic message.
+- Why: No internal detail leaks in error answers.
+- Cost of change: low
+
+## 2026-12-08 Database column conventions
+
+- Type: decision
+- Phase: phase 03
+- What: Columns are snake_case, binary values BLOBs, times milliseconds; invitations have `used_at`, sessions `csrf_token`, `last_activity` and `with_recovery_code`.
+- Why: One convention for all later migrations.
+- Cost of change: high
+
 ## 2026-12-08 ServiceClient addresses and client-side error codes
 
 - Type: decision
