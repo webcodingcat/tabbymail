@@ -1,8 +1,8 @@
 # Tabbymail
 
-Tabbymail is a self-hosted, open-source mail system: a central service keeps
+Tabbymail is a self-hosted, open-source mail system: a central Tabbymail server keeps
 accounts, devices and end-to-end encrypted sync data, and a desktop app for
-Windows, Linux and macOS reads and writes mail. The service never sees a
+Windows, Linux and macOS reads and writes mail. The Tabbymail server never sees a
 password, a key or a mail.
 
 The project is in development; nothing is released yet. What exists so
@@ -84,7 +84,7 @@ Electron binary):
 pnpm --filter @tabbymail/desktop start
 ```
 
-Enter the service's address in **Tabbymail server** and press **Check**;
+Enter the Tabbymail server's address in **Tabbymail server** and press **Check**;
 the window shows the engine version and the Tabbymail server's health
 answer, for example `Tabbymail server: ok, database: ok`.
 

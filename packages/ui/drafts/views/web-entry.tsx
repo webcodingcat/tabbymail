@@ -21,8 +21,8 @@ import * as texts from "./web-entry.texts.js";
 const SAMPLE = {
   userName: "anna",
   address: "anna.berg@example.org",
-  recoveryCode: "K7QM4XTR9BWD2HNP6FJCV3LA",
-  newRecoveryCode: "M4TX8QRK2WDN7HPB5CJF9LZE",
+  recoveryCode: "K7QM4XTR9BWD2HNP6FJCV3LAG5SEYU8R",
+  newRecoveryCode: "M4TX8QRK2WDN7HPB5CJF9LZEV6GAU3YS",
   factorKey: "MFRG GZDF MZTW Q2LK NNWG 23TP OBYX E3LT",
   invitationValidUntil: new Date(2026, 11, 15, 14, 30),
 };
@@ -315,7 +315,7 @@ function ForgotPassword(props: { state: string }): ReactElement {
       return (
         <WebPage title={t("forgot.doneTitle")}>
           <p>{t("forgot.doneText")}</p>
-          <RecoveryCodeDisplay code="P2RD8ZKW5MXT7CQB3HJN4YFE" />
+          <RecoveryCodeDisplay code="P2RD8ZKW5MXT7CQB3HJN4YFEL9GVA6US" />
           <DraftLink to="web-sign-in/default">{t("forgot.toSignIn")}</DraftLink>
         </WebPage>
       );
