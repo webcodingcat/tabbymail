@@ -11,7 +11,8 @@ far is a walking skeleton:
 - the service program `tabbymail serve`, with its database, a health
   request and a placeholder web page that derives keys from a password;
 - a desktop app with a placeholder window that asks the mail engine to
-  check a service address, and its installers for Windows, Linux and macOS;
+  check the Tabbymail server at an address, and its installers for
+  Windows, Linux and macOS;
 - the shared building blocks of the interface (buttons, fields, dialogs,
   lists and more) in light and dark, with all texts in German and English;
 - screen drafts: every planned view of the app and the web interface,
@@ -83,8 +84,9 @@ Electron binary):
 pnpm --filter @tabbymail/desktop start
 ```
 
-Enter the service address in **Service address** and press **Check**; the
-window shows the engine version and the service's health answer.
+Enter the service's address in **Tabbymail server** and press **Check**;
+the window shows the engine version and the Tabbymail server's health
+answer, for example `Tabbymail server: ok, database: ok`.
 
 The app window and the web page speak German when the system (app) or the
 browser (web) is set to German, and English otherwise. The **Language**
