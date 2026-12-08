@@ -76,7 +76,11 @@ function SignIn(props: { state: string }): ReactElement {
 }
 
 /** "Sign out from this computer" with its confirmation; open in state "sign-out". */
-function SignOut(props: { t: T; state: string }): ReactElement {
+function SignOut(props: {
+  t: T;
+  state: string;
+  paused?: boolean;
+}): ReactElement {
   const { t } = props;
   const [open, setOpen] = useState(props.state === "sign-out");
   return (
@@ -88,10 +92,16 @@ function SignOut(props: { t: T; state: string }): ReactElement {
         title={t("signOut.title")}
         destructive
         lost={
-          <>
-            <p>{t("signOut.lost")}</p>
-            <p>{t("signOut.unsent")}</p>
-          </>
+          props.paused === true ? (
+            // After a reset without the recovery code the account at the
+            // service is empty: nothing returns after the next sign-in.
+            <p>{t("signOut.lostPaused")}</p>
+          ) : (
+            <>
+              <p>{t("signOut.lost")}</p>
+              <p>{t("signOut.unsent")}</p>
+            </>
+          )
         }
         confirmLabel={t("signOut.confirm")}
         isOpen={open}
@@ -150,7 +160,7 @@ function Paused(props: { state: string }): ReactElement {
           {t("paused.submit")}
         </Button>
       </form>
-      <SignOut t={t} state={props.state} />
+      <SignOut t={t} state={props.state} paused />
     </div>
   );
 }

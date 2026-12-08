@@ -40,6 +40,8 @@ export const en = {
     title: "Sign out from this computer?",
     lost: "The mail, the search index, the keys and the mail passwords stored on this computer. What was synced stays with the service and returns after the next sign-in.",
     unsent: "2 changes were not sent yet and are lost.",
+    lostPaused:
+      "The mail, the search index, the keys, the mail passwords and the settings stored on this computer. The account at the service started empty after the reset, so they may exist nowhere else and are lost for good.",
     confirm: "Sign out",
   },
 } as const;
@@ -84,6 +86,8 @@ export const de: Messages<typeof en> = {
     title: "Von diesem Computer abmelden?",
     lost: "Die auf diesem Computer gespeicherten Mails, der Suchindex, die Schlüssel und die Mail-Passwörter. Was abgeglichen ist, bleibt beim Dienst und kommt nach der nächsten Anmeldung zurück.",
     unsent: "2 Änderungen wurden noch nicht gesendet und gehen verloren.",
+    lostPaused:
+      "Die auf diesem Computer gespeicherten Mails, der Suchindex, die Schlüssel, die Mail-Passwörter und die Einstellungen. Das Konto beim Dienst ist nach dem Zurücksetzen leer, deshalb gibt es sie vielleicht nirgends sonst, und sie sind endgültig verloren.",
     confirm: "Abmelden",
   },
 };
