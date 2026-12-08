@@ -27,6 +27,30 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-08 Notification time in UTC
+
+- Type: decision
+- Phase: phase 05
+- What: Notification mails give the time of the event as `YYYY-MM-DD HH:MM UTC` in both languages.
+- Why: The account stores no time zone.
+- Cost of change: low
+
+## 2026-12-08 Notifier logs missing mailer and unknown errors by code
+
+- Type: decision
+- Phase: phase 05
+- What: Without a mailer the notifier logs `mail_not_configured`; an error that is not a MailError is logged as `EUNKNOWN`.
+- Why: Mail errors carry only a code.
+- Cost of change: low
+
+## 2026-12-08 A new second-factor secret starts without a used step
+
+- Type: decision
+- Phase: phase 05
+- What: `start` and `drop` clear `totp_last_step`, and `confirm` stores the step of the confirming code.
+- Why: The step of an old secret means nothing for a new one, and each code works once.
+- Cost of change: low
+
 ## 2026-12-08 Error codes of second factor, reset and address change
 
 - Type: decision
