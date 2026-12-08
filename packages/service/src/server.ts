@@ -4,6 +4,7 @@ import Fastify, { type FastifyError, type FastifyInstance } from "fastify";
 import { sql, type Kysely } from "kysely";
 import type { ServiceConfig } from "./config.js";
 import type { DatabaseSchema } from "./db.js";
+import { createAccountSecurity } from "./account-security.js";
 import { createAdministration } from "./administration.js";
 import { createDevices } from "./devices.js";
 import { createEventHub } from "./events.js";
@@ -152,7 +153,22 @@ export async function buildServer(
       await api.register(
         syncRoutes({ db, clock, sync: createSync({ db }), events }),
       );
-      await api.register(meRoutes({ db, sessions, devices, events }));
+      await api.register(
+        meRoutes({
+          db,
+          sessions,
+          devices,
+          events,
+          secondFactor,
+          security: createAccountSecurity({
+            db,
+            sessions,
+            limits,
+            secondFactor,
+            notifier,
+          }),
+        }),
+      );
       await api.register(
         adminRoutes({
           db,

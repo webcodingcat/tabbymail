@@ -40,6 +40,8 @@ export interface SessionStore {
   endAll(accountId: string): Promise<void>;
   /** Ends every session of the account except `keepToken`. */
   endOthers(accountId: string, keepToken: string): Promise<void>;
+  /** The session stored a new recovery code: its step `recoveryCode` is done. */
+  clearRecoveryCode(token: string): Promise<void>;
 }
 
 function hashToken(token: string): Uint8Array {
@@ -141,6 +143,13 @@ export function createSessionStore(deps: {
         .deleteFrom("sessions")
         .where("account_id", "=", accountId)
         .where("token_hash", "!=", hashToken(keepToken))
+        .execute();
+    },
+    async clearRecoveryCode(token) {
+      await db
+        .updateTable("sessions")
+        .set({ with_recovery_code: 0 })
+        .where("token_hash", "=", hashToken(token))
         .execute();
     },
   };
