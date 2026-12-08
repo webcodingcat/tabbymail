@@ -673,6 +673,7 @@ function Settings(): ReactElement {
   const t = useTexts();
   const [theme, setTheme] = useState<"system" | "light" | "dark">("system");
   const [remote, setRemote] = useState<"ask" | "always">("ask");
+  const [content, setContent] = useState<"adapted" | "original">("adapted");
   const [notify, setNotify] = useState(true);
   return (
     <Shell section="settings">
@@ -705,6 +706,16 @@ function Settings(): ReactElement {
             onChange={setRemote}
           />
           <p className="manage-help">{t("settings.remoteHelp")}</p>
+          <SelectField
+            label={t("settings.mailContent")}
+            items={[
+              { id: "adapted", label: t("settings.mailContentAdapted") },
+              { id: "original", label: t("settings.mailContentOriginal") },
+            ]}
+            value={content}
+            onChange={setContent}
+          />
+          <p className="manage-help">{t("settings.mailContentHelp")}</p>
           <Switch isSelected={notify} onChange={setNotify}>
             {t("settings.notifications")}
           </Switch>

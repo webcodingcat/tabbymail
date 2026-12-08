@@ -115,10 +115,10 @@ export const en = {
       "The device gets no more keys and no more data, deletes its local data, mail included, the next time it connects, and leaves this list. To use it again, sign in there anew.",
     signOutTitle: "Sign out from this computer?",
     signOutLost:
-      "The local data of this computer is deleted: mail, search index, keys and mail passwords. Three changes not sent to the service yet are lost.",
-    offlineTitle: "Service not reachable",
+      "The local data of this computer is deleted: mail, search index, keys and mail passwords. Three changes not sent to the Tabbymail server yet are lost.",
+    offlineTitle: "Tabbymail server not reachable",
     offlineText:
-      "The list shows the state of the last contact. Devices can be removed again once the service is reachable.",
+      "The list shows the state of the last contact. Devices can be removed again once the Tabbymail server is reachable.",
   },
   settings: {
     title: "Settings",
@@ -133,6 +133,11 @@ export const en = {
     remoteAlways: "Always load",
     remoteHelp:
       "Remote content can tell the sender when and where a mail was read.",
+    mailContent: "Mail content",
+    mailContentAdapted: "Adapted to light or dark",
+    mailContentOriginal: "As sent",
+    mailContentHelp:
+      "In dark mode, adapted mail is shown with a dark background. The reading pane can switch to the original at any time.",
     notifications: "Notify about new mail",
     synced: "Settings apply on all devices of this account.",
   },
@@ -253,10 +258,10 @@ export const de: Messages<typeof en> = {
       "Das Gerät bekommt keine Schlüssel und keine Daten mehr, löscht seine lokalen Daten samt Mail, sobald es sich das nächste Mal verbindet, und verschwindet aus dieser Liste. Um es wieder zu nutzen, dort neu anmelden.",
     signOutTitle: "Von diesem Computer abmelden?",
     signOutLost:
-      "Die lokalen Daten dieses Computers werden gelöscht: Mail, Suchindex, Schlüssel und Mail-Passwörter. Drei noch nicht an den Dienst gesendete Änderungen gehen verloren.",
-    offlineTitle: "Dienst nicht erreichbar",
+      "Die lokalen Daten dieses Computers werden gelöscht: Mail, Suchindex, Schlüssel und Mail-Passwörter. Drei noch nicht an den Tabbymail Server gesendete Änderungen gehen verloren.",
+    offlineTitle: "Tabbymail Server nicht erreichbar",
     offlineText:
-      "Die Liste zeigt den Stand des letzten Kontakts. Geräte lassen sich wieder entfernen, sobald der Dienst erreichbar ist.",
+      "Die Liste zeigt den Stand des letzten Kontakts. Geräte lassen sich wieder entfernen, sobald der Tabbymail Server erreichbar ist.",
   },
   settings: {
     title: "Einstellungen",
@@ -271,6 +276,11 @@ export const de: Messages<typeof en> = {
     remoteAlways: "Immer laden",
     remoteHelp:
       "Externe Inhalte können dem Absender verraten, wann und wo eine Mail gelesen wurde.",
+    mailContent: "Inhalt der Mail",
+    mailContentAdapted: "An hell oder dunkel angepasst",
+    mailContentOriginal: "Wie gesendet",
+    mailContentHelp:
+      "Im dunklen Farbschema wird angepasste Mail mit dunklem Hintergrund gezeigt. Der Lesebereich kann jederzeit zum Original wechseln.",
     notifications: "Bei neuer Mail benachrichtigen",
     synced: "Einstellungen gelten auf allen Geräten dieses Kontos.",
   },
