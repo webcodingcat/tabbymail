@@ -13,7 +13,9 @@ import { authRoutes } from "./routes/auth.js";
 import { deviceRoutes } from "./routes/devices.js";
 import { invitationRoutes } from "./routes/invitations.js";
 import { meRoutes } from "./routes/me.js";
+import { syncRoutes } from "./routes/sync.js";
 import { createSessionStore } from "./sessions.js";
+import { createSync } from "./sync.js";
 import { AccountError, systemClock, type Clock, type Mailer } from "./types.js";
 
 export interface BuildServerOptions {
@@ -109,6 +111,7 @@ export async function buildServer(
       );
       await api.register(invitationRoutes(invitations));
       await api.register(deviceRoutes({ db, clock, devices }));
+      await api.register(syncRoutes({ db, clock, sync: createSync({ db }) }));
       await api.register(meRoutes({ db, sessions }));
       await api.register(
         adminRoutes({
