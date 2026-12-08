@@ -1,0 +1,41 @@
+# Installers of the desktop app: `pnpm --filter @tabbymail/desktop dist`.
+appId: net.webcodingcat.tabbymail
+productName: Tabbymail
+executableName: tabbymail
+artifactName: ${productName}-${version}-${arch}.${ext}
+# An unscoped name: a scoped one breaks the Linux build.
+extraMetadata:
+  name: tabbymail
+  main: build/main.js
+directories:
+  output: release
+  # The default "build" holds the bundled app and would be left out.
+  buildResources: resources
+files:
+  - build/**
+  - package.json
+  # Native modules: only the prebuilds of the target system, no sources.
+  - "!**/node_modules/**/prebuilds/!(${platform}-${arch})/**"
+  - "!**/node_modules/*/deps/**"
+  - "!**/node_modules/*/src/**"
+npmRebuild: false
+# The inspect fuse stays on: Playwright drives the app through it.
+electronFuses:
+  runAsNode: false
+  enableCookieEncryption: true
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: true
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+win:
+  target: nsis
+nsis:
+  oneClick: true
+  perMachine: false
+  createDesktopShortcut: false
+mac:
+  target: dmg
+  identity: "-"
+  notarize: false
+linux:
+  target: AppImage
