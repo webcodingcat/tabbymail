@@ -14,21 +14,7 @@
 - [x] 02 Screen drafts and building blocks (ACC-10, APP-02, APP-04)
 - [x] 03 Accounts and administration (ACC-01, ACC-02, ACC-03, ACC-04, ACC-05, ACC-06, ACC-07, ACC-09, ACC-11, CLI-01, CLI-02, AUTH-01, AUTH-06, AUTH-07, AUTH-08, REC-01, NOTE-01, NOTE-03)
 - [x] 04 Sync and devices at the service (SYNC-01, SYNC-02, SYNC-03, SYNC-04, SYNC-06, SYNC-07, SYNC-09, DEV-01, DEV-03, DEV-05, DEV-07, DEV-08)
-- [ ] 05 Second factor, password change and recovery. Requirements:
-      ACC-08, ACC-12, AUTH-02, AUTH-03, AUTH-04, AUTH-05, AUTH-09, REC-02,
-      REC-03, REC-04, REC-05, REC-06, REC-08, REC-09, REC-10, NOTE-02.
-      Depends on: 04.
-      Success criteria:
-      1. A user switches on the second factor and needs it to sign in; a
-         user who lost it gets back in with the recovery code and connects
-         a new one.
-      2. A user changes the password and signs in with the new one; the
-         synced entries are still readable.
-      3. A user who forgot the password gets a reset link; with the
-         recovery code the account keeps its entries and its devices keep
-         working, without it the account starts empty and its devices are
-         paused.
-      4. Each of these events arrives as a notification mail.
+- [x] 05 Second factor, password change and recovery (ACC-08, ACC-12, AUTH-02, AUTH-03, AUTH-04, AUTH-05, AUTH-09, REC-02, REC-03, REC-04, REC-05, REC-06, REC-08, REC-09, REC-10, NOTE-02)
 - [ ] 06 App: sign-in, local lock and device list. Requirements: APP-03,
       APP-05, DEV-02, DEV-04, DEV-06, LOCK-01, LOCK-02, LOCK-03, LOCK-04,
       LOCK-05, LOCK-06, LOCK-07, LOCK-08, REC-07, REC-11, SYNC-08.
