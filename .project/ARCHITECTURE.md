@@ -90,7 +90,9 @@ All packages live in one pnpm workspace under `packages/`.
   administration.
 - Interface: static files built into the service image; talks to the API
   with `ServiceClient`.
-- Depends on: core, ui (building blocks only)
+- Depends on: core, ui (only `@tabbymail/ui/blocks`, `@tabbymail/ui/i18n`
+  and `@tabbymail/ui/styles.css`; the language rule is wired in as
+  `createWebTranslator(navigatorLanguage, storage)`)
 
 ### desktop (`@tabbymail/desktop`)
 
