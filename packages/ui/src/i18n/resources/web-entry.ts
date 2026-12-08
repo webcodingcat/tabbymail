@@ -5,6 +5,7 @@ export const en = {
   product: "Tabbymail",
   userName: "User name",
   password: "Password",
+  newPassword: "New password",
   repeatPassword: "Repeat password",
   secondFactorCode: "Code from the authenticator app",
   recoveryCode: "Recovery code",
@@ -59,12 +60,55 @@ export const en = {
     scan: "Scan the QR code with the authenticator app, or type the key:",
     connect: "Connect",
   },
+  confirmAddress: {
+    title: "Confirm contact address",
+    doneTitle: "Contact address confirmed",
+    doneText:
+      "From now on, mail from Tabbymail goes to {{address}}. The previous address was told about the change.",
+    toAccount: "Go to My account",
+    expiredTitle: "Link no longer valid",
+    expiredText:
+      "The link is older than 24 hours or was already used. Change the contact address again in My account to get a new link.",
+  },
+  forgot: {
+    title: "Forgot password",
+    requestIntro:
+      "A link to reset the password is sent to the contact address of the account.",
+    send: "Send link",
+    sentTitle: "Link sent",
+    sentText:
+      "If the account exists, a link is on its way to its contact address. The link works once and for 1 hour.",
+    resetTitle: "Choose a new password",
+    withCodeIntro:
+      "With the recovery code all mail settings, signatures and keys stay as they are. If the second factor is on, a new one is connected at the next sign-in.",
+    reset: "Set new password",
+    noCode: "I don't have the recovery code",
+    withoutCodeTitle: "Reset without recovery code",
+    withoutCodeText:
+      "Without the recovery code the account starts empty. The devices that are signed in pause until the new password is typed on one of them; the first one then brings its data back.",
+    haveCode: "I have the recovery code",
+    resetEmpty: "Reset and start empty",
+    confirmTitle: "Reset without recovery code?",
+    lost1:
+      "Mailbox settings, signatures and keys stored on the Tabbymail server",
+    lost2:
+      "Data that exists only on the Tabbymail server and on no device that is signed in",
+    doneTitle: "New password set",
+    doneText:
+      "All other sessions were ended. This is your new recovery code; the old one no longer works.",
+    toSignIn: "Go to sign-in",
+    expiredTitle: "Link no longer valid",
+    expiredText:
+      "The link is older than 1 hour or was already used. Request a new one.",
+    again: "Request a new link",
+  },
 } as const;
 
 export const de: Messages<typeof en> = {
   product: "Tabbymail",
   userName: "Benutzername",
   password: "Passwort",
+  newPassword: "Neues Passwort",
   repeatPassword: "Passwort wiederholen",
   secondFactorCode: "Code aus der Authenticator-App",
   recoveryCode: "Wiederherstellungscode",
@@ -121,5 +165,47 @@ export const de: Messages<typeof en> = {
     qr: "QR-Code",
     scan: "QR-Code mit der Authenticator-App scannen oder den Schlüssel eingeben:",
     connect: "Verbinden",
+  },
+  confirmAddress: {
+    title: "Kontaktadresse bestätigen",
+    doneTitle: "Kontaktadresse bestätigt",
+    doneText:
+      "Mails von Tabbymail gehen ab jetzt an {{address}}. Die bisherige Adresse wurde über die Änderung informiert.",
+    toAccount: "Zu Mein Konto",
+    expiredTitle: "Link nicht mehr gültig",
+    expiredText:
+      "Der Link ist älter als 24 Stunden oder wurde schon benutzt. Für einen neuen Link die Kontaktadresse in Mein Konto noch einmal ändern.",
+  },
+  forgot: {
+    title: "Passwort vergessen",
+    requestIntro:
+      "Ein Link zum Zurücksetzen des Passworts wird an die Kontaktadresse des Kontos gesendet.",
+    send: "Link senden",
+    sentTitle: "Link gesendet",
+    sentText:
+      "Falls das Konto existiert, ist ein Link an seine Kontaktadresse unterwegs. Der Link funktioniert einmal und 1 Stunde lang.",
+    resetTitle: "Neues Passwort wählen",
+    withCodeIntro:
+      "Mit dem Wiederherstellungscode bleiben alle Mail-Einstellungen, Signaturen und Schlüssel erhalten. Ist der zweite Faktor an, wird bei der nächsten Anmeldung ein neuer verbunden.",
+    reset: "Neues Passwort setzen",
+    noCode: "Wiederherstellungscode nicht zur Hand",
+    withoutCodeTitle: "Zurücksetzen ohne Wiederherstellungscode",
+    withoutCodeText:
+      "Ohne Wiederherstellungscode beginnt das Konto leer. Angemeldete Geräte pausieren, bis auf einem von ihnen das neue Passwort eingegeben wird; das erste bringt dann seine Daten zurück.",
+    haveCode: "Wiederherstellungscode ist vorhanden",
+    resetEmpty: "Zurücksetzen und leer beginnen",
+    confirmTitle: "Ohne Wiederherstellungscode zurücksetzen?",
+    lost1:
+      "Auf dem Tabbymail Server gespeicherte Postfach-Einstellungen, Signaturen und Schlüssel",
+    lost2:
+      "Daten, die nur auf dem Tabbymail Server liegen und auf keinem angemeldeten Gerät",
+    doneTitle: "Neues Passwort gesetzt",
+    doneText:
+      "Alle anderen Sitzungen wurden beendet. Das ist der neue Wiederherstellungscode; der alte gilt nicht mehr.",
+    toSignIn: "Zur Anmeldung",
+    expiredTitle: "Link nicht mehr gültig",
+    expiredText:
+      "Der Link ist älter als 1 Stunde oder wurde schon benutzt. Bitte einen neuen anfordern.",
+    again: "Neuen Link anfordern",
   },
 };

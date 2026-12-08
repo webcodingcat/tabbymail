@@ -16,7 +16,17 @@ export type Route =
   | { name: "account" }
   | { name: "devices" }
   | { name: "admin" }
-  | { name: "invite"; token: string };
+  | { name: "invite"; token: string }
+  | { name: "forgotPassword" }
+  | { name: "reset"; token: string }
+  | { name: "confirmAddress"; token: string };
+
+/** Pages opened from a mailed link: the last path segment is the token. */
+const TOKEN_PAGES = [
+  ["invite", /^\/invite\/([^/]+)$/],
+  ["reset", /^\/reset\/([^/]+)$/],
+  ["confirmAddress", /^\/confirm-address\/([^/]+)$/],
+] as const;
 
 /**
  * The route of a path and the path the address bar should show: `/` leads
@@ -31,13 +41,14 @@ export function resolvePath(pathname: string): { route: Route; path: string } {
   }
   if (path === "/devices") return { route: { name: "devices" }, path };
   if (path === "/admin") return { route: { name: "admin" }, path };
-  const invite = /^\/invite\/([^/]+)$/.exec(path);
-  if (invite?.[1] !== undefined) {
+  if (path === "/forgot-password") {
+    return { route: { name: "forgotPassword" }, path };
+  }
+  for (const [name, pattern] of TOKEN_PAGES) {
+    const match = pattern.exec(path);
+    if (match?.[1] === undefined) continue;
     try {
-      return {
-        route: { name: "invite", token: decodeURIComponent(invite[1]) },
-        path,
-      };
+      return { route: { name, token: decodeURIComponent(match[1]) }, path };
     } catch {
       // A malformed escape is not a token; fall through to sign-in.
     }
