@@ -1,19 +1,19 @@
 import type { Messages } from "../types.js";
 
 export const en = {
-  serviceAddress: "Service address",
+  serviceAddress: "Tabbymail server",
   check: "Check",
   engine: "Engine {{version}}",
-  service: "Service: {{status}}, database: {{database}}",
-  serviceError: "Service: {{error}}",
+  service: "Tabbymail server: {{status}}, database: {{database}}",
+  serviceError: "Tabbymail server: {{error}}",
   error: "Error: {{message}}",
 } as const;
 
 export const de: Messages<typeof en> = {
-  serviceAddress: "Adresse des Dienstes",
+  serviceAddress: "Tabbymail Server",
   check: "Prüfen",
   engine: "Engine {{version}}",
-  service: "Dienst: {{status}}, Datenbank: {{database}}",
-  serviceError: "Dienst: {{error}}",
+  service: "Tabbymail Server: {{status}}, Datenbank: {{database}}",
+  serviceError: "Tabbymail Server: {{error}}",
   error: "Fehler: {{message}}",
 };

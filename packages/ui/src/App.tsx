@@ -19,7 +19,7 @@ type CheckOutcome =
   | { kind: "result"; result: SystemCheckResult }
   | { kind: "error"; message: string };
 
-/** Placeholder window: checks the engine and a service address. */
+/** Placeholder window: checks the engine and the Tabbymail server at an address. */
 export function App({ engine }: AppProps): ReactElement {
   const [translator] = useState<Translator>(() =>
     createTranslator({
