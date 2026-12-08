@@ -2,6 +2,7 @@ import SQLite from "better-sqlite3";
 import { Kysely, SqliteDialect, type Generated, type Selectable } from "kysely";
 import { Migrator, type Migration } from "kysely/migration";
 import { migration0001 } from "./migrations/0001_accounts.js";
+import { migration0002 } from "./migrations/0002_devices.js";
 
 export type AccountLanguage = "de" | "en";
 export type AccountStateColumn = "invited" | "active" | "deactivated";
@@ -54,10 +55,46 @@ export interface SessionsTable {
   with_recovery_code: Generated<number>;
 }
 
+/** Client kinds; the built-in row is `desktop` with sign-in method `password`. */
+export interface ClientsTable {
+  id: string;
+  kind: string;
+  name: string;
+  sign_in_method: string;
+}
+
+export type DeviceStateColumn = "active" | "locked" | "paused";
+
+export interface DevicesTable {
+  id: string;
+  account_id: string;
+  client_id: string;
+  name: string;
+  /** SHA-256 of the device credential. */
+  credential_hash: Uint8Array;
+  device_key: Uint8Array;
+  state: DeviceStateColumn;
+  first_sign_in: number;
+  last_contact: number;
+}
+
+export interface ItemsTable {
+  account_id: string;
+  collection: string;
+  item_id: string;
+  revision: number;
+  deleted: number;
+  envelope: Uint8Array;
+  key_generation: number;
+}
+
 export interface DatabaseSchema {
   accounts: AccountsTable;
   invitations: InvitationsTable;
   sessions: SessionsTable;
+  clients: ClientsTable;
+  devices: DevicesTable;
+  items: ItemsTable;
 }
 
 export type AccountRow = Selectable<AccountsTable>;
@@ -79,6 +116,7 @@ export function openDatabase(file: string): Kysely<DatabaseSchema> {
 // Migrations are imported modules, applied in name order.
 const migrations: Record<string, Migration> = {
   "0001_accounts": migration0001,
+  "0002_devices": migration0002,
 };
 
 /** Brings the database schema to the latest migration. */

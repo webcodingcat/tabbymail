@@ -5,10 +5,12 @@ import { sql, type Kysely } from "kysely";
 import type { ServiceConfig } from "./config.js";
 import type { DatabaseSchema } from "./db.js";
 import { createAdministration } from "./administration.js";
+import { createDevices } from "./devices.js";
 import { createInvitations } from "./invitations.js";
 import { SignInLimits } from "./rate-limit.js";
 import { adminRoutes } from "./routes/admin.js";
 import { authRoutes } from "./routes/auth.js";
+import { deviceRoutes } from "./routes/devices.js";
 import { invitationRoutes } from "./routes/invitations.js";
 import { meRoutes } from "./routes/me.js";
 import { createSessionStore } from "./sessions.js";
@@ -82,6 +84,7 @@ export async function buildServer(
 
   await app.register(fastifyCookie);
   app.decorateRequest("session", null);
+  app.decorateRequest("device", null);
 
   const sessions = createSessionStore({ db, clock });
   const invitations = createInvitations({
@@ -90,18 +93,22 @@ export async function buildServer(
     baseUrl: config.baseUrl,
     clock,
   });
+  // Web sign-in and device registration count against the same limits.
+  const limits = new SignInLimits(clock);
+  const devices = createDevices({ db, clock, limits });
   await app.register(
     async (api) => {
       await api.register(
         authRoutes({
           db,
           sessions,
-          limits: new SignInLimits(clock),
+          limits,
           secretKey: options.secretKey,
           secureCookie: config.baseUrl.protocol === "https:",
         }),
       );
       await api.register(invitationRoutes(invitations));
+      await api.register(deviceRoutes({ db, clock, devices }));
       await api.register(meRoutes({ db, sessions }));
       await api.register(
         adminRoutes({
