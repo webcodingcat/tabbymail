@@ -1,3 +1,5 @@
+import { CONFIG_VARIABLES } from "./config.js";
+
 export interface CommandInfo {
   name: string;
   summary: string;
@@ -28,7 +30,7 @@ export function programHelp(): string {
     "Options:",
     "  --help  Show this help",
     "",
-    "Configuration is read from the environment: TABBYMAIL_DATA_DIR, TABBYMAIL_BASE_URL, TABBYMAIL_LISTEN.",
+    `Configuration is read from the environment: ${CONFIG_VARIABLES.join(", ")}.`,
   ];
   return lines.join("\n") + "\n";
 }
