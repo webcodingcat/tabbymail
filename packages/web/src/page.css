@@ -30,3 +30,116 @@
   min-height: 1.5em;
   overflow-wrap: anywhere;
 }
+
+/* Pages before sign-in (approved draft "web-entry"). */
+.web-entry {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.web-entry-header,
+.web-entry-footer {
+  display: flex;
+  align-items: center;
+  padding: var(--tm-space-4);
+}
+
+.web-entry-header {
+  justify-content: center;
+}
+
+.web-entry-product {
+  font-size: var(--tm-text-heading);
+  font-weight: 600;
+}
+
+.web-entry-main {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 28rem;
+  margin: 0 auto;
+  flex: 1;
+  padding: var(--tm-space-6) var(--tm-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--tm-space-6);
+}
+
+.web-entry-main h1 {
+  margin: 0;
+  font-size: var(--tm-text-title);
+}
+
+.web-entry-main p {
+  margin: 0;
+}
+
+.web-entry-small {
+  font-size: var(--tm-text-small);
+  color: var(--tm-color-muted);
+}
+
+/* Signed-in pages (approved draft "web-account"). */
+.web-shell {
+  box-sizing: border-box;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: var(--tm-space-4);
+}
+
+.web-shell-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tm-space-3);
+  padding-bottom: var(--tm-space-4);
+  border-bottom: 1px solid var(--tm-color-border);
+}
+
+.web-shell-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tm-space-4);
+}
+
+.web-shell-nav a {
+  color: var(--tm-color-accent);
+  text-decoration: none;
+}
+
+.web-shell-nav a[aria-current="page"] {
+  color: var(--tm-color-text);
+  font-weight: 600;
+}
+
+.web-shell-nav a:focus-visible {
+  outline: var(--tm-focus-ring);
+  outline-offset: var(--tm-focus-offset);
+}
+
+.web-shell-main h1 {
+  margin: var(--tm-space-6) 0 var(--tm-space-4);
+  font-size: var(--tm-text-title);
+}
+
+.web-shell-main .tm-notice {
+  margin-top: var(--tm-space-4);
+}
+
+.web-account-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--tm-space-2) var(--tm-space-4);
+  margin: 0 0 var(--tm-space-6);
+}
+
+.web-account-facts dt {
+  color: var(--tm-color-muted);
+}
+
+.web-account-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

@@ -5,6 +5,7 @@ import type {
   CreateInvitationRequest,
   CreateInvitationResponse,
   InvitationInfo,
+  KdfWire,
   Language,
   LoginRequest,
   MeResponse,
@@ -16,6 +17,23 @@ import type {
 import { fromBase64url, toBase64url } from "./encoding.js";
 import { deriveMaster, splitMaster } from "./keys.js";
 import { prepareAccountSetup } from "./setup.js";
+
+/** Derives the authKey (Base64url) from the password and the account's KDF parameters. */
+export type DeriveAuthKey = (password: string, kdf: KdfWire) => Promise<string>;
+
+/** Computes the setup request and the recovery code from the password. */
+export type PrepareAccountSetup = typeof prepareAccountSetup;
+
+/** The authKey a sign-in sends, derived on the calling thread. */
+export async function deriveAuthKey(
+  password: string,
+  kdf: KdfWire,
+): Promise<string> {
+  const { authKey } = splitMaster(
+    await deriveMaster(password, { ...kdf, salt: fromBase64url(kdf.salt) }),
+  );
+  return toBase64url(authKey);
+}
 
 /** An error answer of the service, or a failed connection (status 0). */
 export class ServiceError extends Error {
@@ -48,19 +66,25 @@ export class ServiceClient {
     this.#fetch = options.fetch ?? ((input, init) => fetch(input, init));
   }
 
-  async signIn(username: string, password: string): Promise<void> {
+  /**
+   * Signs in; `derive` lets a page run the key derivation elsewhere
+   * (in a worker), by default it runs on the calling thread.
+   */
+  async signIn(
+    username: string,
+    password: string,
+    derive: DeriveAuthKey = deriveAuthKey,
+  ): Promise<void> {
     const { kdf } = await this.#request<PreloginResponse>(
       "POST",
       "/auth/prelogin",
       { username } satisfies PreloginRequest,
     );
-    const { authKey } = splitMaster(
-      await deriveMaster(password, { ...kdf, salt: fromBase64url(kdf.salt) }),
-    );
+    const authKey = await derive(password, kdf);
     const session = await this.#request<SessionResponse>(
       "POST",
       "/auth/login",
-      { username, authKey: toBase64url(authKey) } satisfies LoginRequest,
+      { username, authKey } satisfies LoginRequest,
     );
     this.#csrfToken = session.csrfToken;
   }
@@ -89,12 +113,14 @@ export class ServiceClient {
     );
   }
 
+  /** Sets up the account; `prepare` lets a page derive the keys in a worker. */
   async acceptInvitation(
     token: string,
     password: string,
     language: Language,
+    prepare: PrepareAccountSetup = prepareAccountSetup,
   ): Promise<{ recoveryCode: string }> {
-    const setup = await prepareAccountSetup(password, language);
+    const setup = await prepare(password, language);
     await this.#request<void>(
       "POST",
       `/invitations/${encodeURIComponent(token)}/accept`,
