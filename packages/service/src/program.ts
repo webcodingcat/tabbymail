@@ -257,10 +257,22 @@ async function administer(
   }
   switch (name) {
     case "deactivate":
+      if (account.state === "invited") {
+        io.stderr(
+          `${account.username} is only invited; nothing was changed. Withdraw the invitation with delete.\n`,
+        );
+        return 1;
+      }
       await administration.deactivate(account.id);
       io.stdout(`${account.username} is deactivated; its sessions ended.\n`);
       return 0;
     case "reactivate":
+      if (account.state !== "deactivated") {
+        io.stderr(
+          `${account.username} is not deactivated; nothing was changed.\n`,
+        );
+        return 1;
+      }
       await administration.reactivate(account.id);
       io.stdout(`${account.username} is active again.\n`);
       return 0;

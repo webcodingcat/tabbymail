@@ -137,7 +137,8 @@ bob is deactivated; its sessions ended.
 
 Deactivates a set-up account: it can no longer sign in, and anyone signed
 in with it is signed out. Its data stays. An account that is only invited
-keeps its state; withdraw an invitation with `delete`.
+keeps its state: the command says so, changes nothing and exits with 1;
+withdraw an invitation with `delete`.
 
 ## `reactivate`
 
@@ -149,7 +150,8 @@ node packages/service/dist/cli.js reactivate bob
 bob is active again.
 ```
 
-Lets a deactivated account sign in again.
+Lets a deactivated account sign in again. For an account that is not
+deactivated it says so, changes nothing and exits with 1.
 
 ## `grant-admin`
 
