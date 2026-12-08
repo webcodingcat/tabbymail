@@ -187,8 +187,8 @@ function subscribeTheme(onChange: () => void): () => void {
   };
 }
 
-/** Dark when the bar says dark, or says system and the system is dark. */
-function isDark(): boolean {
+/** The app is dark when the bar says dark, or says system and the system is dark. */
+function isAppDark(): boolean {
   const theme = document.documentElement.dataset.theme;
   if (theme !== undefined) return theme === "dark";
   return window.matchMedia(DARK_QUERY).matches;
@@ -204,11 +204,10 @@ const DARK_CONTENT =
 function MailFrame(props: {
   body: string;
   allowRemote: boolean;
-  original: boolean;
+  dark: boolean;
 }): ReactElement {
   const { t } = useMailDraft();
-  const dark = useSyncExternalStore(subscribeTheme, isDark);
-  const adapted = dark && !props.original;
+  const adapted = props.dark;
   const images = props.allowRemote
     ? ".remote{background:linear-gradient(135deg,#d9c3a0,#7d6a55);color:#fff}"
     : ".remote{background:#ece9e4;color:#a29d95}";
@@ -261,13 +260,19 @@ function Security(props: { message: SampleMessage }): ReactElement | null {
   );
 }
 
+/** Setting mailContentTheme: follow the app's mode, or light (as sent) or dark (adapted). */
+type MailContentTheme = "auto" | "light" | "dark";
+
 function ReadingPane(props: {
   message: SampleMessage | undefined;
-  original: boolean;
-  onOriginalChange: (original: boolean) => void;
+  contentTheme: MailContentTheme;
+  onContentThemeChange: (theme: MailContentTheme) => void;
 }): ReactElement {
   const { t } = useMailDraft();
   const [allowRemote, setAllowRemote] = useState(false);
+  const appDark = useSyncExternalStore(subscribeTheme, isAppDark);
+  const dark =
+    props.contentTheme === "auto" ? appDark : props.contentTheme === "dark";
   const m = props.message;
   if (m === undefined) {
     return (
@@ -347,15 +352,14 @@ function ReadingPane(props: {
             ))}
           </div>
         ) : null}
-        <Switch isSelected={props.original} onChange={props.onOriginalChange}>
-          {t("reading.showOriginal")}
+        <Switch
+          isSelected={dark}
+          onChange={(on) => props.onContentThemeChange(on ? "dark" : "light")}
+        >
+          {t("reading.contentDark")}
         </Switch>
       </header>
-      <MailFrame
-        body={m.body}
-        allowRemote={allowRemote}
-        original={props.original}
-      />
+      <MailFrame body={m.body} allowRemote={allowRemote} dark={dark} />
     </section>
   );
 }
@@ -374,7 +378,7 @@ function MailWindow(props: {
   const { t } = useMailDraft();
   const [selectedId, setSelectedId] = useState(props.selectedId);
   // The mail content choice holds while moving between mails (setting mailContentTheme).
-  const [original, setOriginal] = useState(false);
+  const [contentTheme, setContentTheme] = useState<MailContentTheme>("auto");
   const messages = props.messages === "busy" ? [] : props.messages;
   const selected = messages.find((m) => m.id === selectedId);
   return (
@@ -420,8 +424,8 @@ function MailWindow(props: {
         <ReadingPane
           key={selected?.id ?? "none"}
           message={selected}
-          original={original}
-          onOriginalChange={setOriginal}
+          contentTheme={contentTheme}
+          onContentThemeChange={setContentTheme}
         />
       </div>
     </div>
