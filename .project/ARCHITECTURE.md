@@ -320,11 +320,12 @@ cookie `tabbymail_session` plus the header `X-CSRF-Token`, whose value
 `Authorization: Bearer <deviceId>.<credential>`.
 
 Error codes used so far (status, code): 400 `validation_error`,
-`invalid_username`, `invalid_address`, `bad_request`; 413 `body_too_large`;
+`invalid_username`, `invalid_address`, `bad_request`, `unknown_client_kind`; 413 `body_too_large`;
 415 `unsupported_media_type`; 500 `internal_error`; 401 `invalid_credentials`,
-`not_signed_in`; 403 `csrf_failed`, `account_deactivated` (right key of a
-deactivated account), `forbidden`; 404 `invalid_invitation`, `not_found`;
-409 `username_taken`, `last_administrator`; 429 `too_many_attempts`.
+`not_signed_in`, `unknown_device`; 403 `csrf_failed`, `account_deactivated`
+(right key of a deactivated account, or its device), `device_locked`,
+`forbidden`; 404 `invalid_invitation`, `not_found`;
+409 `username_taken`, `last_administrator`, `stale_key_generation`; 429 `too_many_attempts`.
 
 Sign-in and session (web)
 
@@ -382,7 +383,7 @@ Administration (web session of an administrator)
 Programs
 
 - `POST /devices` `{ username, authKey, totp?, kind,
-  name, deviceKey }` → `{ deviceId, credential, keys }`; `400
+  name, deviceKey }` → `{ deviceId, credential, accountId, keys }`; `400
   unknown_client_kind` for a kind without a `clients` row or with another
   sign-in method than `password`; `401 second_factor_required` if the
   second factor is on and no code is given, so the app asks for the code
@@ -390,8 +391,8 @@ Programs
   has to connect a new second factor (the recovery code is accepted only
   in the web interface). The app asks
   `POST /auth/prelogin` for the KDF parameters first.
-- `GET /device/session` → `{ state, deviceKey, kdf, offlinePublicKey,
-  keyGeneration, revision }`; `state` is `active` or `paused`. Every other
+- `GET /device/session` → `{ state, accountId, deviceKey, kdf,
+  offlinePublicKey, keyGeneration, revision }`; `state` is `active` or `paused`. Every other
   case is an error, see the rules below.
 - `GET /sync/items?since=<revision>` → `{ items, revision }`;
   `PUT /sync/items` `{ items, seed? }` → `{ revision }`; `GET /sync/events`
