@@ -27,6 +27,22 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-08 Server command output and exit codes
+
+- Type: decision
+- Phase: phase 03
+- What: `delete` without `--yes` says what would be lost and exits 1; `accounts` prints USER, STATE, RIGHT and CONTACT ADDRESS; an unknown option or language exits 1 with a message.
+- Why: Scripts can tell when nothing happened.
+- Cost of change: low
+
+## 2026-12-08 Start output names missing mail
+
+- Type: decision
+- Phase: phase 03
+- What: `serve` prints that mail is off before the listening line when no mail server is configured.
+- Why: The operator sees why no invitation mails go out.
+- Cost of change: low
+
 ## 2026-12-08 Administration actions on accounts in other states
 
 - Type: decision
