@@ -673,7 +673,7 @@ function Settings(): ReactElement {
   const t = useTexts();
   const [theme, setTheme] = useState<"system" | "light" | "dark">("system");
   const [remote, setRemote] = useState<"ask" | "always">("ask");
-  const [content, setContent] = useState<"adapted" | "original">("adapted");
+  const [content, setContent] = useState<"auto" | "light" | "dark">("auto");
   const [notify, setNotify] = useState(true);
   return (
     <Shell section="settings">
@@ -709,8 +709,9 @@ function Settings(): ReactElement {
           <SelectField
             label={t("settings.mailContent")}
             items={[
-              { id: "adapted", label: t("settings.mailContentAdapted") },
-              { id: "original", label: t("settings.mailContentOriginal") },
+              { id: "auto", label: t("settings.mailContentAuto") },
+              { id: "light", label: t("settings.mailContentLight") },
+              { id: "dark", label: t("settings.mailContentDark") },
             ]}
             value={content}
             onChange={setContent}

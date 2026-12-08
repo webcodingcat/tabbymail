@@ -134,10 +134,11 @@ export const en = {
     remoteHelp:
       "Remote content can tell the sender when and where a mail was read.",
     mailContent: "Mail content",
-    mailContentAdapted: "Adapted to light or dark",
-    mailContentOriginal: "As sent",
+    mailContentAuto: "Like the app",
+    mailContentLight: "Light",
+    mailContentDark: "Dark",
     mailContentHelp:
-      "In dark mode, adapted mail is shown with a dark background. The reading pane can switch to the original at any time.",
+      "Light shows a mail as sent, dark shows it with a dark background. The reading pane can switch between light and dark at any time.",
     notifications: "Notify about new mail",
     synced: "Settings apply on all devices of this account.",
   },
@@ -277,10 +278,11 @@ export const de: Messages<typeof en> = {
     remoteHelp:
       "Externe Inhalte können dem Absender verraten, wann und wo eine Mail gelesen wurde.",
     mailContent: "Inhalt der Mail",
-    mailContentAdapted: "An hell oder dunkel angepasst",
-    mailContentOriginal: "Wie gesendet",
+    mailContentAuto: "Wie die App",
+    mailContentLight: "Hell",
+    mailContentDark: "Dunkel",
     mailContentHelp:
-      "Im dunklen Farbschema wird angepasste Mail mit dunklem Hintergrund gezeigt. Der Lesebereich kann jederzeit zum Original wechseln.",
+      "Hell zeigt eine Mail wie gesendet, dunkel zeigt sie mit dunklem Hintergrund. Der Lesebereich kann jederzeit zwischen hell und dunkel wechseln.",
     notifications: "Bei neuer Mail benachrichtigen",
     synced: "Einstellungen gelten auf allen Geräten dieses Kontos.",
   },
