@@ -27,6 +27,22 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-08 Key derivation in the web worker through client callbacks
+
+- Type: decision
+- Phase: phase 03
+- What: `ServiceClient.signIn` and `acceptInvitation` take an optional derivation callback, which the web interface runs in its worker.
+- Why: One HTTP path, no caller breaks, and the page does not freeze.
+- Cost of change: low
+
+## 2026-12-08 Checkbox input covers its label
+
+- Type: decision
+- Phase: phase 03
+- What: The checkbox block's hidden input lies invisibly over the whole label.
+- Why: Clicks and Playwright's `check()` reach the input.
+- Cost of change: low
+
 ## 2026-12-08 Server command output and exit codes
 
 - Type: decision
