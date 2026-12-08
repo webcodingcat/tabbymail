@@ -3,6 +3,7 @@ import { Kysely, SqliteDialect, type Generated, type Selectable } from "kysely";
 import { Migrator, type Migration } from "kysely/migration";
 import { migration0001 } from "./migrations/0001_accounts.js";
 import { migration0002 } from "./migrations/0002_devices.js";
+import { migration0003 } from "./migrations/0003_recovery.js";
 
 export type AccountLanguage = "de" | "en";
 export type AccountStateColumn = "invited" | "active" | "deactivated";
@@ -32,6 +33,10 @@ export interface AccountsTable {
   totp_secret: Uint8Array | null;
   totp_enabled: Generated<number>;
   second_factor_setup_required: Generated<number>;
+  /** The time step of the last accepted second-factor code. */
+  totp_last_step: number | null;
+  /** Set by a sign-in with the recovery code until a new second factor is connected. */
+  recovery_sign_in_open: Generated<number>;
   sync_revision: Generated<number>;
   seed_open: Generated<number>;
 }
@@ -40,6 +45,26 @@ export interface InvitationsTable {
   /** SHA-256 of the token. */
   token_hash: Uint8Array;
   account_id: string;
+  created_at: number;
+  expires_at: number;
+  used_at: number | null;
+}
+
+export interface ResetTokensTable {
+  /** SHA-256 of the token. */
+  token_hash: Uint8Array;
+  account_id: string;
+  created_at: number;
+  expires_at: number;
+  used_at: number | null;
+  failed_attempts: Generated<number>;
+}
+
+export interface AddressChangesTable {
+  /** SHA-256 of the token. */
+  token_hash: Uint8Array;
+  account_id: string;
+  new_address: string;
   created_at: number;
   expires_at: number;
   used_at: number | null;
@@ -91,6 +116,8 @@ export interface ItemsTable {
 export interface DatabaseSchema {
   accounts: AccountsTable;
   invitations: InvitationsTable;
+  reset_tokens: ResetTokensTable;
+  address_changes: AddressChangesTable;
   sessions: SessionsTable;
   clients: ClientsTable;
   devices: DevicesTable;
@@ -117,6 +144,7 @@ export function openDatabase(file: string): Kysely<DatabaseSchema> {
 const migrations: Record<string, Migration> = {
   "0001_accounts": migration0001,
   "0002_devices": migration0002,
+  "0003_recovery": migration0003,
 };
 
 /** Brings the database schema to the latest migration. */
