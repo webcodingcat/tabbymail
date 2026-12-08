@@ -11,11 +11,22 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
-    }
+    },
+    "./blocks": {
+      "types": "./dist/blocks/index.d.ts",
+      "default": "./dist/blocks/index.js"
+    },
+    "./i18n": {
+      "types": "./dist/i18n/index.d.ts",
+      "default": "./dist/i18n/index.js"
+    },
+    "./styles.css": "./src/styles/styles.css"
   },
   "dependencies": {
     "@tabbymail/engine-api": "workspace:*",
-    "react": "^19.3.1"
+    "i18next": "^27.2.11",
+    "react": "^19.3.1",
+    "react-aria-components": "~1.23.0"
   },
   "devDependencies": {
     "@types/react": "^19.3.3"
