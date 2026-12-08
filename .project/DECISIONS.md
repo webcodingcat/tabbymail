@@ -27,6 +27,86 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-08 Health answer of the service
+
+- Type: assumption
+- Phase: phase 01
+- What: The health request answers 200 with status and database `ok` when a test query works and 503 with `error`/`unreachable` otherwise.
+- Why: Monitoring tools can rely on the status code alone.
+- Cost of change: medium
+
+## 2026-12-08 Service settings of phase 01
+
+- Type: assumption
+- Phase: phase 01
+- What: The service reads only data folder, base URL and listen address until a later phase needs more.
+- Why: Mail and secret settings have no user before phase 03.
+- Cost of change: low
+
+## 2026-12-08 Server commands of phase 01
+
+- Type: assumption
+- Phase: phase 01
+- What: The server program offers `tabbymail serve` and `tabbymail --help`; more commands follow in phase 03.
+- Why: Nothing else is needed to run the walking skeleton.
+- Cost of change: low
+
+## 2026-12-08 Database created at first start
+
+- Type: assumption
+- Phase: phase 01
+- What: The service creates `tabbymail.db` in its data folder at first start, prepared for migrations and without tables yet.
+- Why: Later phases add tables as numbered migrations.
+- Cost of change: low
+
+## 2026-12-08 Service only at the root of its address
+
+- Type: assumption
+- Phase: phase 01
+- What: A base URL with a path is not supported; the operation guide says so.
+- Why: It keeps web delivery and the fallback rule simple.
+- Cost of change: medium
+
+## 2026-12-08 Placeholder page and window of phase 01
+
+- Type: assumption
+- Phase: phase 01
+- What: The web page derives keys from a password and shows time and fingerprint; the app window checks a service address and shows the engine version and health answer.
+- Why: They prove the success criteria without building a look before phase 02.
+- Cost of change: low
+
+## 2026-12-08 Unsigned installers per system
+
+- Type: assumption
+- Phase: phase 01
+- What: Installers are unsigned: per-user NSIS on Windows, dmg on macOS, AppImage on Linux, named `Tabbymail-<version>-<arch>.<ext>`, without a desktop shortcut and without .deb.
+- Why: They need no administrator rights or certificates, so tests install them like a user.
+- Cost of change: medium
+
+## 2026-12-08 End-to-end test installs into a temporary folder
+
+- Type: assumption
+- Phase: phase 01
+- What: The end-to-end test installs the app from the installer of the same run into a temporary folder and removes it afterwards; the test mail server is only checked for login yet.
+- Why: A copy the developer installed stays untouched.
+- Cost of change: low
+
+## 2026-12-08 Chromium sandbox on the Linux CI runner
+
+- Type: assumption
+- Phase: phase 01
+- What: A workflow step lifts Ubuntu's user-namespace restriction on the Linux runner; the app keeps its sandbox.
+- Why: The tests check the real sandboxed app without changing the product.
+- Cost of change: low
+
+## 2026-12-08 Documentation scope of phase 01
+
+- Type: assumption
+- Phase: phase 01
+- What: Phase 01 writes README, CONTRIBUTING, a developer guide and the five operation pages, but no user guide page yet.
+- Why: No user workflow exists yet.
+- Cost of change: low
+
 ## 2026-12-08 TypeScript 6 beside TypeScript 7 for the linter
 
 - Type: decision

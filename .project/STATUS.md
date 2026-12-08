@@ -1,4 +1,4 @@
-STATUS: READY
+STATUS: IN_PROGRESS
 
 <!-- Allowed values: IDEA, IDEA_DONE, SPEC_REVIEW, READY, IN_PROGRESS, MANUAL_CHECK, BLOCKED, DONE -->
 
@@ -6,8 +6,8 @@ STATUS: READY
 
 <!-- One or two sentences per line; details belong in the phase folder. -->
 
-- Milestone: -
-- Phase: -
+- Milestone: 1
+- Phase: 01 Walking skeleton
 - Base branch: wcc/milestone-1
 - Last done: spec approved by the user, with the design basics settled
   on a first screen draft

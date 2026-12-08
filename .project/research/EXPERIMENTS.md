@@ -13,10 +13,10 @@ for the Node side, again with the Node 24.23.0 inside Electron 45.6.1
 
 General pitfalls found on the way:
 
-- npm 11 and pnpm 12 do not run install scripts unless allowed. Without the
-  install script of `electron` there is no `node_modules/electron/dist` and
-  the app does not start; `esbuild` needs its script too. The workspace
-  must allow both.
+- npm 11 and pnpm 12 do not run install scripts unless allowed; `esbuild`
+  needs its script, and electron-builder's `electron-winstaller` must be
+  listed (as `false`) or `pnpm install` fails. Electron 45 has no install
+  script any more: it downloads its binary on first use (see E12).
 - better-sqlite3 and better-sqlite3-multiple-ciphers 13.2 are N-API modules
   with the binaries of all platforms inside the package; no rebuild and no
   compiler. The same binary loads in Node and Electron.
@@ -317,3 +317,122 @@ Consequence: migrations are modules imported into one object, not files
 read at run time. A later external database is straightforward for
 PostgreSQL; MySQL or MariaDB would need a branch for the statements that
 use `onConflict` or `returning`.
+
+## E11 Electron runs main process and engine as ES modules and loads the window from a custom protocol
+
+- Result: confirmed, except the preload, which must be CommonJS
+- Checked on: 2026-12-08, Windows 11, with Electron 45.6.1, Vite 8.4.2,
+  React 19, @vitejs/plugin-react 6.3.1, electron-builder 26.18.0
+  (`--dir`, asar)
+- By: experiment
+- Status: valid
+
+How it was checked: a package with `"type": "module"`, a main process and
+an engine entry as plain `.js` ES modules (`utilityProcess.fork(path)`),
+importing an ES-module-only and a CommonJS dependency; a sandboxed window
+with context isolation; the engine port handed main → preload → main
+world; the Vite renderer (`base: './'`) loaded by `loadFile` and by an
+`app://` protocol; all unpacked, packaged in asar, and against the Vite
+dev server.
+
+```js
+protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true } }]); // before ready
+protocol.handle('app', (req) => { const file = path.normalize(path.join(rendererDir, decodeURIComponent(new URL(req.url).pathname)));
+  if (!file.startsWith(rendererDir)) return new Response('no', { status: 403 });
+  return net.fetch(pathToFileURL(file).toString()); });
+// preload.cjs: ipcRenderer.on('engine-port', (e) => window.postMessage('engine-port', '*', e.ports));
+```
+
+Observed: main and engine run as ES modules unpacked and from `app.asar`
+(no `.mjs` needed; dependencies import from asar); the main world has no
+`require`, `process` or `module`. A preload with `import` syntax fails
+with only a `preload-error` event ("Cannot use import statement outside a
+module"); CommonJS syntax works in `.cjs` and `.js`. An `ArrayBuffer` in
+the transfer list of the renderer's port arrives in the engine as `null`
+without an error; the same bytes as `Uint8Array` by structured clone
+arrive intact in both directions (20 MiB round trip about 40 ms). With
+`loadFile` the page could `fetch('file:///C:/Windows/win.ini')` despite a
+CSP `default-src 'self'`; with `app://` the same fetch was blocked.
+
+Consequence: main process, engine and renderer are ES modules; the
+preload is CommonJS (`preload.cts` or bundled), tiny and without
+dependencies. The window is loaded from an `app://` protocol registered
+before `ready`, serving only the renderer folder with a path check, plus a
+CSP; not with `loadFile`. Binary content goes over the Electron port as
+`Uint8Array` by copy, never in a transfer list. The port is sent after
+`did-finish-load`; the main world checks `ev.source === window`. The
+engine's runtime packages are `dependencies` of the packaged package
+(electron-builder skips `devDependencies`). Use `import.meta.url` instead
+of `__dirname`. A `typeof require` check inside the Vite bundle sees
+Rolldown's shim, so check the main world from outside. Linux and macOS
+not tried.
+
+## E12 electron-builder packages the pnpm workspace into installers a test can install without elevated rights
+
+- Result: confirmed on Windows (NSIS) and Linux (AppImage, deb unpacked);
+  macOS not tried
+- Checked on: 2026-12-08, Windows 11 x64 and Ubuntu 24.04.5 (Docker,
+  non-root), with pnpm 12.26.0, Electron 45.6.1, electron-builder 26.18.0,
+  esbuild 0.28.2, Playwright 1.65.2, @electron/fuses 2.1.3,
+  better-sqlite3-multiple-ciphers 13.2.0
+- By: experiment
+- Status: valid
+
+How it was checked: a mini workspace like the project (`engine-api`,
+`engine` with the encrypted native database, `ui` with a static `dist/`,
+`desktop` with ESM main, ESM utility entry and CJS preload, all importing
+workspace packages), packaged, installed and launched with
+`_electron.launch({ executablePath })`.
+
+```js
+// desktop bundle (esbuild); preload CJS, main and utility ESM
+const common = { bundle: true, platform: "node", target: "node24", external: ["electron", "better-sqlite3-multiple-ciphers"] };
+build({ ...common, entryPoints: ["src/main.js"], outfile: "build/main.js", format: "esm" });
+build({ ...common, entryPoints: ["src/utility.js"], outfile: "build/utility.js", format: "esm" });
+build({ ...common, entryPoints: ["src/preload.cjs"], outfile: "build/preload.cjs", format: "cjs" });
+// electron-builder: extraMetadata { main: build/main.js, name: tabbymail }, files [build/**, package.json], npmRebuild: false
+```
+
+```powershell
+Start-Process -FilePath $installer -ArgumentList "/S","/D=$dest" -Wait   # NSIS oneClick, perMachine false; no UAC
+Start-Process -FilePath "$dest\Uninstall <executableName>.exe" -ArgumentList "/currentuser","/S" -Wait
+```
+
+Observed: without bundling, electron-builder finds the pnpm workspace and
+packs the workspace packages into asar, main and utility work, but the
+sandboxed preload fails with "module not found: @tabbymail/engine-api".
+Bundled, the installed app passed fully (asar holds `build/` and only the
+native module). electron-builder 26.18.0 changes no fuse by default; the
+hardened set (`runAsNode: false`, `enableNodeOptionsEnvironmentVariable:
+false`, `enableCookieEncryption`, `enableEmbeddedAsarIntegrityValidation`,
+`onlyLoadAppFromAsar: true`, `enableNodeCliInspectArguments: true`) works
+with Playwright; with the inspect fuse off, `electron.launch` only times
+out. `grantFileProtocolExtraPrivileges: false` breaks `loadFile` from
+asar (the `app://` protocol of E11 does not need it). NSIS per user
+installs into `%LOCALAPPDATA%\Programs\<name>` with an HKCU uninstall key
+and shortcuts, all removed by the silent uninstall; `/D=` must be last and
+unquoted. The AppImage needs libfuse2 unless run with
+`APPIMAGE_EXTRACT_AND_RUN=1` (or `--appimage-extract`); deb installs need
+root, `dpkg -x` works without. A scoped package name breaks the Linux
+build (`executableName` check) and names the deb into a subfolder.
+`pnpm install` fails with `ERR_PNPM_IGNORED_BUILDS` for
+`electron-winstaller@5.4.0` (pulled in by electron-builder) until
+`allowBuilds` lists it (as `false`; NSIS does not need it). Electron 45.6.1
+has no install script: its binary is downloaded on the first
+`require('electron')` or by `install-electron`. A build takes about 50 s;
+installers are 127 to 132 MB.
+
+Consequence: `desktop` bundles its three entries (preload CJS, main and
+utility ESM, native modules external and listed in desktop's own
+`dependencies`) and copies the `ui` build output beside them. Set an
+unscoped `extraMetadata.name` and `executableName` and an `artifactName`
+(`${productName}-${version}-${arch}.${ext}`). Linux ships an AppImage;
+tests run it with `APPIMAGE_EXTRACT_AND_RUN=1`. Every build a test drives
+keeps the inspect fuse on. A test installing the real appId replaces a
+copy the developer installed, so it installs with `/D=<temp>` and
+uninstalls in teardown; `createDesktopShortcut: false`. CI fetches the
+Electron binary with `install-electron` before the tests, so parallel
+workers do not race. The exclusion of other platforms' prebuilds from E4
+still applies. macOS (dmg: `hdiutil attach -nobrowse -readonly`, copy the
+`.app`, launch `Contents/MacOS/<name>`; expect no quarantine flag and an
+ad-hoc signature) is the first macOS CI run of phase 01.
