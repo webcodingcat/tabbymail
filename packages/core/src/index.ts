@@ -13,11 +13,12 @@ export { RecoveryCodeError, recoveryCode } from "./recovery.js";
 export type * from "./api-types.js";
 export {
   ServiceClient,
-  ServiceError,
   deriveAuthKey,
   type DeriveAuthKey,
   type PrepareAccountSetup,
 } from "./client.js";
+export { DeviceClient, type DeriveDeviceKeys } from "./device-client.js";
+export { ServiceError } from "./http.js";
 export { fromBase64url, toBase64url } from "./encoding.js";
 export { prepareAccountSetup } from "./setup.js";
 export {
