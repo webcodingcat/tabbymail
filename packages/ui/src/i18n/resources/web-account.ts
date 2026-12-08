@@ -40,6 +40,10 @@ export const en = {
       "The invitation went to {{address}}. The link works once and for 7 days.",
     mailNotSent:
       "The invitation was created, but the mail could not be sent. Copy the link and pass it on yourself. It works once and for 7 days.",
+    invalidUsername:
+      "User names have 1 to 64 lower-case letters, digits, dots, dashes or underscores.",
+    invalidAddress: "Enter the contact address in the form name@domain.",
+    usernameTaken: "This user name is already taken. Choose another one.",
     link: "Invitation link",
     copy: "Copy link",
     copied: "Copied",
@@ -92,6 +96,11 @@ export const de: Messages<typeof en> = {
       "Die Einladung ging an {{address}}. Der Link funktioniert einmal und 7 Tage lang.",
     mailNotSent:
       "Die Einladung wurde angelegt, aber die Mail konnte nicht gesendet werden. Den Link kopieren und selbst weitergeben. Er funktioniert einmal und 7 Tage lang.",
+    invalidUsername:
+      "Benutzernamen haben 1 bis 64 Kleinbuchstaben, Ziffern, Punkte, Bindestriche oder Unterstriche.",
+    invalidAddress: "Die Kontaktadresse in der Form name@domain eingeben.",
+    usernameTaken:
+      "Dieser Benutzername ist schon vergeben. Bitte einen anderen wählen.",
     link: "Einladungslink",
     copy: "Link kopieren",
     copied: "Kopiert",
