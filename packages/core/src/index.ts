@@ -31,3 +31,10 @@ export {
   type ItemContext,
 } from "./items.js";
 export type * from "./schemas.js";
+export { SyncClient, type StateLostCode } from "./sync-client.js";
+export {
+  MemorySyncStore,
+  type PendingChange,
+  type SyncEntry,
+  type SyncStore,
+} from "./sync-store.js";
