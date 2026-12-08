@@ -253,23 +253,23 @@ until a milestone takes it in.
 | NOTE-01 | 03 | yes |
 | NOTE-02 | 05 | |
 | NOTE-03 | 03 | yes |
-| SYNC-01 | 04 | |
-| SYNC-02 | 04 | |
-| SYNC-03 | 04 | |
-| SYNC-04 | 04 | |
+| SYNC-01 | 04 | yes |
+| SYNC-02 | 04 | yes |
+| SYNC-03 | 04 | yes |
+| SYNC-04 | 04 | yes |
 | SYNC-05 | 07 | |
-| SYNC-06 | 04 | |
-| SYNC-07 | 04 | |
+| SYNC-06 | 04 | yes |
+| SYNC-07 | 04 | yes |
 | SYNC-08 | 06 | |
-| SYNC-09 | 04 | |
-| DEV-01 | 04 | |
+| SYNC-09 | 04 | yes |
+| DEV-01 | 04 | yes |
 | DEV-02 | 06 | |
-| DEV-03 | 04 | |
+| DEV-03 | 04 | yes |
 | DEV-04 | 06 | |
-| DEV-05 | 04 | |
+| DEV-05 | 04 | yes |
 | DEV-06 | 06 | |
-| DEV-07 | 04 | |
-| DEV-08 | 04 | |
+| DEV-07 | 04 | yes |
+| DEV-08 | 04 | yes |
 | LOCK-01 | 06 | |
 | LOCK-02 | 06 | |
 | LOCK-03 | 06 | |

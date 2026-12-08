@@ -13,16 +13,7 @@
 - [x] 01 Walking skeleton (APP-01, OPS-02)
 - [x] 02 Screen drafts and building blocks (ACC-10, APP-02, APP-04)
 - [x] 03 Accounts and administration (ACC-01, ACC-02, ACC-03, ACC-04, ACC-05, ACC-06, ACC-07, ACC-09, ACC-11, CLI-01, CLI-02, AUTH-01, AUTH-06, AUTH-07, AUTH-08, REC-01, NOTE-01, NOTE-03)
-- [ ] 04 Sync and devices at the service. Requirements: SYNC-01, SYNC-02,
-      SYNC-03, SYNC-04, SYNC-06, SYNC-07, SYNC-09, DEV-01, DEV-03, DEV-05,
-      DEV-07, DEV-08. Depends on: 03.
-      Success criteria:
-      1. Two devices of one account see each other's changes within
-         seconds.
-      2. Two changes to the same entry end in the same state on both.
-      3. A locked device, and a device of a deactivated account, get
-         nothing more from the service.
-      4. The stored entries are unreadable in the database.
+- [x] 04 Sync and devices at the service (SYNC-01, SYNC-02, SYNC-03, SYNC-04, SYNC-06, SYNC-07, SYNC-09, DEV-01, DEV-03, DEV-05, DEV-07, DEV-08)
 - [ ] 05 Second factor, password change and recovery. Requirements:
       ACC-08, ACC-12, AUTH-02, AUTH-03, AUTH-04, AUTH-05, AUTH-09, REC-02,
       REC-03, REC-04, REC-05, REC-06, REC-08, REC-09, REC-10, NOTE-02.
