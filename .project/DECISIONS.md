@@ -27,6 +27,30 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-08 User names are stored in lower case
+
+- Type: decision
+- Phase: phase 03
+- What: A user name is lower-cased before it is checked and stored, so "Alice" becomes "alice".
+- Why: Names compare without regard to case.
+- Cost of change: medium
+
+## 2026-12-08 Latest invitation decides
+
+- Type: decision
+- Phase: phase 03
+- What: Re-inviting a still invited name also takes over the new contact address, language and administrator right.
+- Why: The administrator's latest input wins.
+- Cost of change: low
+
+## 2026-12-08 Contact address check
+
+- Type: decision
+- Phase: phase 03
+- What: A contact address passes with the form name@domain, no spaces, at most 254 characters.
+- Why: Only the form is required.
+- Cost of change: low
+
 ## 2026-12-08 Mail errors carry only a code
 
 - Type: decision
