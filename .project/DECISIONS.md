@@ -27,6 +27,30 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-08 Web and device sign-in share one check
+
+- Type: decision
+- Phase: phase 04
+- What: Web login and `POST /devices` use one sign-in check (limits, authKey, deactivated account); an unknown device kind is refused before it counts as an attempt.
+- Why: One copy of the check cannot diverge; a malformed request is no guess.
+- Cost of change: low
+
+## 2026-12-08 Device credential hash over the raw bytes
+
+- Type: decision
+- Phase: phase 04
+- What: The service stores SHA-256 of the 32 raw credential bytes, not of their Base64url text.
+- Why: Hashing the raw secret is the plain form; changing it later invalidates registered devices.
+- Cost of change: medium
+
+## 2026-12-08 Device event reader skips unknown events
+
+- Type: decision
+- Phase: phase 04
+- What: `DeviceClient.events()` is an async generator; any received chunk counts as activity; unknown event types and invalid event data are skipped.
+- Why: Outside input must not stop the stream, and any traffic proves the connection alive.
+- Cost of change: low
+
 ## 2026-12-08 decryptItem checks the content shape
 
 - Type: decision
