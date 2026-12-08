@@ -225,7 +225,7 @@ until a milestone takes it in.
 | ACC-07 | 03 | |
 | ACC-08 | 05 | |
 | ACC-09 | 03 | |
-| ACC-10 | 02 | |
+| ACC-10 | 02 | yes |
 | ACC-11 | 03 | |
 | ACC-12 | 05 | |
 | CLI-01 | 03 | |
@@ -306,9 +306,9 @@ until a milestone takes it in.
 | CRY-08 | 09 | |
 | CRY-09 | 09 | |
 | APP-01 | 01 | yes |
-| APP-02 | 02 | |
+| APP-02 | 02 | yes |
 | APP-03 | 06 | |
-| APP-04 | 02 | |
+| APP-04 | 02 | yes |
 | APP-05 | 06 | |
 | OPS-01 | 10 | |
 | OPS-02 | 01 | yes |

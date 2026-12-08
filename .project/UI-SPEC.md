@@ -6,10 +6,9 @@ it is built.
 
 Form of this document: text rules in this file plus screen drafts. The
 drafts are real views built from the building blocks with sample data, in
-`packages/ui/drafts/`, shown in a browser. The user approves them in phase
-02; what they settle is written into the sections marked "open" below.
-Until then nothing marked "open" is decided, and no phase builds a look of
-its own; the page and the window of phase 01 are unstyled placeholders.
+`packages/ui/drafts/`, shown in a browser. The user approved them in phase
+02 (manual check APP-04); they are the reference for every view built
+later.
 
 ## Foundation
 
@@ -28,15 +27,16 @@ its own; the page and the window of phase 01 are unstyled placeholders.
 - Roles: background, surface, text, muted text, accent, selection, error,
   warning, success, border. Neutral tones are warm greys.
 - Accent colour: blue (decided by the user); `#1d5fd1` on light, `#7daaf5`
-  on dark as in the approved first draft. The other exact values: open,
-  decided with the drafts.
+  on dark as in the approved first draft. The other exact values (warm greys
+  and signal colours for light and dark) are those of
+  `packages/ui/src/styles/tokens.css`, approved with the drafts.
 
 ## Typography
 
 - Typeface: the font of the operating system (`system-ui`); no font is
   shipped (decided by the user).
-- Sizes of body text, headings and small print: open, decided with the
-  drafts.
+- Sizes: body text 14 px, small print 12 px, headings 16 and 20 px
+  (approved with the drafts).
 
 ## Spacing and grid
 
@@ -44,18 +44,20 @@ its own; the page and the window of phase 01 are unstyled placeholders.
   subject, start of the text) and generous spacing. There is no compact
   setting in the first version; it may follow later (decided by the
   user).
-- Base unit and minimum window size: open, decided with the drafts.
+- Spacing in steps of a 4 px base unit; the app window is at least
+  960 × 600 (approved with the drafts).
 
 ## Building blocks
 
 Every building block is built once in `packages/ui/blocks` and reused in
-the app and in the web interface. Which blocks exist is settled; their look
-is open until the drafts.
+the app and in the web interface. Which blocks exist and their look are
+settled by the approved drafts (sheet "Building blocks").
 
 - Button: primary, secondary, destructive, icon only; states default,
   hover, focus, disabled, busy
 - Text field, password field (with show and hide), select, checkbox,
-  switch
+  switch, also with an icon for each state inside the switch (sun and
+  moon for light and dark)
 - Dialog and confirmation dialog; a destructive confirmation names what is
   lost
 - Notice: information, warning, error, success; inline and as a banner
@@ -66,8 +68,8 @@ is open until the drafts.
 
 ## Views
 
-The names are binding; the user guide uses them. Layout of each view is
-open until the drafts.
+The names are binding; the user guide uses them. The layout of each view is
+the one of its approved draft.
 
 App
 
@@ -134,7 +136,8 @@ Web interface
   (Ctrl or Cmd with N new mail, R reply, Shift+R reply to all, L forward,
   F search, Enter to send with Ctrl or Cmd, Delete to delete); they cannot
   be changed and there are no single-key shortcuts (decided by the user).
-  The full list is fixed with the drafts.
+  Ctrl or Cmd with comma opens the settings; the full list is the
+  approved sheet "Keyboard shortcuts" of the drafts.
 - HTML mail is shown in its own frame and never changes the look of the
   app; only its own colours follow the light or dark choice of the
   reading pane.
