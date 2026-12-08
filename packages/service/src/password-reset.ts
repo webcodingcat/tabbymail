@@ -93,10 +93,28 @@ export function createPasswordResets(deps: {
     return { tokenHash, account };
   }
 
-  async function failed(tokenHash: Uint8Array): Promise<void> {
-    await db
+  /**
+   * Counts an attempt before a proof or code is checked, in one statement
+   * with the checks of the link, so parallel requests cannot pass the
+   * limit; 404 when the link no longer works. A right answer gives the
+   * attempt back with `release`.
+   */
+  async function reserve(tokenHash: Uint8Array): Promise<void> {
+    const reserved = await db
       .updateTable("reset_tokens")
       .set({ failed_attempts: sql<number>`failed_attempts + 1` })
+      .where("token_hash", "=", tokenHash)
+      .where("used_at", "is", null)
+      .where("failed_attempts", "<", MAX_FAILED_ATTEMPTS)
+      .where("expires_at", ">=", clock.now())
+      .executeTakeFirst();
+    if (reserved.numUpdatedRows !== 1n) throw invalidLink();
+  }
+
+  async function release(tokenHash: Uint8Array): Promise<void> {
+    await db
+      .updateTable("reset_tokens")
+      .set({ failed_attempts: sql<number>`failed_attempts - 1` })
       .where("token_hash", "=", tokenHash)
       .execute();
   }
@@ -167,13 +185,14 @@ export function createPasswordResets(deps: {
 
     async recoveryKey(token, recoveryProof) {
       const { tokenHash, account } = await open(token);
+      await reserve(tokenHash);
       if (
         !proofMatches(account, recoveryProof) ||
         !account.wrapped_account_key_recovery
       ) {
-        await failed(tokenHash);
         throw invalidCredentials();
       }
+      await release(tokenHash);
       return {
         wrappedAccountKeyRecovery: Buffer.from(
           account.wrapped_account_key_recovery,
@@ -201,17 +220,21 @@ export function createPasswordResets(deps: {
               "The code of the second factor is needed",
             );
           }
+          await reserve(tokenHash);
           if (!(await deps.secondFactor.check(account.id, request.totp))) {
-            await failed(tokenHash);
             throw invalidCredentials();
           }
+          await release(tokenHash);
         }
-      } else if (
-        request.recoveryProof === undefined ||
-        !proofMatches(account, request.recoveryProof)
-      ) {
-        await failed(tokenHash);
-        throw invalidCredentials();
+      } else {
+        await reserve(tokenHash);
+        if (
+          request.recoveryProof === undefined ||
+          !proofMatches(account, request.recoveryProof)
+        ) {
+          throw invalidCredentials();
+        }
+        await release(tokenHash);
       }
 
       const authHash = await hashAuthKey(bytes(request.authKey));
