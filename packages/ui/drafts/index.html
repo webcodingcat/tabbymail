@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tabbymail screen drafts</title>
+    <style>
+      /* The drafts bar and stage; not part of the product. */
+      body {
+        min-height: 100vh;
+      }
+      .drafts-bar {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 16px;
+        padding: 8px 16px;
+        background: #3a3733;
+        color: #f4f3f1;
+        font:
+          13px system-ui,
+          sans-serif;
+      }
+      .drafts-bar label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .drafts-bar select {
+        font: inherit;
+        color: #1f1d1a;
+        background: #f4f3f1;
+        border: 0;
+        border-radius: 4px;
+        padding: 2px 4px;
+      }
+      .drafts-stage {
+        padding: 24px;
+        overflow: auto;
+        background: #8c8781;
+        min-height: calc(100vh - 48px);
+      }
+      .drafts-frame {
+        margin: 0 auto;
+        overflow: auto;
+        background: var(--tm-color-background);
+        box-shadow: 0 8px 32px rgb(0 0 0 / 0.35);
+      }
+      .drafts-frame[data-surface="app"],
+      .drafts-frame[data-surface="app-small"] {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+      }
+      .drafts-frame[data-surface="app"] > *,
+      .drafts-frame[data-surface="app-small"] > * {
+        flex: 1;
+        min-height: 0;
+      }
+      .drafts-frame[data-surface="web"] {
+        min-height: 640px;
+      }
+      .drafts-frame[data-surface="sheet"] {
+        max-width: 1100px;
+        padding: 24px 32px 48px;
+      }
+      .drafts-sheet h1 {
+        margin: 0 0 16px;
+        font-size: var(--tm-text-title);
+      }
+      .drafts-sheet h2 {
+        margin: 32px 0 12px;
+        font-size: var(--tm-text-heading);
+      }
+      .drafts-sheet h3 {
+        margin: 16px 0 8px;
+        font-size: var(--tm-text-body);
+        color: var(--tm-color-muted);
+      }
+      .drafts-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 12px;
+      }
+      .drafts-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 16px;
+      }
+      .drafts-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .drafts-box {
+        border: 1px solid var(--tm-color-border);
+        border-radius: var(--tm-radius);
+        background: var(--tm-color-surface);
+        min-height: 120px;
+        max-width: 420px;
+      }
+      .drafts-shortcuts {
+        border-collapse: collapse;
+        min-width: 420px;
+      }
+      .drafts-shortcuts th,
+      .drafts-shortcuts td {
+        text-align: left;
+        padding: 8px 16px 8px 0;
+        border-bottom: 1px solid var(--tm-color-border);
+      }
+      .drafts-shortcuts kbd {
+        font: inherit;
+        padding: 1px 6px;
+        border: 1px solid var(--tm-color-border);
+        border-radius: 4px;
+        background: var(--tm-color-surface);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>
