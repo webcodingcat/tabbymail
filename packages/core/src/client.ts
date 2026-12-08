@@ -1,20 +1,22 @@
 import type {
   AdminAccount,
   AdminAccountsResponse,
-  ApiError,
   CreateInvitationRequest,
   CreateInvitationResponse,
+  DeviceInfo,
   InvitationInfo,
   KdfWire,
   Language,
   LoginRequest,
   MeResponse,
+  MyDevicesResponse,
   PreloginRequest,
   PreloginResponse,
   SessionResponse,
   SetLanguageRequest,
 } from "./api-types.js";
 import { fromBase64url, toBase64url } from "./encoding.js";
+import { apiUrl, requestJson, type Method } from "./http.js";
 import { deriveMaster, splitMaster } from "./keys.js";
 import { prepareAccountSetup } from "./setup.js";
 
@@ -35,21 +37,6 @@ export async function deriveAuthKey(
   return toBase64url(authKey);
 }
 
-/** An error answer of the service, or a failed connection (status 0). */
-export class ServiceError extends Error {
-  readonly status: number;
-  readonly code: string;
-
-  constructor(status: number, code: string, message: string) {
-    super(message);
-    this.name = "ServiceError";
-    this.status = status;
-    this.code = code;
-  }
-}
-
-type Method = "GET" | "POST" | "PUT" | "DELETE";
-
 /**
  * Calls of the service's HTTP API for the web interface. The password never
  * leaves the client: only the authKey derived from it is sent. The session
@@ -62,7 +49,7 @@ export class ServiceClient {
   #csrfToken: string | undefined;
 
   constructor(options: { baseUrl: string; fetch?: typeof fetch }) {
-    this.#apiUrl = `${options.baseUrl.replace(/\/+$/, "")}/api/v1`;
+    this.#apiUrl = apiUrl(options.baseUrl);
     this.#fetch = options.fetch ?? ((input, init) => fetch(input, init));
   }
 
@@ -129,6 +116,21 @@ export class ServiceClient {
     return { recoveryCode: setup.recoveryCode };
   }
 
+  async listDevices(): Promise<DeviceInfo[]> {
+    const { devices } = await this.#request<MyDevicesResponse>(
+      "GET",
+      "/me/devices",
+    );
+    return devices;
+  }
+
+  lockDevice(id: string): Promise<void> {
+    return this.#request<void>(
+      "POST",
+      `/me/devices/${encodeURIComponent(id)}/lock`,
+    );
+  }
+
   async listAccounts(): Promise<AdminAccount[]> {
     const { accounts } = await this.#request<AdminAccountsResponse>(
       "GET",
@@ -175,41 +177,16 @@ export class ServiceClient {
     );
   }
 
-  async #request<T>(method: Method, path: string, body?: unknown): Promise<T> {
+  #request<T>(method: Method, path: string, body?: unknown): Promise<T> {
     const headers: Record<string, string> = {};
-    if (body !== undefined) headers["content-type"] = "application/json";
     if (method !== "GET" && this.#csrfToken !== undefined) {
       headers["x-csrf-token"] = this.#csrfToken;
     }
-    let response: Response;
-    try {
-      response = await this.#fetch(`${this.#apiUrl}${path}`, {
-        method,
-        headers,
-        credentials: "same-origin",
-        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-      });
-    } catch {
-      throw new ServiceError(0, "network_error", "The service is unreachable");
-    }
-    if (!response.ok) throw await toServiceError(response);
-    if (response.status === 204) return undefined as T;
-    return (await response.json()) as T;
+    return requestJson<T>(this.#fetch, `${this.#apiUrl}${path}`, {
+      method,
+      headers,
+      body,
+      credentials: "same-origin",
+    });
   }
-}
-
-async function toServiceError(response: Response): Promise<ServiceError> {
-  try {
-    const { error } = (await response.json()) as ApiError;
-    if (typeof error.code === "string") {
-      return new ServiceError(response.status, error.code, error.message);
-    }
-  } catch {
-    // Not the error format of the service (a proxy page, for example).
-  }
-  return new ServiceError(
-    response.status,
-    "unexpected_response",
-    `The service answered with status ${response.status}`,
-  );
 }
