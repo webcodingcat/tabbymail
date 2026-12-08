@@ -15,8 +15,11 @@ import {
 const buildDir = dirname(fileURLToPath(import.meta.url));
 const rendererDir = join(buildDir, "renderer");
 const APP_HOST = "tabbymail";
+// The hash allows the one inline <style> react-aria injects for pressable
+// elements; check it again after every react-aria upgrade.
 const CONTENT_SECURITY_POLICY =
-  "default-src 'self'; object-src 'none'; base-uri 'none'";
+  "default-src 'self'; object-src 'none'; base-uri 'none'; " +
+  "style-src 'self' 'sha256-38RhXrc7EdReTKsOm23ZPOCUgniTUUcjky8QOOrQx6o='";
 
 // The data folder must be set before `ready`; the single-instance lock and
 // all session data follow it, so instances with separate folders coexist.
@@ -71,8 +74,10 @@ function start(): void {
   });
 
   window = new BrowserWindow({
-    width: 900,
+    width: 1024,
     height: 700,
+    minWidth: 960,
+    minHeight: 600,
     title: "Tabbymail",
     webPreferences: {
       preload: join(buildDir, "preload.cjs"),
