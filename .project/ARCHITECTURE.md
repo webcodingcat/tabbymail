@@ -31,7 +31,10 @@ All packages live in one pnpm workspace under `packages/`.
   - `sealForOffline(key, offlinePublicKey)`, `openOffline(sealed,
     offlineSeed)`
   - `encryptItem(item, accountKey, context)`, `decryptItem(envelope,
-    accountKey, context)`
+    accountKey, context)` (`context`: `ItemContext` with accountId, itemId,
+    collection, keyGeneration), `settingItemId(accountKey, key)`,
+    `newItemId()`, `COLLECTIONS` and the content types per collection
+    (`ItemContent`, `MailboxContent`, …)
   - `ServiceClient` (typed calls to the API below) and `SyncClient`
     (pull, push, event stream, conflict rule)
   - `schemas`: the content schemas of the sync collections
