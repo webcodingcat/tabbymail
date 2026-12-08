@@ -27,6 +27,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-08 Sync routes check the device before reading the body
+
+- Type: decision
+- Phase: phase 04
+- What: The sync routes check the device bearer in `onRequest`, so a 4 MiB upload from an unknown device is never parsed.
+- Why: Refusing early spares memory and time for requests that will fail anyway.
+- Cost of change: low
+
 ## 2026-12-08 Web and device sign-in share one check
 
 - Type: decision
