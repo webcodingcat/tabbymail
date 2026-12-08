@@ -143,3 +143,17 @@
   margin: 0;
   overflow-wrap: anywhere;
 }
+
+/* QR code of the second factor: dark modules on white, also in dark mode. */
+.qr-code {
+  display: block;
+  width: 160px;
+  height: 160px;
+  background: #fff;
+  border-radius: var(--tm-radius);
+  shape-rendering: crispEdges;
+}
+
+.qr-code path {
+  fill: #000;
+}

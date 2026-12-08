@@ -398,6 +398,9 @@ importers:
       '@tabbymail/ui':
         specifier: workspace:*
         version: link:../ui
+      lean-qr:
+        specifier: ~2.7.4
+        version: 2.7.4
       react:
         specifier: ^19.2.0
         version: 19.3.1
@@ -2017,6 +2020,10 @@ packages:
 
   lazy-val@1.0.5:
     resolution: {integrity: sha512-0/BnGCCfyUMkBpeDgWihanIAF9JmZhHBgUhEqzvf+adhNGLoP6TaiI5oF8oyb3I45P+PcnrqihSf01M0l0G5+Q==}
+
+  lean-qr@2.7.4:
+    resolution: {integrity: sha512-tlMPFfqhAAZN7+j/djRSvl/2+AYT2+7RRuyq8bvcbV8gMiENiscquQ9WTfCSyeEdxsVaEB+tU7e9nFZC63BFnQ==}
+    hasBin: true
 
   levn@0.4.1:
     resolution: {integrity: sha512-+bT2uH4E5LGE7h/n3evcS/sQlJXCpIp6ym8OWJ5eV6+67Dsql/LaaT7qJBAt2rzfoa/5QBGBhxDix1dMt2kQKQ==}
@@ -4530,6 +4537,8 @@ snapshots:
   kysely@0.29.9: {}
 
   lazy-val@1.0.5: {}
+
+  lean-qr@2.7.4: {}
 
   levn@0.4.1:
     dependencies:
