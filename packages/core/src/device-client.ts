@@ -72,6 +72,8 @@ export class DeviceClient {
     name: string;
     deviceKey: Uint8Array;
     derive?: DeriveDeviceKeys;
+    /** The code of the second factor, when it is on. */
+    totp?: string;
   }): Promise<RegisterDeviceResponse & { accountKey: Uint8Array }> {
     const { kdf } = await this.#request<PreloginResponse>(
       "POST",
@@ -91,6 +93,7 @@ export class DeviceClient {
         kind: input.kind,
         name: input.name,
         deviceKey: toBase64url(input.deviceKey),
+        ...(input.totp === undefined ? {} : { totp: input.totp }),
       } satisfies RegisterDeviceRequest,
     );
     const accountKey = unwrapKey(
