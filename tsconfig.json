@@ -5,6 +5,7 @@
     { "path": "packages/engine-api" },
     { "path": "packages/engine" },
     { "path": "packages/ui" },
+    { "path": "packages/ui/drafts" },
     { "path": "packages/service" },
     { "path": "packages/web" },
     { "path": "packages/desktop" },
