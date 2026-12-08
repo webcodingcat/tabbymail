@@ -75,7 +75,6 @@ function Window({ engine }: AppProps): ReactElement {
   return (
     <div className="tm-window">
       <header className="tm-window-header">
-        <h1>{t("window.title")}</h1>
         <LanguageSelect />
       </header>
       <main className="tm-window-main">

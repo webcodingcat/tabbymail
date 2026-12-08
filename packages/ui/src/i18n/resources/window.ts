@@ -1,7 +1,6 @@
 import type { Messages } from "../types.js";
 
 export const en = {
-  title: "Tabbymail",
   serviceAddress: "Service address",
   check: "Check",
   engine: "Engine {{version}}",
@@ -11,7 +10,6 @@ export const en = {
 } as const;
 
 export const de: Messages<typeof en> = {
-  title: "Tabbymail",
   serviceAddress: "Adresse des Dienstes",
   check: "Prüfen",
   engine: "Engine {{version}}",

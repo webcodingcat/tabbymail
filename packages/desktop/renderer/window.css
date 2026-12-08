@@ -7,17 +7,10 @@
 
 .tm-window-header {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--tm-space-4);
+  justify-content: flex-end;
   padding: var(--tm-space-3) var(--tm-space-6);
   border-bottom: 1px solid var(--tm-color-border);
   background: var(--tm-color-surface);
-}
-
-.tm-window-header h1 {
-  margin: 0;
-  font-size: var(--tm-text-title);
 }
 
 .tm-window-main {
