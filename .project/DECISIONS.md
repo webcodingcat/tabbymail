@@ -27,6 +27,94 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-08 Drafts give one proposal per open design point
+
+- Type: decision
+- Phase: phase 02
+- What: The screen drafts show one proposal for each open point of UI-SPEC.md; the user approves or names changes at the manual check and a feedback round applies them.
+- Why: Answer of the user at the start of phase 02; keeps the phase small, changes sit in one set of CSS variables.
+- Cost of change: low
+
+## 2026-12-08 Screen drafts open as a browser page with a switch bar
+
+- Type: assumption
+- Phase: phase 02
+- What: `pnpm drafts` opens the drafts in the browser with a bar (not part of the product) for view, language, light/dark and window size; one extra page shows every building block in all states.
+- Why: Simplest way to look at every view in both languages and themes without building the views' functions.
+- Cost of change: low
+
+## 2026-12-08 Drafts show every view with sample data and its states
+
+- Type: assumption
+- Phase: phase 02
+- What: Every view of UI-SPEC.md has a draft with invented sample data and, where it has them, empty, busy and error states; drafts send and save nothing but the blocks behave as in the product.
+- Why: The success criterion asks for every view; behaving blocks let the user judge the feel.
+- Cost of change: low
+
+## 2026-12-08 Proposed design values for phase 02
+
+- Type: assumption
+- Phase: phase 02
+- What: Warm greys and signal colours of the approved first draft, body 14 px, small 12 px, headings 16/20 px, spacing base 4 px, app window at least 960 × 600, shortcuts of UI-SPEC.md plus Ctrl/Cmd+, for settings.
+- Why: One concrete proposal per open point for the manual check.
+- Cost of change: low
+
+## 2026-12-08 Sign-in draft shows the narrow window alone
+
+- Type: assumption
+- Phase: phase 02
+- What: The sign-in draft shows the narrow sign-in window on its own on a plain background standing for the desktop.
+- Why: That is how the user meets it before the main window exists.
+- Cost of change: low
+
+## 2026-12-08 Web interface is a centred single column
+
+- Type: assumption
+- Phase: phase 02
+- What: The web interface drafts are a centred single column that also fits a phone screen.
+- Why: Mailed links such as the password reset are often opened on a phone.
+- Cost of change: low
+
+## 2026-12-08 Phase 01 window and page rebuilt from building blocks
+
+- Type: assumption
+- Phase: phase 02
+- What: The real app window and web page of phase 01 keep their function, are rebuilt from the building blocks, follow the system's light/dark mode and get a language choice; full Settings and My account come with their phases.
+- Why: Success criteria 3 and 4 need both interfaces on the blocks and switching languages now.
+- Cost of change: low
+
+## 2026-12-08 First interface language follows the system
+
+- Type: assumption
+- Phase: phase 02
+- What: The first language is German if the system language (app) or first browser language (web) is German, otherwise English.
+- Why: Matches what the user expects without asking.
+- Cost of change: low
+
+## 2026-12-08 Picked language is remembered locally for now
+
+- Type: assumption
+- Phase: phase 02
+- What: The language choice offers "Deutsch" and "English" in their own language; a picked one is remembered on this computer or browser and no longer follows the system, and later moves to the account (web) and the synced settings (app).
+- Why: Accounts and sync do not exist before phases 03 and 04.
+- Cost of change: low
+
+## 2026-12-08 Recovery code print shows only the code
+
+- Type: assumption
+- Phase: phase 02
+- What: Printing a recovery code prints only the code in groups of four under a short heading.
+- Why: Nothing else belongs on a sheet kept in a drawer.
+- Cost of change: low
+
+## 2026-12-08 Screen drafts stay in the repository, outside the product
+
+- Type: assumption
+- Phase: phase 02
+- What: The drafts are neither in the installer nor in the service and stay in the repository as the reference for later phases.
+- Why: Later phases build their views to match them.
+- Cost of change: low
+
 ## 2026-12-08 Key derivation parameters use the API's field names
 
 - Type: decision
