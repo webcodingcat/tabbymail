@@ -20,3 +20,13 @@ export {
 } from "./client.js";
 export { fromBase64url, toBase64url } from "./encoding.js";
 export { prepareAccountSetup } from "./setup.js";
+export {
+  COLLECTIONS,
+  decryptItem,
+  encryptItem,
+  newItemId,
+  settingItemId,
+  type Collection,
+  type ItemContext,
+} from "./items.js";
+export type * from "./schemas.js";
