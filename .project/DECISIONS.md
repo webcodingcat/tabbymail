@@ -27,6 +27,86 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-08 Device answers carry the account id
+
+- Type: decision
+- Phase: phase 04
+- What: `POST /devices` and `GET /device/session` also return `accountId`, which a device needs as associated data of every sync entry.
+- Why: The documented shapes lacked it; adding a field breaks no caller.
+- Cost of change: medium
+
+## 2026-12-08 My devices shows the program kind, not the system
+
+- Type: decision
+- Phase: phase 04
+- What: The page "My devices" shows the kind of program as "Desktop app" instead of the operating system shown in the draft.
+- Why: The API records only the kind `desktop`; a later phase can add a system field.
+- Cost of change: low
+
+## 2026-12-08 One device check and one stream hub in the service
+
+- Type: decision
+- Phase: phase 04
+- What: `requireDevice`/`deviceRefusal` check every device route and the heartbeat recheck, and an `EventHub` holds the open streams; only the web routes pass its `endAccount` to the administration, so server commands rely on the recheck.
+- Why: Shared logic in one place each; server commands run in another process.
+- Cost of change: low
+
+## 2026-12-08 Core clients share one HTTP layer
+
+- Type: decision
+- Phase: phase 04
+- What: `ServiceClient` and `DeviceClient` use one fetch wrapper and error mapping in core; `ServiceClient` keeps its public shape.
+- Why: The error mapping must not diverge between the two clients.
+- Cost of change: low
+
+## 2026-12-08 Device registration returns the account key
+
+- Type: decision
+- Phase: phase 04
+- What: `DeviceClient.register` derives authKey and key-encryption key in one derivation and returns the unwrapped account key too.
+- Why: Phase 06's engine gets everything from one call and one slow derivation.
+- Cost of change: low
+
+## 2026-12-08 Sync store interface with a memory store
+
+- Type: decision
+- Phase: phase 04
+- What: `SyncClient` works over a `SyncStore` interface with `MemorySyncStore` in core; a pull never overwrites an entry with a pending local change, and push runs before pull.
+- Why: The engine's SQLite store follows in phase 06; local changes must not be lost.
+- Cost of change: low
+
+## 2026-12-08 Configurable heartbeat interval
+
+- Type: decision
+- Phase: phase 04
+- What: `buildServer` takes `heartbeatMs` (default 25 000) so tests can check heartbeat and recheck with short values.
+- Why: Time limits are tested with short values.
+- Cost of change: low
+
+## 2026-12-08 Two-device sync tests live in testkit
+
+- Type: decision
+- Phase: phase 04
+- What: The tests with two real sync clients against a listening service live in the testkit package.
+- Why: Core may not depend on the service.
+- Cost of change: low
+
+## 2026-12-08 How SYNC-06 is tested
+
+- Type: decision
+- Phase: phase 04
+- What: SYNC-06 is tested as the exact list of API routes the service registers, none for mail, plus the entry and upload size limits.
+- Why: A route list proves no mail data can reach the service.
+- Cost of change: low
+
+## 2026-12-08 User guide page for removing a device
+
+- Type: decision
+- Phase: phase 04
+- What: The user guide page for removing a device is `docs/user/remove-a-device.md`, named after the interface term "Remove".
+- Why: Pages are named after the visible term.
+- Cost of change: low
+
 ## 2026-12-08 Phase 04 builds the service side of sync, not the app
 
 - Type: assumption

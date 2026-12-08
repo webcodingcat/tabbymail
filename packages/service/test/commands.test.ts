@@ -1,61 +1,16 @@
-import { describe, expect, it, onTestFinished } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { AdminAccount } from "@tabbymail/core/api-types";
-import { runProgram } from "../src/index.ts";
 import {
   BASE_URL,
   SESSION_COOKIE,
   acceptBody,
   authKeyFor,
   expectError,
-  startTestService,
-  tempDir,
+  serviceWithDataDir,
   tokenOf,
+  type ProgramResult,
   type TestService,
 } from "./helpers.ts";
-
-interface ProgramResult {
-  code: number;
-  stdout: string;
-  stderr: string;
-}
-
-/** A service on a database file in a fresh data folder, for the commands to share. */
-async function serviceWithDataDir(): Promise<{
-  service: TestService;
-  run(args: string[]): Promise<ProgramResult>;
-}> {
-  const dir = await tempDir("tabbymail-commands-");
-  const started: { service?: TestService } = {};
-  onTestFinished(async () => {
-    await started.service?.close();
-    await dir.remove();
-  });
-  const service = await startTestService({ dataDir: dir.path });
-  started.service = service;
-  const env = {
-    TABBYMAIL_DATA_DIR: dir.path,
-    TABBYMAIL_BASE_URL: BASE_URL.replace(/\/$/, ""),
-    TABBYMAIL_LISTEN: "127.0.0.1:0",
-    TABBYMAIL_SECRET_KEY: Buffer.alloc(32, 7).toString("base64"),
-  };
-  return {
-    service,
-    async run(args) {
-      let stdout = "";
-      let stderr = "";
-      const code = await runProgram(args, {
-        env,
-        stdout: (text) => {
-          stdout += text;
-        },
-        stderr: (text) => {
-          stderr += text;
-        },
-      });
-      return { code, stdout, stderr };
-    },
-  };
-}
 
 /** The invitation link printed on a line of its own. */
 function printedLink(output: string): string {

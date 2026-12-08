@@ -1,7 +1,7 @@
 // Shared helpers of the service tests: an in-process server on its own
 // database, a test clock, a capturing SMTP server and accounts created
 // through the invitation routes with fixed test bytes.
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { createServer, type AddressInfo } from "node:net";
 import { join } from "node:path";
 import type { FastifyInstance, LightMyRequestResponse } from "fastify";
@@ -11,6 +11,9 @@ import type {
   AcceptInvitationRequest,
   KdfWire,
   Language,
+  PushItem,
+  PutSyncItemsResponse,
+  RegisterDeviceResponse,
 } from "@tabbymail/core/api-types";
 import {
   buildServer,
@@ -18,6 +21,7 @@ import {
   createMailer,
   migrate,
   openDatabase,
+  runProgram,
   type Clock,
   type DatabaseSchema,
   type Mailer,
@@ -25,6 +29,7 @@ import {
   type SmtpConfig,
 } from "../src/index.ts";
 import { waitFor } from "../../testkit/src/deadline.ts";
+import { tempDir } from "../../testkit/src/temp.ts";
 
 export { tempDir, type TempDir } from "../../testkit/src/temp.ts";
 
@@ -364,6 +369,41 @@ export interface ApiRequest {
   headers?: Record<string, string>;
 }
 
+/** A request of a registered device; it sends the bearer, no session. */
+export type DeviceRequest = Omit<ApiRequest, "session" | "csrf">;
+
+export interface TestDevice {
+  id: string;
+  /** The value of the `Authorization` header: `Bearer <deviceId>.<credential>`. */
+  bearer: string;
+  credential: string;
+  /** The device key sent at registration (Base64url). */
+  deviceKey: string;
+  /** The whole answer of `POST /devices`. */
+  registration: RegisterDeviceResponse;
+}
+
+/** The body of `POST /devices` for the test user `name`. */
+export function registerDeviceBody(
+  name: string,
+  options: { kind?: string; deviceName?: string; deviceKey?: string } = {},
+): {
+  username: string;
+  authKey: string;
+  kind: string;
+  name: string;
+  deviceKey: string;
+} {
+  return {
+    username: name,
+    authKey: authKeyFor(name),
+    kind: options.kind ?? "desktop",
+    name: options.deviceName ?? `${name}'s computer`,
+    deviceKey:
+      options.deviceKey ?? base64url(testBytes(`device-key:${name}`, 32)),
+  };
+}
+
 export interface TestService {
   server: FastifyInstance;
   db: Kysely<DatabaseSchema>;
@@ -399,6 +439,25 @@ export interface TestService {
   ): Promise<LightMyRequestResponse>;
   /** Signs in an account of `activeAccount`; fails the test unless 200. */
   signIn(name: string, remoteAddress?: string): Promise<Session>;
+  /**
+   * Registers a device of an account of `activeAccount` through
+   * `POST /devices` with its test authKey; fails the test unless 2xx.
+   * Kind `desktop` and a name of its own unless given.
+   */
+  registerDevice(
+    name: string,
+    options?: { kind?: string; deviceName?: string },
+  ): Promise<TestDevice>;
+  /** A request to the API under `/api/v1` as the device with this bearer. */
+  deviceApi(
+    bearer: string,
+    request: DeviceRequest,
+  ): Promise<LightMyRequestResponse>;
+  /**
+   * Listens on 127.0.0.1, on a free port unless `port` is given, and
+   * returns the base URL (`http://127.0.0.1:<port>`) for real clients.
+   */
+  listen(port?: number): Promise<string>;
   close(): Promise<void>;
 }
 
@@ -412,6 +471,8 @@ export interface TestServiceOptions {
   /** Uses `<dataDir>/tabbymail.db` instead of an in-memory database. */
   dataDir?: string;
   baseUrl?: string;
+  /** Interval of the event stream heartbeat; the server's default if absent. */
+  heartbeatMs?: number;
 }
 
 /** Starts the server in-process; it is closed after the test. */
@@ -451,6 +512,9 @@ export async function startTestService(
     secretKey: SECRET_KEY,
     clock,
     mailer,
+    ...(options.heartbeatMs === undefined
+      ? {}
+      : { heartbeatMs: options.heartbeatMs }),
   });
   open.server = built;
   const invitations = createInvitations({
@@ -460,6 +524,7 @@ export async function startTestService(
     clock,
   });
   const accounts = new Map<string, TestAccount>();
+  let devicesRegistered = 0;
 
   const api: TestService["api"] = (request) => {
     const headers: Record<string, string> = { ...request.headers };
@@ -540,6 +605,142 @@ export async function startTestService(
         csrfToken: (response.json() as { csrfToken: string }).csrfToken,
       };
     },
+    async registerDevice(name, opts = {}) {
+      if (!accounts.has(name)) {
+        throw new Error(`${name} was not created by activeAccount`);
+      }
+      devicesRegistered += 1;
+      const deviceKey = base64url(
+        testBytes(`device-key:${name}:${devicesRegistered}`, 32),
+      );
+      const response = await api({
+        method: "POST",
+        path: "/devices",
+        body: registerDeviceBody(name, {
+          deviceName: opts.deviceName ?? `${name} device ${devicesRegistered}`,
+          deviceKey,
+          ...(opts.kind === undefined ? {} : { kind: opts.kind }),
+        }),
+      });
+      expect(response.statusCode, response.body).toBeGreaterThanOrEqual(200);
+      expect(response.statusCode, response.body).toBeLessThan(300);
+      const registration = response.json() as RegisterDeviceResponse;
+      return {
+        id: registration.deviceId,
+        bearer: `Bearer ${registration.deviceId}.${registration.credential}`,
+        credential: registration.credential,
+        deviceKey,
+        registration,
+      };
+    },
+    deviceApi(bearer, request) {
+      return api({
+        ...request,
+        headers: { ...request.headers, authorization: bearer },
+      });
+    },
+    async listen(port = 0) {
+      await built.listen({ host: "127.0.0.1", port });
+      const address = built.server.address() as AddressInfo;
+      return `http://127.0.0.1:${address.port}`;
+    },
     close,
+  };
+}
+
+// ---------------------------------------------------------- sync entries
+
+/** Envelope test bytes (Base64url); not real encryption. */
+export function envelope(label: string, size = 96): string {
+  return base64url(testBytes(`envelope:${label}`, size));
+}
+
+/** An entry of `device`'s key generation with a random id and envelope. */
+export function item(
+  device: TestDevice,
+  fields: Partial<PushItem> & { collection?: string } = {},
+): PushItem {
+  return {
+    id: randomUUID(),
+    collection: "mailbox",
+    deleted: false,
+    keyGeneration: device.registration.keys.keyGeneration,
+    envelope: envelope(randomUUID()),
+    ...fields,
+  };
+}
+
+/** `PUT /sync/items` as `device`, the raw answer. */
+export function push(
+  service: TestService,
+  device: TestDevice,
+  items: PushItem[],
+): Promise<LightMyRequestResponse> {
+  return service.deviceApi(device.bearer, {
+    method: "PUT",
+    path: "/sync/items",
+    body: { items },
+  });
+}
+
+/** Pushes and returns the new revision; fails the test unless 200. */
+export async function pushOk(
+  service: TestService,
+  device: TestDevice,
+  items: PushItem[],
+): Promise<number> {
+  const response = await push(service, device, items);
+  expect(response.statusCode, response.body).toBe(200);
+  return (response.json() as PutSyncItemsResponse).revision;
+}
+
+// ------------------------------------------------------ server commands
+
+export interface ProgramResult {
+  code: number;
+  stdout: string;
+  stderr: string;
+}
+
+/**
+ * A service on a database file in a fresh data folder, and `run` for the
+ * server commands to share it. Both are removed after the test.
+ */
+export async function serviceWithDataDir(
+  options: Omit<TestServiceOptions, "dataDir"> = {},
+): Promise<{
+  service: TestService;
+  run(args: string[]): Promise<ProgramResult>;
+}> {
+  const dir = await tempDir("tabbymail-commands-");
+  const started: { service?: TestService } = {};
+  onTestFinished(async () => {
+    await started.service?.close();
+    await dir.remove();
+  });
+  const service = await startTestService({ ...options, dataDir: dir.path });
+  started.service = service;
+  const env = {
+    TABBYMAIL_DATA_DIR: dir.path,
+    TABBYMAIL_BASE_URL: BASE_URL.replace(/\/$/, ""),
+    TABBYMAIL_LISTEN: "127.0.0.1:0",
+    TABBYMAIL_SECRET_KEY: Buffer.alloc(32, 7).toString("base64"),
+  };
+  return {
+    service,
+    async run(args) {
+      let stdout = "";
+      let stderr = "";
+      const code = await runProgram(args, {
+        env,
+        stdout: (text) => {
+          stdout += text;
+        },
+        stderr: (text) => {
+          stderr += text;
+        },
+      });
+      return { code, stdout, stderr };
+    },
   };
 }
