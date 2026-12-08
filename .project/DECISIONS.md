@@ -27,6 +27,38 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-08 App window status names the Tabbymail server
+
+- Type: decision
+- Phase: phase 02
+- What: The app window's check result reads "Tabbymail server: ok, database: ok" instead of "Service: ...", and APP_01 expects that text.
+- Why: UI-SPEC names the server "Tabbymail server" everywhere in the interface.
+- Cost of change: low
+
+## 2026-12-08 Sign-in window takes the height of its content
+
+- Type: decision
+- Phase: phase 02
+- What: The app sign-in window keeps its 380 px width and grows in height with what it shows (error, second step) instead of a fixed 560 px.
+- Why: UI-SPEC says the sign-in window grows with its content.
+- Cost of change: low
+
+## 2026-12-08 Second step of the sign-in drafts
+
+- Type: decision
+- Phase: phase 02
+- What: The app sign-in draft gets the states second-factor and second-factor-error, where "No access to the authenticator app?" only points to the web interface; the web drafts get new-recovery-code and connect-second-factor, and Forgot password drops its two recovery states.
+- Why: Follows the two-step sign-in and the single recovery code; the app has no recovery code field.
+- Cost of change: low
+
+## 2026-12-08 Operations guide keeps "the service" for tabbymail serve
+
+- Type: decision
+- Phase: phase 02
+- What: docs/operations keeps calling the program `tabbymail serve` "the service"; README and developer docs call the field and server "Tabbymail server".
+- Why: The renaming concerns the interface and user documentation, not the operator's view of the program.
+- Cost of change: low
+
 ## 2026-12-08 Text contract for tests
 
 - Type: decision
