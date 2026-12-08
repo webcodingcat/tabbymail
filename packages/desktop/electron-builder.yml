@@ -1,5 +1,5 @@
 # Installers of the desktop app: `pnpm --filter @tabbymail/desktop dist`.
-appId: net.webcodingcat.tabbymail
+appId: dev.webcodingcat.tabbymail
 productName: Tabbymail
 executableName: tabbymail
 artifactName: ${productName}-${version}-${arch}.${ext}

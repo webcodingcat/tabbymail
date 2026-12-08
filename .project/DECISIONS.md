@@ -27,6 +27,14 @@ Keep entries short and their titles telling: phases find the entries
 they need by their titles and do not read this file in full. Details belong
 in ARCHITECTURE.md or the plan.
 
+## 2026-12-08 App identifier uses the domain webcodingcat.dev
+
+- Type: change
+- Phase: phase 03
+- What: The app identifier is `dev.webcodingcat.tabbymail`, after the user's domain webcodingcat.dev.
+- Why: The user pointed out that the domain is webcodingcat.dev, not webcodingcat.net.
+- Cost of change: low
+
 ## 2026-12-08 Key derivation in the web worker through client callbacks
 
 - Type: decision
