@@ -1,7 +1,11 @@
 import type { ServerResponse } from "node:http";
 import type { Kysely } from "kysely";
 import type { DatabaseSchema } from "./db.js";
-import { serveDevice, type AuthenticatedDevice } from "./devices.js";
+import {
+  deviceRefusal,
+  touchContact,
+  type AuthenticatedDevice,
+} from "./devices.js";
 import type { Clock } from "./types.js";
 
 /** The open `GET /sync/events` streams of the service. */
@@ -73,8 +77,12 @@ export function createEventHub(deps: {
     beating = true;
     try {
       for (const stream of all()) {
-        if ((await serveDevice(deps, stream.device.id)) !== null) end(stream);
-        else write(stream, ": ping\n\n");
+        if ((await deviceRefusal(deps.db, stream.device.id)) !== null) {
+          end(stream);
+          continue;
+        }
+        await touchContact(deps, stream.device.id);
+        write(stream, ": ping\n\n");
       }
     } catch {
       // The database is gone (shutdown); the next beat tries again.

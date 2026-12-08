@@ -55,68 +55,38 @@ function b64url(bytes: Uint8Array): string {
   return Buffer.from(bytes).toString("base64url");
 }
 
-/** The device row of an id with the state of its account. */
-function findDevice(db: Kysely<DatabaseSchema>, deviceId: string) {
-  return db
-    .selectFrom("devices")
-    .innerJoin("accounts", "accounts.id", "devices.account_id")
-    .select([
-      "devices.id",
-      "devices.account_id",
-      "devices.credential_hash",
-      "devices.state",
-      "devices.last_contact",
-      "accounts.state as account_state",
-    ])
-    .where("devices.id", "=", deviceId)
-    .executeTakeFirst();
-}
-
-function refusalOf(row: {
-  state: string;
-  account_state: string;
-}): DeviceRefusal | null {
-  if (row.state === "locked") return "device_locked";
-  if (row.account_state !== "active") return "account_deactivated";
-  return null;
-}
-
-/** Counts as the device's contact at most once a minute. */
-async function touchContact(
-  deps: { db: Kysely<DatabaseSchema>; clock: Clock },
-  row: { id: string; last_contact: number },
-): Promise<void> {
-  const now = deps.clock.now();
-  if (now - row.last_contact < CONTACT_INTERVAL_MS) return;
-  await deps.db
-    .updateTable("devices")
-    .set({ last_contact: now })
-    .where("id", "=", row.id)
-    .execute();
-}
-
-/**
- * Why a device may no longer be served, or null; a device that may be
- * served gets its contact touched like by a request (an open event stream).
- */
-export async function serveDevice(
-  deps: { db: Kysely<DatabaseSchema>; clock: Clock },
-  deviceId: string,
-): Promise<DeviceRefusal | null> {
-  const row = await findDevice(deps.db, deviceId);
-  if (!row) return "unknown_device";
-  const refusal = refusalOf(row);
-  if (refusal === null) await touchContact(deps, row);
-  return refusal;
-}
-
 /** Why a device may no longer be served, or null. */
 export async function deviceRefusal(
   db: Kysely<DatabaseSchema>,
   deviceId: string,
 ): Promise<DeviceRefusal | null> {
-  const row = await findDevice(db, deviceId);
-  return row ? refusalOf(row) : "unknown_device";
+  const row = await db
+    .selectFrom("devices")
+    .innerJoin("accounts", "accounts.id", "devices.account_id")
+    .select(["devices.state", "accounts.state as account_state"])
+    .where("devices.id", "=", deviceId)
+    .executeTakeFirst();
+  if (!row) return "unknown_device";
+  if (row.state === "locked") return "device_locked";
+  if (row.account_state !== "active") return "account_deactivated";
+  return null;
+}
+
+/**
+ * Counts as the device's contact (a request or an open event stream), at
+ * most once a minute.
+ */
+export async function touchContact(
+  deps: { db: Kysely<DatabaseSchema>; clock: Clock },
+  deviceId: string,
+): Promise<void> {
+  const now = deps.clock.now();
+  await deps.db
+    .updateTable("devices")
+    .set({ last_contact: now })
+    .where("id", "=", deviceId)
+    .where("last_contact", "<=", now - CONTACT_INTERVAL_MS)
+    .execute();
 }
 
 /**
@@ -129,12 +99,18 @@ export function requireDevice(deps: {
   db: Kysely<DatabaseSchema>;
   clock: Clock;
 }) {
-  const { db, clock } = deps;
+  const { db } = deps;
   return async (request: FastifyRequest): Promise<void> => {
     const match = /^Bearer ([^.\s]+)\.(\S+)$/.exec(
       request.headers.authorization ?? "",
     );
-    const row = match ? await findDevice(db, match[1] ?? "") : undefined;
+    const row = match
+      ? await db
+          .selectFrom("devices")
+          .select(["id", "account_id", "credential_hash", "state"])
+          .where("id", "=", match[1] ?? "")
+          .executeTakeFirst()
+      : undefined;
     const presented = sha256(Buffer.from(match?.[2] ?? "", "base64url"));
     if (
       !row ||
@@ -143,9 +119,9 @@ export function requireDevice(deps: {
     ) {
       throw REFUSALS.unknown_device();
     }
-    const refusal = refusalOf(row);
+    const refusal = await deviceRefusal(db, row.id);
     if (refusal) throw REFUSALS[refusal]();
-    await touchContact({ db, clock }, row);
+    await touchContact(deps, row.id);
     request.device = {
       id: row.id,
       accountId: row.account_id,
